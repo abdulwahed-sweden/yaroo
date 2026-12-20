@@ -33,9 +33,11 @@ Two side doors lead out of the library without touching progress:
 | :-- | :-- | :-- |
 | `unit` | Lesson format, `Library`, `validate` | `answer` |
 | `answer` | `AnswerKey`, checking, `Verdict`, fraction diagnosis | — |
-| `progress` | `Learner`, `State`, `Session`, `Progress`, `suggest_next` | `answer`, `unit` |
+| `progress` | `Learner`, `Group`, `State`, `Session`, `Review`, `Progress`, `suggest_next` | `answer`, `unit` |
 | `store` | The data folder (read and write JSON safely) | `progress`, `clock` |
 | `lesson` | Interactive terminal lesson, text outline | `unit`, `answer`, `progress` |
+| `review` | Interactive review of open answers | `store`, `unit`, `answer` |
+| `report` | Progress report as Markdown or CSV | `progress`, `unit` |
 | `pack` | Lesson pack (Markdown prompt) | `unit` |
 | `export` | Offline HTML page (style and script embedded) | `unit`, `answer` |
 | `clock` | ISO 8601 timestamps without extra crates | — |
@@ -57,7 +59,12 @@ yaroo-data/
   learners/sara.json                                  { id, display_name, created_at }
   progress/sara.json                                  { units: { <unit id>: { state, source, updated_at, note, sessions } } }
   sessions/sara/20261220T140509Z-math.fractions.equivalent.json   { learner, unit, started_at, finished_at, evidence, state }
+  groups/class-5a.json                                { id, display_name, members, created_at }
 ```
+
+A reviewed open answer carries `"review": { "verdict", "note", "reviewed_at" }`
+inside its session file. Files from older versions load unchanged: every new
+field is optional.
 
 Files are written to a temporary file first and then renamed, so a crash never
 leaves half a file. All files are pretty-printed JSON that a person can read.
@@ -68,7 +75,9 @@ leaves half a file. All files are pretty-printed JSON that a person can read.
 | :-- | :-- |
 | Files instead of a database | Easy to install, back up, inspect and move. Enough for a family or a class. |
 | Practice is never evidence | Hints and retries are for learning; only first-try assessment answers show understanding. |
-| Open answers do not change the state | Only a person can judge them; the teacher override handles it. |
+| Open answers count only after review | Only a person can judge them. The review is stored next to the answer, so the evidence stays in one place. |
+| A review updates progress only from the latest session | Newer evidence and a teacher's own decision always say more than a late review of an old answer. |
+| Groups store ids, not copies | A learner's data lives in one place; groups can be changed freely. |
 | Teacher override wins until the next session | Humans keep authority, and new evidence is still respected. |
 | No built-in AI | The core stays free, private and offline. The lesson pack works with any assistant. |
 | Export records nothing | A file shared on a phone must not pretend to be evidence or collect data. |
@@ -79,5 +88,7 @@ leaves half a file. All files are pretty-printed JSON that a person can read.
 - Unit tests sit next to the code (`#[cfg(test)]`).
 - `tests/end_to_end.rs` runs full lessons against the sample units, the data
   folder in a temporary directory, the lesson pack and the export.
+- `tests/teacher_tools.rs` covers groups, the review queue (including the
+  rules for when progress follows a review), reports and old data files.
 - The exported page's script mirrors `answer.rs`; keep the two in step when
   changing checking rules.

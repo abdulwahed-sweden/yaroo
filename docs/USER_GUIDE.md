@@ -87,14 +87,49 @@ With more than one learner, add `--learner <id>` to `learn`, `next` and
 yaroo show science.electricity.circuit
 ```
 
-**Check progress and open answers:**
+**Check progress:**
 
 ```bash
 yaroo progress --learner sara
 ```
 
-Open (written) answers do not change the state automatically. They are saved in
-`yaroo-data/sessions/<learner>/` for you to read.
+**Review written answers.** Open (written) answers cannot be checked
+automatically, so they wait for you. `yaroo review` shows each one next to the
+unit's description of a good answer. Type `c` (correct), `i` (incorrect), `s`
+(skip) or `q` (quit), then an optional note:
+
+```bash
+yaroo review --list            # only see what is waiting
+yaroo review                   # judge everything that is waiting
+yaroo review --group class-5a  # only learners in one group
+```
+
+Your judgement is saved with the answer and the lesson's state is worked out
+again. The learner's current state follows it, unless a newer lesson or your
+own `progress set` decision already says more.
+
+**Groups.** A group is a named list of learners, for example a class. A learner
+can be in several groups, and taking someone out of a group deletes nothing:
+
+```bash
+yaroo group create "Class 5A"
+yaroo group add class-5a sara omar
+yaroo group remove class-5a omar
+yaroo group list
+```
+
+**Reports.** Make a progress report for one learner (`--learner`), a group
+(`--group`) or everyone (no option). Markdown is for reading and printing; CSV
+opens in any spreadsheet program:
+
+```bash
+yaroo report --group class-5a
+yaroo report --group class-5a -o class-5a.md
+yaroo report --group class-5a -o class-5a.csv
+```
+
+The report shows each learner's state in each unit, totals per unit, written
+answers waiting for review (marked `✎`) and your notes.
 
 **Set a state yourself**, for example after a conversation or a test in class.
 Your decision wins until the learner's next session:
@@ -134,11 +169,13 @@ The report is a suggestion. If you agree with it, record it with
 
 ## 7. How the state is decided after a lesson
 
-| Assessment answers (open answers not counted) | New state |
+| Assessment answers | New state |
 | :-- | :-- |
 | All correct | `understood` |
 | At least half correct | `needs_practice` |
-| Fewer than half correct, or only open answers | `learning` |
+| Fewer than half correct, or only open answers not reviewed yet | `learning` |
+
+Open answers count only after a teacher has reviewed them.
 
 ## 8. Common messages
 
@@ -146,5 +183,6 @@ The report is a suggestion. If you agree with it, record it with
 | :-- | :-- |
 | `the library folder units does not exist` | Run Yaroo inside the folder that contains `units/`, or use `--units` |
 | `there are several learners` | Add `--learner <id>` |
+| `no group with id ...` | Run `yaroo group list` and copy the id |
 | `no unit with id ...` | Run `yaroo units` and copy the id |
 | `cannot make an id from ...` | Add `--id` with Latin letters, for example `--id sara` |

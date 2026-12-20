@@ -19,7 +19,18 @@ pub struct Learner {
     pub created_at: String,
 }
 
-/// Turns a display name into a learner id: lower-case ASCII letters and
+/// A named list of learners, for example a class. A learner can be in
+/// several groups; leaving a group deletes nothing.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Group {
+    pub id: String,
+    pub display_name: String,
+    /// Learner ids, sorted.
+    pub members: Vec<String>,
+    pub created_at: String,
+}
+
+/// Turns a display name into a learner or group id: lower-case ASCII letters and
 /// digits joined by `-`. Returns `None` if nothing usable is left.
 pub fn learner_id_from_name(name: &str) -> Option<String> {
     let mut id = String::new();
@@ -99,6 +110,31 @@ pub struct AnswerRecord {
     pub diagnosis: Option<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub criteria: Vec<String>,
+    /// A teacher's judgement of an open answer.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub review: Option<Review>,
+}
+
+impl AnswerRecord {
+    /// The verdict that counts: a teacher's review wins over the automatic one.
+    pub fn effective_verdict(&self) -> Verdict {
+        self.review.as_ref().map_or(self.verdict, |r| r.verdict)
+    }
+
+    /// An open answer that no teacher has judged yet.
+    pub fn awaits_review(&self) -> bool {
+        self.verdict == Verdict::NeedsReview && self.review.is_none()
+    }
+}
+
+/// A teacher's judgement of an open answer.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Review {
+    /// `correct` or `incorrect`.
+    pub verdict: Verdict,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub note: Option<String>,
+    pub reviewed_at: String,
 }
 
 /// One recorded run of a unit by a learner.
@@ -119,12 +155,12 @@ pub struct Session {
 /// - at least half correct → `needs_practice`
 /// - otherwise → `learning`
 ///
-/// Open answers (`needs_review`) do not change the automatic state; they stay
-/// in the session for a teacher to read, and the teacher may override.
+/// Open answers count only after a teacher has reviewed them (`yaroo
+/// review`); until then they do not change the state.
 pub fn state_from_evidence(evidence: &[AnswerRecord]) -> State {
     let checkable: Vec<Verdict> = evidence
         .iter()
-        .map(|a| a.verdict)
+        .map(AnswerRecord::effective_verdict)
         .filter(|v| *v != Verdict::NeedsReview)
         .collect();
     if checkable.is_empty() {
@@ -278,6 +314,7 @@ mod tests {
             verdict,
             diagnosis: None,
             criteria: vec![],
+            review: None,
         }
     }
 
@@ -310,5 +347,15 @@ mod tests {
         assert_eq!(states(&[Correct, Incorrect, Incorrect]), State::Learning);
         assert_eq!(states(&[NeedsReview]), State::Learning);
         assert_eq!(states(&[]), State::Learning);
+
+        let mut reviewed = vec![record(Correct), record(NeedsReview)];
+        assert!(reviewed[1].awaits_review());
+        reviewed[1].review = Some(Review {
+            verdict: Incorrect,
+            note: None,
+            reviewed_at: String::new(),
+        });
+        assert!(!reviewed[1].awaits_review());
+        assert_eq!(state_from_evidence(&reviewed), State::NeedsPractice);
     }
 }

@@ -179,6 +179,7 @@ fn assess<R: BufRead, W: Write>(
         },
         diagnosis: checked.diagnosis.map(str::to_owned),
         criteria: question.criteria.clone(),
+        review: None,
     })
 }
 

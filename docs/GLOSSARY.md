@@ -21,7 +21,11 @@ JSON files and Rust code.
 | **Learner** | `Learner` | A person who learns. Only a display name and an id are stored. |
 | **Learner id** | `Learner::id` | A short lower-case name made from the display name, for example `sara`. |
 | **State** | `State` | Where a learner is in one unit: `not_started`, `learning`, `needs_practice`, `understood`, `review_later`. |
+| **Group** | `Group` | A named list of learner ids, for example a class. Leaving a group deletes nothing. |
 | **Session** | `Session` | One recorded run of a unit by a learner: the answers given and the resulting state. |
+| **Review** | `Review` | A teacher's judgement (`correct` or `incorrect`, with a note) of one open answer. |
+| **Review queue** | `PendingReview` | Open answers that no teacher has judged yet. |
+| **Report** | `report` module | A progress overview for a learner, a group or everyone, as Markdown or CSV. |
 | **Override** | `Override` | A state set by a teacher, with a note. Always wins over the automatic state until the next session. |
 | **Data folder** | `Store` | Where learners, sessions and progress are kept (default: `yaroo-data/`). |
 | **Lesson pack** | `pack` module | A Markdown prompt that lets any AI assistant teach one unit. |

@@ -37,7 +37,7 @@ Yaroo was designed by reviewing the existing education projects in this
 account and keeping the strongest, simplest idea from each one. See
 [SOURCES.md](SOURCES.md) for the full mapping.
 
-## 5. Scope of version 0.1 (this release)
+## 5. Scope of version 0.1
 
 Included:
 
@@ -55,14 +55,24 @@ Included:
 10. Sample lessons, tests and CI.
 
 Not included (on purpose, to stay simple): user accounts, a web server, a
-database, built-in AI calls, classes and grading.
+database, built-in AI calls and grading.
+
+## 5b. Scope of version 0.2 — Teacher tools
+
+1. **Review queue** (`yaroo review`): open answers are shown with the unit's
+   rubric; the teacher marks them correct or incorrect with a note. Reviewed
+   answers count as evidence.
+2. **Groups** (`yaroo group create|add|remove|list`): named lists of learners,
+   usable with `review` and `report`.
+3. **Reports** (`yaroo report`): learners × units overview, totals per unit,
+   answers waiting for review and teacher notes, as Markdown or CSV.
 
 ## 6. Roadmap
 
 | Phase | Goal | Main items |
 | :-- | :-- | :-- |
 | **0.1 — Foundation** ✅ | A complete, small, offline tool | Everything listed in section 5 |
-| **0.2 — Teacher tools** | Help the adult in the room | Review queue for open answers, simple groups of learners, progress report export (Markdown / CSV) |
+| **0.2 — Teacher tools** ✅ | Help the adult in the room | Review queue for open answers, simple groups of learners, progress report export (Markdown / CSV) |
 | **0.3 — Curriculum links** | Connect lessons to official goals | Optional import of curriculum targets (first provider: Sweden's Skolverket open API), coverage report per subject |
 | **0.4 — Lesson library** | Share and reuse lessons | Books (ordered collections of units), versioned unit editions with checksums, library export as one offline HTML site |
 | **0.5 — Local AI tutor (optional)** | Talk to a tutor without the cloud | Optional connector to any OpenAI-compatible local endpoint (for example llama.cpp), AI reports kept separate from evidence |

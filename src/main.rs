@@ -1,5 +1,6 @@
 //! The `yaroo` command.
 
+use std::collections::BTreeMap;
 use std::io;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -7,10 +8,11 @@ use std::process::ExitCode;
 use anyhow::{Context, Result, bail};
 use clap::{Parser, Subcommand};
 
-use yaroo::progress::{Override, Session, State, state_from_evidence, suggest_next};
+use yaroo::progress::{Learner, Override, Session, State, state_from_evidence, suggest_next};
+use yaroo::report::{Format, LearnerReport};
 use yaroo::store::Store;
 use yaroo::unit::{Level, Library, validate};
-use yaroo::{clock, export, lesson, pack};
+use yaroo::{clock, export, lesson, pack, report, review};
 
 /// Yaroo — write a lesson once, learn it anywhere, remember what was understood.
 #[derive(Debug, Parser)]
@@ -54,7 +56,7 @@ enum Command {
     },
     /// Show a learner's progress, or set a state by hand.
     Progress {
-        #[arg(long, short)]
+        #[arg(long, short, global = true)]
         learner: Option<String>,
         #[command(subcommand)]
         action: Option<ProgressCommand>,
@@ -73,6 +75,61 @@ enum Command {
         #[arg(long, short)]
         output: Option<PathBuf>,
     },
+    /// Read and judge open answers that wait for a teacher.
+    Review {
+        /// Only this learner's answers.
+        #[arg(long, short, conflicts_with = "group")]
+        learner: Option<String>,
+        /// Only answers from learners in this group.
+        #[arg(long, short)]
+        group: Option<String>,
+        /// Only list what is waiting; judge nothing.
+        #[arg(long)]
+        list: bool,
+    },
+    /// Create groups of learners (for example a class) and change who is in them.
+    #[command(subcommand)]
+    Group(GroupCommand),
+    /// Make a progress report for one learner, a group, or everyone.
+    Report {
+        #[arg(long, short, conflicts_with = "group")]
+        learner: Option<String>,
+        #[arg(long, short)]
+        group: Option<String>,
+        /// `markdown` or `csv`. Default: from the output file name, else markdown.
+        #[arg(long, short)]
+        format: Option<String>,
+        /// Write to a file instead of the screen.
+        #[arg(long, short)]
+        output: Option<PathBuf>,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+enum GroupCommand {
+    /// Create an empty group.
+    Create {
+        /// The group's name, as it should be shown, for example "Class 5A".
+        name: String,
+        /// Choose the id yourself (a-z, 0-9 and `-`).
+        #[arg(long)]
+        id: Option<String>,
+    },
+    /// Add learners to a group.
+    Add {
+        group: String,
+        /// One or more learner ids.
+        #[arg(required = true)]
+        learners: Vec<String>,
+    },
+    /// Remove learners from a group. Their data is kept.
+    Remove {
+        group: String,
+        #[arg(required = true)]
+        learners: Vec<String>,
+    },
+    /// List groups and their members.
+    List,
 }
 
 #[derive(Debug, Subcommand)]
@@ -236,16 +293,11 @@ fn run(cli: Cli) -> Result<ExitCode> {
                 };
                 println!("{:<16} {:<36} {detail}", state.label(), unit.id);
             }
-            let review = store
-                .sessions(&learner.id)?
-                .iter()
-                .flat_map(|s| s.evidence.iter())
-                .filter(|a| a.verdict == yaroo::answer::Verdict::NeedsReview)
-                .count();
-            if review > 0 {
+            let waiting = store.pending_reviews(&learner.id)?.len();
+            if waiting > 0 {
                 println!(
-                    "\n{review} open answer(s) are saved in {} for a teacher to read.",
-                    store.root().join("sessions").join(&learner.id).display()
+                    "\n{waiting} open answer(s) are waiting for review. Run: yaroo review --learner {}",
+                    learner.id
                 );
             }
         }
@@ -289,8 +341,149 @@ fn run(cli: Cli) -> Result<ExitCode> {
                 path.display()
             );
         }
+        Command::Review {
+            learner,
+            group,
+            list,
+        } => {
+            let library = Library::load(&cli.units)?;
+            let (_, learners) = select_learners(&store, learner, group)?;
+            let mut items = Vec::new();
+            for learner in &learners {
+                items.extend(store.pending_reviews(&learner.id)?);
+            }
+            if items.is_empty() {
+                println!("No open answers are waiting for review.");
+            } else if list {
+                for item in &items {
+                    let answer = item.answer();
+                    println!(
+                        "{:<14} {:<34} {}",
+                        item.session.learner,
+                        item.session.unit,
+                        lesson::plain(&answer.prompt)
+                    );
+                }
+                println!(
+                    "\n{} open answer(s) waiting. Run `yaroo review` to judge them.",
+                    items.len()
+                );
+            } else {
+                println!(
+                    "{} open answer(s) to review. Type q to stop at any time.",
+                    items.len()
+                );
+                let stdin = io::stdin();
+                let summary = review::run(
+                    &store,
+                    &library,
+                    &items,
+                    &mut stdin.lock(),
+                    &mut io::stdout(),
+                )?;
+                let left = items.len() - summary.reviewed;
+                println!(
+                    "\nReviewed {}, skipped {}. {left} still waiting.",
+                    summary.reviewed, summary.skipped
+                );
+            }
+        }
+        Command::Group(GroupCommand::Create { name, id }) => {
+            let group = store.create_group(&name, id.as_deref())?;
+            println!("Created {} (id: {}).", group.display_name, group.id);
+            println!("Next: yaroo group add {} <learner id> ...", group.id);
+        }
+        Command::Group(GroupCommand::Add { group, learners }) => {
+            let group = store.add_to_group(&group, &learners)?;
+            println!(
+                "{} now has {} learner(s): {}",
+                group.display_name,
+                group.members.len(),
+                group.members.join(", ")
+            );
+        }
+        Command::Group(GroupCommand::Remove { group, learners }) => {
+            let group = store.remove_from_group(&group, &learners)?;
+            println!(
+                "{} now has {} learner(s).",
+                group.display_name,
+                group.members.len()
+            );
+        }
+        Command::Group(GroupCommand::List) => {
+            let groups = store.groups()?;
+            if groups.is_empty() {
+                println!("No groups yet. Create one with: yaroo group create \"Class 5A\"");
+            }
+            for group in groups {
+                println!(
+                    "{:<16} {:<24} {}",
+                    group.id,
+                    group.display_name,
+                    group.members.join(", ")
+                );
+            }
+        }
+        Command::Report {
+            learner,
+            group,
+            format,
+            output,
+        } => {
+            let library = Library::load(&cli.units)?;
+            let format = match (&format, &output) {
+                (Some(text), _) => Format::parse(text)
+                    .with_context(|| format!("unknown format `{text}`; use markdown or csv"))?,
+                (None, Some(path)) => Format::from_file_name(&path.to_string_lossy()),
+                (None, None) => Format::Markdown,
+            };
+            let (title, learners) = select_learners(&store, learner, group)?;
+            let mut rows = Vec::new();
+            for learner in learners {
+                let mut waiting = BTreeMap::new();
+                for item in store.pending_reviews(&learner.id)? {
+                    *waiting.entry(item.session.unit.clone()).or_insert(0) += 1;
+                }
+                rows.push(LearnerReport {
+                    progress: store.progress(&learner.id)?,
+                    learner,
+                    waiting,
+                });
+            }
+            let text = report::build(&title, &clock::now(), &library, &rows, format);
+            match output {
+                Some(path) => {
+                    write_file(&path, &text)?;
+                    println!("Wrote {}.", path.display());
+                }
+                None => print!("{text}"),
+            }
+        }
     }
     Ok(ExitCode::SUCCESS)
+}
+
+/// The learners a command is about: one learner, the members of a group, or
+/// everyone. Also returns a title for reports.
+fn select_learners(
+    store: &Store,
+    learner: Option<String>,
+    group: Option<String>,
+) -> Result<(String, Vec<Learner>)> {
+    if let Some(id) = learner {
+        let learner = store.learner(&id)?;
+        return Ok((learner.display_name.clone(), vec![learner]));
+    }
+    if let Some(id) = group {
+        let group = store.group(&id)?;
+        let learners = group
+            .members
+            .iter()
+            .map(|m| store.learner(m))
+            .collect::<Result<Vec<_>>>()?;
+        return Ok((group.display_name, learners));
+    }
+    Ok(("All learners".to_owned(), store.learners()?))
 }
 
 /// Uses the given learner, or the only learner if there is exactly one.

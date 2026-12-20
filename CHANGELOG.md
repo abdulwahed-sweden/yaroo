@@ -2,6 +2,20 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## 0.2.0 — 2026-12-21
+
+Teacher tools.
+
+- `yaroo review`: a review queue for open (written) answers, shown with the
+  unit's rubric. A review is stored with the answer and counts as evidence;
+  progress follows it unless newer evidence or a teacher decision exists.
+- `yaroo group create|add|remove|list`: groups of learners, for example a class.
+- `yaroo report`: progress report for a learner, a group or everyone, as
+  Markdown or CSV.
+- `--learner` now also works after `yaroo progress set`.
+- `yaroo progress` counts only open answers that still wait for review.
+- Data files from 0.1 load unchanged.
+
 ## 0.1.0 — 2026-12-20
 
 First release.

@@ -7,9 +7,11 @@
 //! | :-- | :-- |
 //! | [`unit`] | The lesson format, the library and validation |
 //! | [`answer`] | Answer keys, checking and fraction diagnosis |
-//! | [`progress`] | Learners, states, sessions and next-step suggestions |
+//! | [`progress`] | Learners, groups, states, sessions and next-step suggestions |
 //! | [`store`] | The data folder of plain JSON files |
 //! | [`lesson`] | The interactive terminal lesson |
+//! | [`review`] | The teacher's review of open answers |
+//! | [`report`] | Progress reports as Markdown or CSV |
 //! | [`pack`] | Lesson packs for any AI assistant |
 //! | [`export`] | Offline single-file HTML pages |
 //! | [`clock`] | Timestamps |
@@ -22,5 +24,7 @@ pub mod export;
 pub mod lesson;
 pub mod pack;
 pub mod progress;
+pub mod report;
+pub mod review;
 pub mod store;
 pub mod unit;

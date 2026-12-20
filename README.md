@@ -50,6 +50,10 @@ every command.
 | `yaroo progress set <unit> <state> --note "..."` | Set a state by hand (for teachers) |
 | `yaroo export <unit>` | Save a lesson as one offline HTML page |
 | `yaroo pack <unit>` | Print a prompt that lets any AI assistant teach the lesson |
+| `yaroo review` | Read and judge written answers that wait for a teacher |
+| `yaroo group create <name>` | Create a group of learners, for example a class |
+| `yaroo group add <group> <learner>...` | Put learners in a group (`remove` takes them out) |
+| `yaroo report` | Progress report for a learner, a group or everyone (Markdown or CSV) |
 
 Add `--learner <id>` when there is more than one learner. Add `--help` to any
 command for details.
@@ -62,6 +66,8 @@ Each learner has one of five calm, neutral **states** in each lesson:
 
 The state changes only from answers to the **assessment** questions at the
 end of a lesson — never from time spent — or when a teacher sets it by hand.
+Written (open) answers count once a teacher has judged them with
+`yaroo review`.
 There are no points, streaks or percentages.
 
 ## Writing a lesson

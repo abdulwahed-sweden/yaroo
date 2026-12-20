@@ -5,6 +5,7 @@
 //!   learners/<learner>.json          who the learner is
 //!   progress/<learner>.json          the learner's state in each unit
 //!   sessions/<learner>/<time>-<unit>.json   one file per recorded session
+//!   groups/<group>.json              a named list of learner ids
 //! ```
 
 use std::fs;
@@ -14,8 +15,12 @@ use anyhow::{Context, Result, bail};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 
+use crate::answer::Verdict;
 use crate::clock;
-use crate::progress::{Learner, Override, Progress, Session, learner_id_from_name};
+use crate::progress::{
+    AnswerRecord, Group, Learner, Override, Progress, Review, Session, Source, State,
+    learner_id_from_name, state_from_evidence,
+};
 
 /// The data folder.
 #[derive(Debug, Clone)]
@@ -133,6 +138,16 @@ impl Store {
 
     /// All sessions of a learner, oldest first.
     pub fn sessions(&self, learner: &str) -> Result<Vec<Session>> {
+        Ok(self
+            .sessions_with_paths(learner)?
+            .into_iter()
+            .map(|(_, session)| session)
+            .collect())
+    }
+
+    /// All sessions of a learner with the file each was read from, oldest
+    /// first.
+    pub fn sessions_with_paths(&self, learner: &str) -> Result<Vec<(PathBuf, Session)>> {
         let dir = self.sessions_dir(learner);
         if !dir.is_dir() {
             return Ok(Vec::new());
@@ -142,8 +157,186 @@ impl Store {
             .filter(|p| p.extension().is_some_and(|e| e == "json"))
             .collect();
         paths.sort();
-        paths.iter().map(|p| read_json(p)).collect()
+        paths
+            .into_iter()
+            .map(|path| read_json(&path).map(|session| (path, session)))
+            .collect()
     }
+
+    /// Open answers of a learner that no teacher has judged yet, oldest first.
+    pub fn pending_reviews(&self, learner: &str) -> Result<Vec<PendingReview>> {
+        let mut pending = Vec::new();
+        for (path, session) in self.sessions_with_paths(learner)? {
+            for (index, answer) in session.evidence.iter().enumerate() {
+                if answer.awaits_review() {
+                    pending.push(PendingReview {
+                        path: path.clone(),
+                        index,
+                        session: session.clone(),
+                    });
+                }
+            }
+        }
+        Ok(pending)
+    }
+
+    /// Records a teacher's judgement of one open answer. The session's state
+    /// is computed again; if that session is the latest word on the unit, the
+    /// learner's progress follows. A teacher override is never replaced.
+    pub fn apply_review(
+        &self,
+        item: &PendingReview,
+        verdict: Verdict,
+        note: &str,
+    ) -> Result<ReviewOutcome> {
+        if !matches!(verdict, Verdict::Correct | Verdict::Incorrect) {
+            bail!("a review must be `correct` or `incorrect`");
+        }
+        let mut session: Session = read_json(&item.path)?;
+        let Some(answer) = session.evidence.get_mut(item.index) else {
+            bail!(
+                "{} has no answer number {}",
+                item.path.display(),
+                item.index + 1
+            );
+        };
+        if !answer.awaits_review() {
+            bail!("this answer has already been reviewed");
+        }
+        answer.review = Some(Review {
+            verdict,
+            note: (!note.trim().is_empty()).then(|| note.trim().to_owned()),
+            reviewed_at: clock::now(),
+        });
+        session.state = state_from_evidence(&session.evidence);
+        write_json(&item.path, &session)?;
+
+        let mut progress = self.progress(&session.learner)?;
+        let progress_updated = match progress.units.get_mut(&session.unit) {
+            Some(entry)
+                if entry.source == Source::Session && entry.updated_at == session.finished_at =>
+            {
+                entry.state = session.state;
+                true
+            }
+            _ => false,
+        };
+        if progress_updated {
+            write_json(&self.progress_path(&session.learner), &progress)?;
+        }
+        Ok(ReviewOutcome {
+            session_state: session.state,
+            progress_updated,
+        })
+    }
+
+    fn group_path(&self, id: &str) -> PathBuf {
+        self.root.join("groups").join(format!("{id}.json"))
+    }
+
+    /// Creates an empty group. The id is made from the name unless given.
+    pub fn create_group(&self, display_name: &str, id: Option<&str>) -> Result<Group> {
+        let display_name = display_name.trim();
+        if display_name.is_empty() {
+            bail!("the group's name must not be empty");
+        }
+        let id = match id {
+            Some(id) => id.to_owned(),
+            None => learner_id_from_name(display_name).with_context(|| {
+                format!("cannot make an id from `{display_name}`; add one with --id, for example `--id class-5a`")
+            })?,
+        };
+        if learner_id_from_name(&id).as_deref() != Some(id.as_str()) {
+            bail!("a group id may contain only a-z, 0-9 and `-`, for example `class-5a`");
+        }
+        if self.group_path(&id).exists() {
+            bail!("a group with id `{id}` already exists; choose another with --id");
+        }
+        let group = Group {
+            id: id.clone(),
+            display_name: display_name.to_owned(),
+            members: Vec::new(),
+            created_at: clock::now(),
+        };
+        write_json(&self.group_path(&id), &group)?;
+        Ok(group)
+    }
+
+    pub fn group(&self, id: &str) -> Result<Group> {
+        let path = self.group_path(id);
+        if !path.exists() {
+            bail!("no group with id `{id}` (run `yaroo group list` to see them)");
+        }
+        read_json(&path)
+    }
+
+    /// All groups, sorted by id.
+    pub fn groups(&self) -> Result<Vec<Group>> {
+        let dir = self.root.join("groups");
+        if !dir.is_dir() {
+            return Ok(Vec::new());
+        }
+        let mut groups = Vec::new();
+        for entry in fs::read_dir(&dir)? {
+            let path = entry?.path();
+            if path.extension().is_some_and(|e| e == "json") {
+                groups.push(read_json::<Group>(&path)?);
+            }
+        }
+        groups.sort_by(|a, b| a.id.cmp(&b.id));
+        Ok(groups)
+    }
+
+    /// Adds learners to a group. Learners already in it are left as they are.
+    pub fn add_to_group(&self, group: &str, learners: &[String]) -> Result<Group> {
+        let mut group = self.group(group)?;
+        for learner in learners {
+            self.learner(learner)?;
+            if !group.members.contains(learner) {
+                group.members.push(learner.clone());
+            }
+        }
+        group.members.sort();
+        write_json(&self.group_path(&group.id), &group)?;
+        Ok(group)
+    }
+
+    /// Removes learners from a group. Their data is kept.
+    pub fn remove_from_group(&self, group: &str, learners: &[String]) -> Result<Group> {
+        let mut group = self.group(group)?;
+        for learner in learners {
+            if !group.members.contains(learner) {
+                bail!("`{learner}` is not in the group `{}`", group.id);
+            }
+        }
+        group.members.retain(|m| !learners.contains(m));
+        write_json(&self.group_path(&group.id), &group)?;
+        Ok(group)
+    }
+}
+
+/// An open answer waiting for a teacher, and where it is stored.
+#[derive(Debug, Clone, PartialEq)]
+pub struct PendingReview {
+    pub path: PathBuf,
+    /// Position of the answer in the session's evidence.
+    pub index: usize,
+    pub session: Session,
+}
+
+impl PendingReview {
+    pub fn answer(&self) -> &AnswerRecord {
+        &self.session.evidence[self.index]
+    }
+}
+
+/// What a review changed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ReviewOutcome {
+    /// The session's state after the review.
+    pub session_state: State,
+    /// Whether the learner's current state in the unit changed with it.
+    pub progress_updated: bool,
 }
 
 fn read_json<T: DeserializeOwned>(path: &Path) -> Result<T> {
