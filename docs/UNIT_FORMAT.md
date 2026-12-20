@@ -47,7 +47,7 @@ yaroo validate
 | `estimated_minutes` | no | Rough time needed. |
 | `objective` | yes | One sentence: what the learner will be able to do. |
 | `success_criteria` | yes | 1 to 4 items `{ "id", "statement" }`: observable signs the objective is met. |
-| `curriculum_refs` | no | Links to official goals: `{ "source", "code", "text" }`. Quote the official text exactly. |
+| `curriculum_refs` | no | Links to official goals: `{ "source", "code", "text" }`. Quote the official text exactly. See section 7. |
 | `prerequisites` | no | Ids of units to understand first. Must exist in the library and must not form a cycle. |
 | `misconceptions` | no | `{ "id", "belief", "correction" }`: common wrong ideas and how to correct them. |
 | `stages` | yes | The content, see below. |
@@ -122,7 +122,32 @@ otherwise a general explanation is used.
 | `incomplete-simplification` | simplified, but not all the way |
 | `inverted` | swapped top and bottom |
 
-## 7. Checklist for a good unit
+## 7. Curriculum references
+
+A reference points at one official target:
+
+```json
+"curriculum_refs": [
+  {
+    "source": "skolverket",
+    "code": "GRGRMAT01/4-6/taluppfattning-och-tals-anvandning/1",
+    "text": "Rationella tal, däribland negativa tal, och deras egenskaper samt hur talen kan delas upp och användas."
+  }
+]
+```
+
+The code is `<subject>/<grade span>/<area>/<number>`. Do not write it by hand:
+import the subject and copy code and text from
+
+```bash
+yaroo curriculum show GRGRMAT01 --span 4-6
+```
+
+When the subject is imported, `yaroo validate` reports an unknown code as an
+error and a quote that differs from the official text as a warning. A unit may
+have several references, and several units may share one.
+
+## 8. Checklist for a good unit
 
 - One objective. If you need "and" twice, it is probably two units.
 - Every success criterion is checked by at least one assessment question
@@ -130,3 +155,4 @@ otherwise a general explanation is used.
 - Practice comes before assessment and is similar, but not identical.
 - Language is short and friendly. One idea per paragraph.
 - No grades, points or "you failed" messages.
+- Curriculum references are copied from `yaroo curriculum show`, never typed.

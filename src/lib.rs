@@ -14,12 +14,14 @@
 //! | [`report`] | Progress reports as Markdown or CSV |
 //! | [`pack`] | Lesson packs for any AI assistant |
 //! | [`export`] | Offline single-file HTML pages |
+//! | [`curriculum`] | Official curricula (Skolverket), reference checks and coverage |
 //! | [`clock`] | Timestamps |
 //!
 //! The design is described in `docs/ARCHITECTURE.md`.
 
 pub mod answer;
 pub mod clock;
+pub mod curriculum;
 pub mod export;
 pub mod lesson;
 pub mod pack;

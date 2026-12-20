@@ -8,6 +8,7 @@ use std::process::ExitCode;
 use anyhow::{Context, Result, bail};
 use clap::{Parser, Subcommand};
 
+use yaroo::curriculum::{self, Curriculum, CurriculumSet, skolverket};
 use yaroo::progress::{Learner, Override, Session, State, state_from_evidence, suggest_next};
 use yaroo::report::{Format, LearnerReport};
 use yaroo::store::Store;
@@ -24,6 +25,14 @@ struct Cli {
     /// Folder where learners and progress are kept.
     #[arg(long, global = true, env = "YAROO_DATA", default_value = "yaroo-data")]
     data: PathBuf,
+    /// Folder where imported curricula are kept.
+    #[arg(
+        long,
+        global = true,
+        env = "YAROO_CURRICULUM",
+        default_value = "curriculum"
+    )]
+    curriculum: PathBuf,
     #[command(subcommand)]
     command: Command,
 }
@@ -87,6 +96,21 @@ enum Command {
         #[arg(long)]
         list: bool,
     },
+    /// Import and read official curricula (needs the internet only to import).
+    #[command(subcommand)]
+    Curriculum(CurriculumCommand),
+    /// Show which official curriculum targets the units cover.
+    Coverage {
+        /// Only this subject, for example GRGRMAT01.
+        #[arg(long, short)]
+        subject: Option<String>,
+        /// Only this grade span, for example 4-6.
+        #[arg(long)]
+        span: Option<String>,
+        /// Write to a file instead of the screen.
+        #[arg(long, short)]
+        output: Option<PathBuf>,
+    },
     /// Create groups of learners (for example a class) and change who is in them.
     #[command(subcommand)]
     Group(GroupCommand),
@@ -102,6 +126,35 @@ enum Command {
         /// Write to a file instead of the screen.
         #[arg(long, short)]
         output: Option<PathBuf>,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+enum CurriculumCommand {
+    /// Find subject codes at Skolverket (needs the internet).
+    Subjects {
+        /// Only subjects whose name or code contains this text.
+        search: Option<String>,
+        /// Show every school type, not only compulsory school (GR).
+        #[arg(long)]
+        all: bool,
+    },
+    /// Download one subject from Skolverket and keep it for offline use.
+    Import {
+        /// Subject code, for example GRGRMAT01 (mathematics).
+        subject: String,
+        /// Read a saved API answer instead of downloading.
+        #[arg(long)]
+        from_file: Option<PathBuf>,
+    },
+    /// List imported curricula.
+    List,
+    /// Show the targets of an imported subject, with their codes.
+    Show {
+        subject: String,
+        /// Only this grade span, for example 4-6.
+        #[arg(long)]
+        span: Option<String>,
     },
 }
 
@@ -191,7 +244,118 @@ fn run(cli: Cli) -> Result<ExitCode> {
             let unit = library.find(&unit)?;
             print!("{}", lesson::outline(unit));
         }
-        Command::Validate => return validate_library(&cli.units),
+        Command::Validate => return validate_library(&cli.units, &cli.curriculum),
+        Command::Curriculum(CurriculumCommand::Subjects { search, all }) => {
+            let subjects = skolverket::parse_subject_list(&skolverket::download_subject_list()?)?;
+            let search = search.map(|s| s.to_lowercase());
+            let mut shown = 0;
+            for subject in subjects.iter().filter(|s| {
+                (all || s.school_types.iter().any(|t| t == "GR"))
+                    && search.as_deref().is_none_or(|q| {
+                        s.name.to_lowercase().contains(q) || s.code.to_lowercase().contains(q)
+                    })
+            }) {
+                println!("{:<12} {}", subject.code, subject.name);
+                shown += 1;
+            }
+            if shown == 0 {
+                println!("No subject matches. Try a shorter word, or --all for every school type.");
+            } else {
+                println!("\nImport one with: yaroo curriculum import <code>");
+            }
+        }
+        Command::Curriculum(CurriculumCommand::Import { subject, from_file }) => {
+            let (json, url) = match from_file {
+                Some(path) => (
+                    std::fs::read_to_string(&path)
+                        .with_context(|| format!("cannot read {}", path.display()))?,
+                    format!("file:{}", path.display()),
+                ),
+                None => skolverket::download_subject(&subject)?,
+            };
+            let curriculum = skolverket::parse_subject(&json, &url, &clock::now())?;
+            if !curriculum.subject_code.eq_ignore_ascii_case(subject.trim()) {
+                bail!(
+                    "asked for `{subject}` but the answer is for `{}`",
+                    curriculum.subject_code
+                );
+            }
+            let path = CurriculumSet::save(&cli.curriculum, &curriculum)?;
+            println!(
+                "Imported {} ({}): {} grade span(s), {} target(s).",
+                curriculum.subject_name,
+                curriculum.subject_code,
+                curriculum.spans.len(),
+                curriculum.targets().count()
+            );
+            println!("Saved in {}. It now works offline.", path.display());
+            println!("Next: yaroo curriculum show {}", curriculum.subject_code);
+        }
+        Command::Curriculum(CurriculumCommand::List) => {
+            let set = CurriculumSet::load(&cli.curriculum)?;
+            if set.curricula.is_empty() {
+                println!("No curriculum imported yet. Example: yaroo curriculum import GRGRMAT01");
+            }
+            for c in &set.curricula {
+                let spans: Vec<&str> = c.spans.iter().map(|s| s.span.as_str()).collect();
+                println!(
+                    "{:<12} {:<28} {:>4} targets  spans {}  (fetched {})",
+                    c.subject_code,
+                    c.subject_name,
+                    c.targets().count(),
+                    spans.join(", "),
+                    c.fetched_at.get(..10).unwrap_or(&c.fetched_at)
+                );
+            }
+        }
+        Command::Curriculum(CurriculumCommand::Show { subject, span }) => {
+            let set = CurriculumSet::load(&cli.curriculum)?;
+            let c = set.find(&subject)?;
+            println!("{} ({}) — {}", c.subject_name, c.subject_code, c.source);
+            let mut found = false;
+            for s in c
+                .spans
+                .iter()
+                .filter(|s| span.as_deref().is_none_or(|w| s.span == w))
+            {
+                found = true;
+                println!("\nGrade span {}", s.span);
+                for area in &s.areas {
+                    println!("\n  {}", area.title);
+                    for t in &area.targets {
+                        println!("    {}\n      {}", t.code, t.text);
+                    }
+                }
+            }
+            if !found {
+                let spans: Vec<&str> = c.spans.iter().map(|s| s.span.as_str()).collect();
+                bail!(
+                    "no grade span `{}`; available: {}",
+                    span.unwrap_or_default(),
+                    spans.join(", ")
+                );
+            }
+        }
+        Command::Coverage {
+            subject,
+            span,
+            output,
+        } => {
+            let library = Library::load(&cli.units)?;
+            let set = CurriculumSet::load(&cli.curriculum)?;
+            let chosen: Vec<&Curriculum> = match &subject {
+                Some(code) => vec![set.find(code)?],
+                None => set.curricula.iter().collect(),
+            };
+            let text = curriculum::coverage_report(&library, &chosen, span.as_deref());
+            match output {
+                Some(path) => {
+                    write_file(&path, &text)?;
+                    println!("Wrote {}.", path.display());
+                }
+                None => print!("{text}"),
+            }
+        }
         Command::Learner(LearnerCommand::Add { name, id }) => {
             let learner = match id {
                 Some(id) => store.add_learner_with_id(&name, &id)?,
@@ -506,9 +670,11 @@ fn pick_learner(store: &Store, given: Option<String>) -> Result<String> {
     }
 }
 
-fn validate_library(dir: &Path) -> Result<ExitCode> {
+fn validate_library(dir: &Path, curriculum_dir: &Path) -> Result<ExitCode> {
     let library = Library::load(dir)?;
-    let problems = validate(&library);
+    let curricula = CurriculumSet::load(curriculum_dir)?;
+    let mut problems = validate(&library);
+    problems.extend(curriculum::check_refs(&library, &curricula));
     let errors = problems.iter().filter(|p| p.level == Level::Error).count();
     for problem in &problems {
         eprintln!("{problem}");

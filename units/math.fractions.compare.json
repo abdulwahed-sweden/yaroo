@@ -10,6 +10,13 @@
     { "id": "c1", "statement": "Rewrites two fractions with a common denominator." },
     { "id": "c2", "statement": "Chooses the larger fraction and explains why." }
   ],
+  "curriculum_refs": [
+    {
+      "source": "skolverket",
+      "code": "GRGRMAT01/4-6/taluppfattning-och-tals-anvandning/1",
+      "text": "Rationella tal, däribland negativa tal, och deras egenskaper samt hur talen kan delas upp och användas."
+    }
+  ],
   "prerequisites": ["math.fractions.equivalent"],
   "misconceptions": [
     {

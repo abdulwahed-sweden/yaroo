@@ -67,13 +67,26 @@ database, built-in AI calls and grading.
 3. **Reports** (`yaroo report`): learners × units overview, totals per unit,
    answers waiting for review and teacher notes, as Markdown or CSV.
 
+## 5c. Scope of version 0.3 — Curriculum links
+
+1. **Import** (`yaroo curriculum subjects|import|list|show`): compulsory-school
+   subjects from Skolverket's open Syllabus API, saved as local files with
+   stable target codes.
+2. **Reference checks** in `yaroo validate`: unknown codes are errors, changed
+   quotes are warnings.
+3. **Coverage** (`yaroo coverage`): every official target with the units that
+   teach it, per subject and grade span.
+
+Later: upper-secondary and adult-education courses, other countries'
+curricula through the same file format.
+
 ## 6. Roadmap
 
 | Phase | Goal | Main items |
 | :-- | :-- | :-- |
 | **0.1 — Foundation** ✅ | A complete, small, offline tool | Everything listed in section 5 |
 | **0.2 — Teacher tools** ✅ | Help the adult in the room | Review queue for open answers, simple groups of learners, progress report export (Markdown / CSV) |
-| **0.3 — Curriculum links** | Connect lessons to official goals | Optional import of curriculum targets (first provider: Sweden's Skolverket open API), coverage report per subject |
+| **0.3 — Curriculum links** ✅ | Connect lessons to official goals | Optional import of curriculum targets (first provider: Sweden's Skolverket open API), coverage report per subject |
 | **0.4 — Lesson library** | Share and reuse lessons | Books (ordered collections of units), versioned unit editions with checksums, library export as one offline HTML site |
 | **0.5 — Local AI tutor (optional)** | Talk to a tutor without the cloud | Optional connector to any OpenAI-compatible local endpoint (for example llama.cpp), AI reports kept separate from evidence |
 | **0.6 — Voice and accessibility** | Learn by listening and speaking | Read-aloud in exports, optional local speech-to-text and text-to-speech |

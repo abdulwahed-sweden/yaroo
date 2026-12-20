@@ -1,0 +1,19 @@
+{
+  "apiPublisher": "Skolverket",
+  "note": "A shortened excerpt of the Syllabus API answer for GRGRMAT01, for tests only.",
+  "subject": {
+    "code": "GRGRMAT01",
+    "name": "Matematik",
+    "schoolTypes": ["GR", "SAM"],
+    "centralContents": [
+      {
+        "year": "4-6",
+        "text": "<h3>I årskurs 4–6</h3><h4>Taluppfattning och tals användning</h4> <ul> <li>Rationella tal, däribland negativa tal, och deras egenskaper samt hur talen kan delas upp och användas.</li> <li>Positionssystemet och hur det används för att beskriva hela tal och tal i decimalform.</li> </ul><h4>Algebra</h4><ul><li>Obekanta tal och deras egenskaper samt situationer där det finns behov av att beteckna ett obekant tal med en symbol.</li></ul>"
+      },
+      {
+        "year": "7-9",
+        "text": "<h3>I årskurs 7–9</h3><h4>Algebra</h4><ul><li>Innebörden av variabelbegreppet och dess användning i algebraiska uttryck, formler och ekvationer.</li></ul>"
+      }
+    ]
+  }
+}

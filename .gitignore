@@ -1,6 +1,9 @@
 /target
 # Learner data is private and stays on this computer.
 /yaroo-data
+# Imported curricula: official text whose reproduction rights you should
+# check before publishing it. Remove this line to keep them in Git.
+/curriculum
 # Exported pages and lesson packs made while trying things out.
 /*.html
 /lesson*.md

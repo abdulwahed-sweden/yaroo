@@ -10,6 +10,11 @@ JSON files and Rust code.
 | **Library** | `Library` | A folder of unit files (default: `units/`). |
 | **Objective** | `Unit::objective` | What the learner will be able to do after the unit, in one sentence. |
 | **Success criterion** | `Criterion` | One observable sign that the objective is met. A unit has 1–4. |
+| **Curriculum** | `Curriculum` | One subject's official content from one publisher, stored as a local file in `curriculum/`. |
+| **Grade span** | `GradeSpan` | An official year grouping, for example `4-6`. Never split into single years. |
+| **Area** | `Area` | A heading inside a grade span, for example "Algebra". |
+| **Target** | `Target` | One item of official content, quoted word for word, with a code `<subject>/<span>/<area>/<n>`. |
+| **Coverage** | `Coverage` | Which targets are taught by at least one unit. |
 | **Curriculum reference** | `CurriculumRef` | A link to an official curriculum goal (source, code, quoted text). |
 | **Prerequisite** | `Unit::prerequisites` | The id of a unit that should be understood first. |
 | **Misconception** | `Misconception` | A common wrong belief and its correction. |

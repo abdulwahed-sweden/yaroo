@@ -26,6 +26,7 @@ yaroo --version
 | Folder | What is inside | Change with |
 | :-- | :-- | :-- |
 | `units/` | The lessons (one JSON file each) | `--units <folder>` or `YAROO_UNITS` |
+| `curriculum/` | Imported official curricula | `--curriculum <folder>` or `YAROO_CURRICULUM` |
 | `yaroo-data/` | Learners, progress and recorded sessions | `--data <folder>` or `YAROO_DATA` |
 
 Both are relative to the folder you run Yaroo in. All files are plain text you
@@ -141,7 +142,54 @@ yaroo progress set math.fractions.equivalent understood --learner sara --note "E
 States: `not_started`, `learning`, `needs_practice`, `understood`,
 `review_later`.
 
-## 5. Learning without a computer
+## 5. Official curricula (Sweden)
+
+Yaroo can link lessons to the official Swedish curriculum (Lgr22) published by
+Skolverket. You need the internet only to import a subject; after that
+everything works offline.
+
+**Find a subject code:**
+
+```bash
+yaroo curriculum subjects          # all compulsory-school subjects
+yaroo curriculum subjects matem    # search by name or code
+```
+
+**Import a subject** (saved in `curriculum/`):
+
+```bash
+yaroo curriculum import GRGRMAT01
+yaroo curriculum list
+```
+
+**Read the official targets and their codes**, for example to put one in a
+lesson's `curriculum_refs`:
+
+```bash
+yaroo curriculum show GRGRMAT01 --span 4-6
+```
+
+**Check your lessons.** `yaroo validate` now also checks every reference to an
+imported subject: an unknown code is an error, and a quote that differs from
+the official text is a warning that shows the right text.
+
+**See what is covered:**
+
+```bash
+yaroo coverage                                  # every imported subject
+yaroo coverage --subject GRGRMAT01 --span 4-6   # one subject and year group
+yaroo coverage -o coverage.md                   # save to a file
+```
+
+Each official target is listed with the lessons that teach it, or "no unit
+yet". Only compulsory-school subjects (codes starting with `GR`) can be
+imported for now.
+
+The curriculum text belongs to Skolverket. Yaroo keeps it on your computer and
+`.gitignore` keeps it out of Git; check the reproduction terms before you
+publish it anywhere.
+
+## 6. Learning without a computer
 
 **Offline page.** Make one HTML file and send it by message, e-mail or USB. It
 opens in any browser, also on a phone, with no internet. It checks answers but
@@ -161,13 +209,13 @@ yaroo pack math.fractions.equivalent -o lesson.md
 The report is a suggestion. If you agree with it, record it with
 `yaroo progress set`.
 
-## 6. How the next lesson is chosen
+## 7. How the next lesson is chosen
 
 1. First, a lesson marked `needs_practice` or `review_later`.
 2. Then, a lesson the learner is still `learning`.
 3. Then, a new lesson whose prerequisites are all `understood`.
 
-## 7. How the state is decided after a lesson
+## 8. How the state is decided after a lesson
 
 | Assessment answers | New state |
 | :-- | :-- |
@@ -177,12 +225,14 @@ The report is a suggestion. If you agree with it, record it with
 
 Open answers count only after a teacher has reviewed them.
 
-## 8. Common messages
+## 9. Common messages
 
 | Message | What to do |
 | :-- | :-- |
 | `the library folder units does not exist` | Run Yaroo inside the folder that contains `units/`, or use `--units` |
 | `there are several learners` | Add `--learner <id>` |
 | `no group with id ...` | Run `yaroo group list` and copy the id |
+| `no curriculum for ...` | Import it first: `yaroo curriculum import <code>` |
+| `cannot reach https://api.skolverket.se/...` | Check the internet connection; only importing needs it |
 | `no unit with id ...` | Run `yaroo units` and copy the id |
 | `cannot make an id from ...` | Add `--id` with Latin letters, for example `--id sara` |

@@ -11,7 +11,8 @@ parents and learners use one small program to:
 - **hand a lesson to any AI assistant** with a ready-made prompt.
 
 No account, no server, no database, no API key. Everything is plain files on
-your own computer.
+your own computer. The internet is needed only to import an official
+curriculum, once.
 
 ## Quick start
 
@@ -54,6 +55,10 @@ every command.
 | `yaroo group create <name>` | Create a group of learners, for example a class |
 | `yaroo group add <group> <learner>...` | Put learners in a group (`remove` takes them out) |
 | `yaroo report` | Progress report for a learner, a group or everyone (Markdown or CSV) |
+| `yaroo curriculum subjects [word]` | Find subject codes at Sweden's Skolverket |
+| `yaroo curriculum import <code>` | Download one subject's official curriculum for offline use |
+| `yaroo curriculum show <code>` | Show its targets and their codes |
+| `yaroo coverage` | Which official targets your lessons cover, and which are still open |
 
 Add `--learner <id>` when there is more than one learner. Add `--help` to any
 command for details.
@@ -76,6 +81,18 @@ A lesson (a **unit**) is one JSON file in `units/` with one objective, a few
 success criteria, and stages such as explanation, example, practice and
 assessment. Copy a sample, change it, and run `yaroo validate`. The
 [Unit format](docs/UNIT_FORMAT.md) guide explains every field.
+
+## Official curricula
+
+Yaroo can download the official Swedish curriculum from Skolverket's open API
+once and keep it as a local file. Lessons point at official targets by code;
+`yaroo validate` checks those codes and quotes, and `yaroo coverage` shows
+which targets still have no lesson:
+
+```bash
+yaroo curriculum import GRGRMAT01
+yaroo coverage --subject GRGRMAT01 --span 4-6
+```
 
 ## Documentation
 

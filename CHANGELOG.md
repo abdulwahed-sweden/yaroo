@@ -2,6 +2,21 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## 0.3.0 — 2026-12-21
+
+Curriculum links.
+
+- `yaroo curriculum subjects|import|list|show`: find, download and read
+  compulsory-school subjects from Skolverket's open Syllabus API. Imported
+  subjects are kept in `curriculum/` and work offline.
+- `yaroo validate` checks `curriculum_refs` against imported subjects:
+  unknown codes are errors, changed quotes are warnings.
+- `yaroo coverage`: which official targets the units teach, per subject and
+  grade span, as Markdown.
+- Fixed the sample unit `math.fractions.equivalent`, which quoted the wrong
+  official target; `math.fractions.compare` now has a curriculum reference.
+- New dependency: `ureq`, used only for importing.
+
 ## 0.2.0 — 2026-12-21
 
 Teacher tools.

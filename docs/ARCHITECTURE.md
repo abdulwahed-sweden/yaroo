@@ -1,9 +1,11 @@
 # Architecture
 
 Yaroo is one Rust crate: a small library (`src/lib.rs`) and one command-line
-program (`src/main.rs`). It has four dependencies: `serde`, `serde_json`,
-`clap` and `anyhow`. There is no async runtime, no network code and no
-database.
+program (`src/main.rs`). It has five dependencies: `serde`, `serde_json`,
+`clap`, `anyhow` and `ureq`. There is no async runtime and no database. The
+only network code is one function, `curriculum::skolverket::get`, used by
+`yaroo curriculum subjects` and `yaroo curriculum import`; it uses the
+operating system's certificate store and the standard proxy variables.
 
 ## The learning loop
 
@@ -40,6 +42,7 @@ Two side doors lead out of the library without touching progress:
 | `report` | Progress report as Markdown or CSV | `progress`, `unit` |
 | `pack` | Lesson pack (Markdown prompt) | `unit` |
 | `export` | Offline HTML page (style and script embedded) | `unit`, `answer` |
+| `curriculum` | Official curricula: model, Skolverket import, reference checks, coverage | `unit` |
 | `clock` | ISO 8601 timestamps without extra crates | — |
 | `main` | Command-line parsing and printing only | all |
 
@@ -62,6 +65,13 @@ yaroo-data/
   groups/class-5a.json                                { id, display_name, members, created_at }
 ```
 
+Curricula live in their own folder, beside the units:
+
+```text
+curriculum/
+  skolverket.GRGRMAT01.json    { source, subject_code, subject_name, language, url, fetched_at, spans: [ { span, areas: [ { slug, title, targets: [ { code, text } ] } ] } ] }
+```
+
 A reviewed open answer carries `"review": { "verdict", "note", "reviewed_at" }`
 inside its session file. Files from older versions load unchanged: every new
 field is optional.
@@ -78,6 +88,11 @@ leaves half a file. All files are pretty-printed JSON that a person can read.
 | Open answers count only after review | Only a person can judge them. The review is stored next to the answer, so the evidence stays in one place. |
 | A review updates progress only from the latest session | Newer evidence and a teacher's own decision always say more than a late review of an old answer. |
 | Groups store ids, not copies | A learner's data lives in one place; groups can be changed freely. |
+| Curricula are imported once and kept as files | Teaching and checking work offline; a file records exactly which version was used and when. |
+| Target codes come from the official headings and order | The same code is produced on every import, matching the codes SweetLearn used. |
+| A year with several official blocks gets the block kind in its span | No official content is dropped or merged (for example Moderna språk). |
+| Curriculum text is not shipped in the repository | Its reproduction rights are Skolverket's; each user imports it, and tests use a short excerpt. |
+| References to a subject that is not imported are not checked | Curricula stay optional; nothing fails for an author who does not use them. |
 | Teacher override wins until the next session | Humans keep authority, and new evidence is still respected. |
 | No built-in AI | The core stays free, private and offline. The lesson pack works with any assistant. |
 | Export records nothing | A file shared on a phone must not pretend to be evidence or collect data. |
@@ -88,6 +103,8 @@ leaves half a file. All files are pretty-printed JSON that a person can read.
 - Unit tests sit next to the code (`#[cfg(test)]`).
 - `tests/end_to_end.rs` runs full lessons against the sample units, the data
   folder in a temporary directory, the lesson pack and the export.
+- `tests/curriculum.rs` covers parsing, saving, reference checks, coverage
+  and the real program offline (import from `tests/fixtures/`).
 - `tests/teacher_tools.rs` covers groups, the review queue (including the
   rules for when progress follows a review), reports and old data files.
 - The exported page's script mirrors `answer.rs`; keep the two in step when
