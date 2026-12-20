@@ -1,0 +1,314 @@
+//! Learners, sessions and progress.
+//!
+//! A learner's [`State`] in a unit changes only in two ways:
+//! 1. by a recorded [`Session`] — from the answers to assessment questions;
+//! 2. by a teacher [`Override`] — a state set by hand, with a note.
+
+use std::collections::BTreeMap;
+
+use serde::{Deserialize, Serialize};
+
+use crate::answer::Verdict;
+use crate::unit::{Library, Unit};
+
+/// A person who learns. Only a display name and an id are stored.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Learner {
+    pub id: String,
+    pub display_name: String,
+    pub created_at: String,
+}
+
+/// Turns a display name into a learner id: lower-case ASCII letters and
+/// digits joined by `-`. Returns `None` if nothing usable is left.
+pub fn learner_id_from_name(name: &str) -> Option<String> {
+    let mut id = String::new();
+    for c in name.trim().chars().flat_map(char::to_lowercase) {
+        if c.is_ascii_alphanumeric() {
+            id.push(c);
+        } else if !id.is_empty() && !id.ends_with('-') {
+            id.push('-');
+        }
+    }
+    let id = id.trim_end_matches('-').to_owned();
+    (!id.is_empty()).then_some(id)
+}
+
+/// Where a learner is in one unit. The states are neutral on purpose: there is
+/// no "done" and no "failed".
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum State {
+    NotStarted,
+    Learning,
+    NeedsPractice,
+    Understood,
+    ReviewLater,
+}
+
+impl State {
+    pub const ALL: [State; 5] = [
+        Self::NotStarted,
+        Self::Learning,
+        Self::NeedsPractice,
+        Self::Understood,
+        Self::ReviewLater,
+    ];
+
+    /// The name used in files and on the command line.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::NotStarted => "not_started",
+            Self::Learning => "learning",
+            Self::NeedsPractice => "needs_practice",
+            Self::Understood => "understood",
+            Self::ReviewLater => "review_later",
+        }
+    }
+
+    /// A friendly label for people.
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::NotStarted => "Not started",
+            Self::Learning => "Learning",
+            Self::NeedsPractice => "Needs practice",
+            Self::Understood => "Understood",
+            Self::ReviewLater => "Review later",
+        }
+    }
+
+    pub fn parse(text: &str) -> Option<Self> {
+        let text = text.trim().to_lowercase().replace(['-', ' '], "_");
+        Self::ALL.into_iter().find(|s| s.name() == text)
+    }
+}
+
+impl std::fmt::Display for State {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.label())
+    }
+}
+
+/// One answered question inside a session.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct AnswerRecord {
+    pub prompt: String,
+    pub answer: String,
+    pub verdict: Verdict,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub diagnosis: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub criteria: Vec<String>,
+}
+
+/// One recorded run of a unit by a learner.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Session {
+    pub learner: String,
+    pub unit: String,
+    pub started_at: String,
+    pub finished_at: String,
+    /// Answers to assessment questions only: practice is never evidence.
+    pub evidence: Vec<AnswerRecord>,
+    pub state: State,
+}
+
+/// The automatic state that follows from a session's assessment answers.
+///
+/// - every checkable answer correct → `understood`
+/// - at least half correct → `needs_practice`
+/// - otherwise → `learning`
+///
+/// Open answers (`needs_review`) do not change the automatic state; they stay
+/// in the session for a teacher to read, and the teacher may override.
+pub fn state_from_evidence(evidence: &[AnswerRecord]) -> State {
+    let checkable: Vec<Verdict> = evidence
+        .iter()
+        .map(|a| a.verdict)
+        .filter(|v| *v != Verdict::NeedsReview)
+        .collect();
+    if checkable.is_empty() {
+        return State::Learning;
+    }
+    let correct = checkable.iter().filter(|v| **v == Verdict::Correct).count();
+    if correct == checkable.len() {
+        State::Understood
+    } else if correct * 2 >= checkable.len() {
+        State::NeedsPractice
+    } else {
+        State::Learning
+    }
+}
+
+/// Where a state came from.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Source {
+    Session,
+    Teacher,
+}
+
+/// A state set by a teacher, with a note.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Override {
+    pub state: State,
+    pub note: String,
+}
+
+/// A learner's current state in one unit.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct UnitProgress {
+    pub state: State,
+    pub source: Source,
+    pub updated_at: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub note: Option<String>,
+    /// How many sessions of this unit the learner has recorded.
+    #[serde(default)]
+    pub sessions: u32,
+}
+
+/// A learner's states in all units they have touched. Units that are missing
+/// are `not_started`.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Progress {
+    pub units: BTreeMap<String, UnitProgress>,
+}
+
+impl Progress {
+    pub fn state(&self, unit: &str) -> State {
+        self.units
+            .get(unit)
+            .map_or(State::NotStarted, |progress| progress.state)
+    }
+
+    /// Records the outcome of a session.
+    pub fn apply_session(&mut self, session: &Session) {
+        let entry = self
+            .units
+            .entry(session.unit.clone())
+            .or_insert(UnitProgress {
+                state: State::NotStarted,
+                source: Source::Session,
+                updated_at: String::new(),
+                note: None,
+                sessions: 0,
+            });
+        entry.state = session.state;
+        entry.source = Source::Session;
+        entry.updated_at = session.finished_at.clone();
+        entry.note = None;
+        entry.sessions += 1;
+    }
+
+    /// Records a teacher override.
+    pub fn apply_override(&mut self, unit: &str, change: Override, at: String) {
+        let sessions = self.units.get(unit).map_or(0, |p| p.sessions);
+        self.units.insert(
+            unit.to_owned(),
+            UnitProgress {
+                state: change.state,
+                source: Source::Teacher,
+                updated_at: at,
+                note: (!change.note.trim().is_empty()).then_some(change.note),
+                sessions,
+            },
+        );
+    }
+}
+
+/// A suggestion for what to learn next, with the reason in plain words.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Suggestion<'a> {
+    pub unit: &'a Unit,
+    pub reason: String,
+}
+
+/// Suggests what to learn next, in this order:
+/// 1. a unit marked `needs_practice` or `review_later`;
+/// 2. a unit the learner is still `learning`;
+/// 3. a unit not started yet whose prerequisites are all `understood`.
+pub fn suggest_next<'a>(library: &'a Library, progress: &Progress) -> Option<Suggestion<'a>> {
+    let with_state = |wanted: &[State]| {
+        library
+            .units
+            .iter()
+            .find(|u| wanted.contains(&progress.state(&u.id)))
+    };
+    if let Some(unit) = with_state(&[State::NeedsPractice, State::ReviewLater]) {
+        let state = progress.state(&unit.id);
+        return Some(Suggestion {
+            unit,
+            reason: format!("it is marked \"{}\"", state.label().to_lowercase()),
+        });
+    }
+    if let Some(unit) = with_state(&[State::Learning]) {
+        return Some(Suggestion {
+            unit,
+            reason: "you have started it but not shown understanding yet".to_owned(),
+        });
+    }
+    library
+        .units
+        .iter()
+        .find(|u| {
+            progress.state(&u.id) == State::NotStarted
+                && u.prerequisites
+                    .iter()
+                    .all(|p| progress.state(p) == State::Understood)
+        })
+        .map(|unit| Suggestion {
+            unit,
+            reason: if unit.prerequisites.is_empty() {
+                "it is a good place to start".to_owned()
+            } else {
+                "you understand everything it builds on".to_owned()
+            },
+        })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn record(verdict: Verdict) -> AnswerRecord {
+        AnswerRecord {
+            prompt: String::new(),
+            answer: String::new(),
+            verdict,
+            diagnosis: None,
+            criteria: vec![],
+        }
+    }
+
+    #[test]
+    fn ids_from_names() {
+        assert_eq!(learner_id_from_name("Sara"), Some("sara".into()));
+        assert_eq!(
+            learner_id_from_name("  Anna Maria  "),
+            Some("anna-maria".into())
+        );
+        assert_eq!(learner_id_from_name("Ali_2!"), Some("ali-2".into()));
+        assert_eq!(learner_id_from_name("سارة"), None);
+    }
+
+    #[test]
+    fn states_parse() {
+        assert_eq!(State::parse("needs-practice"), Some(State::NeedsPractice));
+        assert_eq!(State::parse("Review later"), Some(State::ReviewLater));
+        assert_eq!(State::parse("done"), None);
+    }
+
+    #[test]
+    fn evidence_decides_state() {
+        use Verdict::*;
+        let states =
+            |v: &[Verdict]| state_from_evidence(&v.iter().copied().map(record).collect::<Vec<_>>());
+        assert_eq!(states(&[Correct, Correct]), State::Understood);
+        assert_eq!(states(&[Correct, NeedsReview]), State::Understood);
+        assert_eq!(states(&[Correct, Incorrect]), State::NeedsPractice);
+        assert_eq!(states(&[Correct, Incorrect, Incorrect]), State::Learning);
+        assert_eq!(states(&[NeedsReview]), State::Learning);
+        assert_eq!(states(&[]), State::Learning);
+    }
+}

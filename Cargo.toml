@@ -1,0 +1,22 @@
+[package]
+name = "yaroo"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "A simple, offline-first learning tool: write a lesson once, learn it anywhere, remember what was understood."
+license = "MIT"
+readme = "README.md"
+keywords = ["education", "learning", "offline", "lessons", "teaching"]
+categories = ["command-line-utilities"]
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive", "env"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+strip = true

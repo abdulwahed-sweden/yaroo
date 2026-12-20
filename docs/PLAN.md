@@ -1,0 +1,80 @@
+# Yaroo — Project Plan
+
+## 1. Vision
+
+**Yaroo is a simple, offline-first learning tool.** A teacher (or a parent, or
+the learner) writes short lessons as plain files. A learner works through them
+in the terminal, in any AI chat, or in a single offline web page. Yaroo
+remembers what the learner has shown they understand and suggests what to
+learn next.
+
+One sentence to remember:
+
+> **Write a lesson once. Learn it anywhere. Remember what was understood.**
+
+## 2. Guiding principles
+
+| Principle | What it means in practice |
+| :-- | :-- |
+| **Simple first** | One program, one command per task, plain JSON files. No database, no server, no account. |
+| **Offline first** | Everything works without internet. Lessons can be exported as one self-contained HTML file that opens on any phone. |
+| **Evidence, not activity** | Progress changes only from answers to assessment questions, never from time spent or pages opened. |
+| **Humans decide** | A teacher can always review and override a learner's state. AI can help teach, but never owns the content or the progress. |
+| **AI-independent** | A lesson can be exported as a ready-to-paste prompt for any AI assistant. Yaroo itself needs no AI provider and no API key. |
+| **Calm learning** | No points, streaks, leaderboards or percentages. Five neutral states describe where a learner is. |
+| **Private by default** | Learner data stays in a local folder on your own machine. Nothing is sent anywhere. |
+| **Any language** | Lessons declare their language. Right-to-left languages such as Arabic are fully supported in exports. |
+
+## 3. Who it is for
+
+- **Learners** — work through a lesson, get hints and feedback, see what to do next.
+- **Teachers and parents** — write lessons, check progress, review open answers, override states.
+- **Authors** — validate lesson files before sharing them.
+
+## 4. Where the ideas come from
+
+Yaroo was designed by reviewing the existing education projects in this
+account and keeping the strongest, simplest idea from each one. See
+[SOURCES.md](SOURCES.md) for the full mapping.
+
+## 5. Scope of version 0.1 (this release)
+
+Included:
+
+1. A documented **lesson format** (`unit`) with objective, success criteria,
+   curriculum references, prerequisites, misconceptions and staged content.
+2. **Automatic answer checking** for choice, number, text and fraction
+   questions, with misconception diagnosis for fractions.
+3. **Learners and progress** stored as local JSON files.
+4. **Interactive terminal lessons** (`yaroo learn`).
+5. **Next-step suggestion** based on prerequisites and state (`yaroo next`).
+6. **Teacher override** of a state with a note (`yaroo progress set`).
+7. **AI lesson pack**: a prompt for any AI chat (`yaroo pack`).
+8. **Offline HTML export** that works on phones without internet (`yaroo export`).
+9. **Validation** of lesson files with clear error messages (`yaroo validate`).
+10. Sample lessons, tests and CI.
+
+Not included (on purpose, to stay simple): user accounts, a web server, a
+database, built-in AI calls, classes and grading.
+
+## 6. Roadmap
+
+| Phase | Goal | Main items |
+| :-- | :-- | :-- |
+| **0.1 — Foundation** ✅ | A complete, small, offline tool | Everything listed in section 5 |
+| **0.2 — Teacher tools** | Help the adult in the room | Review queue for open answers, simple groups of learners, progress report export (Markdown / CSV) |
+| **0.3 — Curriculum links** | Connect lessons to official goals | Optional import of curriculum targets (first provider: Sweden's Skolverket open API), coverage report per subject |
+| **0.4 — Lesson library** | Share and reuse lessons | Books (ordered collections of units), versioned unit editions with checksums, library export as one offline HTML site |
+| **0.5 — Local AI tutor (optional)** | Talk to a tutor without the cloud | Optional connector to any OpenAI-compatible local endpoint (for example llama.cpp), AI reports kept separate from evidence |
+| **0.6 — Voice and accessibility** | Learn by listening and speaking | Read-aloud in exports, optional local speech-to-text and text-to-speech |
+
+Each phase must keep the principles in section 2. If a feature makes Yaroo
+harder to use for a beginner, it belongs behind an option or outside the core.
+
+## 7. Definition of done (for every change)
+
+- `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and
+  `cargo test` pass.
+- The user guide and the glossary still describe the program truthfully.
+- New names follow [GLOSSARY.md](GLOSSARY.md).
+- Sample lessons still pass `yaroo validate`.

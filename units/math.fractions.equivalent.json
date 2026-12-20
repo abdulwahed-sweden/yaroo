@@ -1,0 +1,143 @@
+{
+  "id": "math.fractions.equivalent",
+  "title": "Equivalent fractions",
+  "subject": "math",
+  "language": "en",
+  "level": "4-6",
+  "estimated_minutes": 25,
+  "objective": "Find fractions that have the same value by multiplying or dividing the numerator and the denominator by the same number.",
+  "success_criteria": [
+    { "id": "c1", "statement": "Explains why multiplying the top and the bottom by the same number keeps the value." },
+    { "id": "c2", "statement": "Finds a missing numerator or denominator in a pair of equivalent fractions." },
+    { "id": "c3", "statement": "Writes a fraction in its simplest form." }
+  ],
+  "curriculum_refs": [
+    {
+      "source": "skolverket",
+      "code": "GRGRMAT01/4-6/taluppfattning-och-tals-anvandning/2",
+      "text": "Tal i bråk- och decimalform och deras användning i vardagliga situationer."
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "additive",
+      "belief": "You get an equivalent fraction by adding the same number to the top and the bottom.",
+      "correction": "Adding changes the value: 1/2 is not the same as 2/3. Multiply or divide both parts by the same number instead."
+    },
+    {
+      "id": "one-part-only",
+      "belief": "Changing only the denominator keeps the value.",
+      "correction": "If you double the bottom, you must double the top too, or the pieces get smaller while you keep the same number of them."
+    },
+    {
+      "id": "incomplete-simplification",
+      "belief": "Dividing once is always enough to simplify.",
+      "correction": "Keep dividing until the top and the bottom have no common factor other than 1."
+    }
+  ],
+  "stages": [
+    {
+      "kind": "intro",
+      "items": [
+        { "kind": "text", "body": "Cut a pizza into 2 equal slices and eat 1. Now cut another pizza into 4 equal slices and eat 2. Did you eat more pizza the second time?\n\nNo! **1/2** and **2/4** are the same amount. Fractions that show the same amount are called **equivalent fractions**." }
+      ]
+    },
+    {
+      "kind": "explanation",
+      "items": [
+        { "kind": "text", "body": "The **denominator** (bottom) tells how many equal pieces the whole is cut into. The **numerator** (top) tells how many pieces you have.\n\nIf you cut every piece into 3 smaller pieces, you get 3 times as many pieces, and you also have 3 times as many of them. So you can **multiply the top and the bottom by the same number** and the value stays the same.\n\nThe same works backwards: you can **divide the top and the bottom by the same number**. When you can no longer divide both by the same whole number (other than 1), the fraction is in its **simplest form**." },
+        { "kind": "key_point", "body": "Do the same thing to the top and the bottom: multiply both, or divide both, by the same number." }
+      ]
+    },
+    {
+      "kind": "example",
+      "items": [
+        {
+          "kind": "example",
+          "problem": "Fill in the gap: 2/3 = ?/12",
+          "steps": [
+            "The bottom went from 3 to 12. That is multiplying by 4.",
+            "Do the same to the top: 2 × 4 = 8."
+          ],
+          "answer": "2/3 = 8/12"
+        },
+        {
+          "kind": "example",
+          "problem": "Write 12/18 in simplest form.",
+          "steps": [
+            "Both 12 and 18 can be divided by 6.",
+            "12 ÷ 6 = 2 and 18 ÷ 6 = 3.",
+            "2 and 3 have no common factor except 1, so we stop."
+          ],
+          "answer": "12/18 = 2/3"
+        }
+      ]
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "kind": "question",
+          "prompt": "Which fraction is equivalent to 1/2?",
+          "answer": { "kind": "choice", "options": ["2/3", "3/6", "1/4"], "correct": [2] },
+          "hints": ["Multiply the top and the bottom of 1/2 by 3."],
+          "feedback": { "correct": "1 × 3 = 3 and 2 × 3 = 6.", "incorrect": "Check each option: is the top exactly half of the bottom?" },
+          "misconceptions": ["additive"]
+        },
+        {
+          "kind": "question",
+          "prompt": "Fill in the gap: 3/4 = ?/8. Write the whole fraction.",
+          "answer": { "kind": "fraction", "value": "6/8" },
+          "hints": ["What do you multiply 4 by to get 8?", "Multiply the top by the same number."],
+          "feedback": { "correct": "The bottom was doubled, so the top is doubled too." }
+        },
+        {
+          "kind": "question",
+          "prompt": "Write 6/9 in simplest form.",
+          "answer": { "kind": "fraction", "value": "2/3", "simplest": true },
+          "hints": ["Which number divides both 6 and 9?"]
+        }
+      ]
+    },
+    {
+      "kind": "assessment",
+      "items": [
+        {
+          "kind": "question",
+          "prompt": "Fill in the gap: 2/5 = ?/15. Write the whole fraction.",
+          "answer": { "kind": "fraction", "value": "6/15" },
+          "criteria": ["c2"]
+        },
+        {
+          "kind": "question",
+          "prompt": "Write 8/12 in simplest form.",
+          "answer": { "kind": "fraction", "value": "2/3", "simplest": true },
+          "criteria": ["c3"]
+        },
+        {
+          "kind": "question",
+          "prompt": "Why is 3/5 equal to 6/10? Choose the best reason.",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              "Because 3 + 3 = 6 and 5 + 5 = 10.",
+              "Because the top and the bottom are both multiplied by 2, so the pieces are halved but you have twice as many.",
+              "Because 10 is bigger than 5."
+            ],
+            "correct": [2]
+          },
+          "criteria": ["c1"],
+          "misconceptions": ["additive"]
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "items": [
+        { "kind": "key_point", "body": "Equivalent fractions show the same amount." },
+        { "kind": "key_point", "body": "Multiply or divide the top and the bottom by the same number." },
+        { "kind": "key_point", "body": "Simplest form: the top and the bottom share no factor except 1." }
+      ]
+    }
+  ]
+}

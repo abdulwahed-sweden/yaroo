@@ -1,0 +1,83 @@
+# Architecture
+
+Yaroo is one Rust crate: a small library (`src/lib.rs`) and one command-line
+program (`src/main.rs`). It has four dependencies: `serde`, `serde_json`,
+`clap` and `anyhow`. There is no async runtime, no network code and no
+database.
+
+## The learning loop
+
+```text
+  units/*.json ──► Library ──► yaroo learn ──► answers ──► Session
+                     │                                        │
+                     │                          state_from_evidence
+                     │                                        ▼
+                     └──────────► suggest_next ◄────── Progress ◄── teacher override
+                                                              │
+                                                     yaroo-data/*.json
+```
+
+1. **Library** — units are read from a folder and validated.
+2. **Lesson** — the learner works through the stages; practice gives hints,
+   assessment answers become evidence.
+3. **Session** — the evidence is saved, and the state is computed from it.
+4. **Progress** — the state per unit; a teacher may override it with a note.
+5. **Next** — the next unit is chosen from states and prerequisites.
+
+Two side doors lead out of the library without touching progress:
+**export** (offline HTML) and **pack** (prompt for an AI assistant).
+
+## Modules
+
+| Module | Responsibility | Depends on |
+| :-- | :-- | :-- |
+| `unit` | Lesson format, `Library`, `validate` | `answer` |
+| `answer` | `AnswerKey`, checking, `Verdict`, fraction diagnosis | — |
+| `progress` | `Learner`, `State`, `Session`, `Progress`, `suggest_next` | `answer`, `unit` |
+| `store` | The data folder (read and write JSON safely) | `progress`, `clock` |
+| `lesson` | Interactive terminal lesson, text outline | `unit`, `answer`, `progress` |
+| `pack` | Lesson pack (Markdown prompt) | `unit` |
+| `export` | Offline HTML page (style and script embedded) | `unit`, `answer` |
+| `clock` | ISO 8601 timestamps without extra crates | — |
+| `main` | Command-line parsing and printing only | all |
+
+Rules that keep the code simple:
+
+- **Logic lives in the library; `main.rs` only connects commands to it.**
+- **Input and output are passed in.** `lesson::run` takes any reader and
+  writer, so tests drive a full lesson with a string.
+- **Pure functions decide.** `state_from_evidence` and `suggest_next` read data
+  and return a value; only `store` writes files.
+- **One name per idea** (see [GLOSSARY.md](GLOSSARY.md)).
+
+## Data folder
+
+```text
+yaroo-data/
+  learners/sara.json                                  { id, display_name, created_at }
+  progress/sara.json                                  { units: { <unit id>: { state, source, updated_at, note, sessions } } }
+  sessions/sara/20261220T140509Z-math.fractions.equivalent.json   { learner, unit, started_at, finished_at, evidence, state }
+```
+
+Files are written to a temporary file first and then renamed, so a crash never
+leaves half a file. All files are pretty-printed JSON that a person can read.
+
+## Decisions
+
+| Decision | Why |
+| :-- | :-- |
+| Files instead of a database | Easy to install, back up, inspect and move. Enough for a family or a class. |
+| Practice is never evidence | Hints and retries are for learning; only first-try assessment answers show understanding. |
+| Open answers do not change the state | Only a person can judge them; the teacher override handles it. |
+| Teacher override wins until the next session | Humans keep authority, and new evidence is still respected. |
+| No built-in AI | The core stays free, private and offline. The lesson pack works with any assistant. |
+| Export records nothing | A file shared on a phone must not pretend to be evidence or collect data. |
+| Unknown JSON fields are rejected | Typos in lesson files are caught early by `yaroo validate`. |
+
+## Testing
+
+- Unit tests sit next to the code (`#[cfg(test)]`).
+- `tests/end_to_end.rs` runs full lessons against the sample units, the data
+  folder in a temporary directory, the lesson pack and the export.
+- The exported page's script mirrors `answer.rs`; keep the two in step when
+  changing checking rules.

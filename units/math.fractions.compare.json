@@ -1,0 +1,98 @@
+{
+  "id": "math.fractions.compare",
+  "title": "Comparing fractions",
+  "subject": "math",
+  "language": "en",
+  "level": "4-6",
+  "estimated_minutes": 20,
+  "objective": "Decide which of two fractions is larger by giving them the same denominator.",
+  "success_criteria": [
+    { "id": "c1", "statement": "Rewrites two fractions with a common denominator." },
+    { "id": "c2", "statement": "Chooses the larger fraction and explains why." }
+  ],
+  "prerequisites": ["math.fractions.equivalent"],
+  "misconceptions": [
+    {
+      "id": "bigger-denominator",
+      "belief": "A bigger denominator means a bigger fraction.",
+      "correction": "A bigger denominator means the whole is cut into more pieces, so each piece is smaller: 1/8 is less than 1/4."
+    }
+  ],
+  "stages": [
+    {
+      "kind": "explanation",
+      "items": [
+        { "kind": "text", "body": "It is easy to compare fractions with the **same denominator**: 5/8 is more than 3/8, because 5 pieces is more than 3 pieces of the same size.\n\nWhen the denominators are different, first make them the same using **equivalent fractions**. Then compare the numerators." }
+      ]
+    },
+    {
+      "kind": "example",
+      "items": [
+        {
+          "kind": "example",
+          "problem": "Which is larger: 2/3 or 3/4?",
+          "steps": [
+            "A common denominator for 3 and 4 is 12.",
+            "2/3 = 8/12 and 3/4 = 9/12.",
+            "9 pieces is more than 8 pieces of the same size."
+          ],
+          "answer": "3/4 is larger."
+        }
+      ]
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "kind": "question",
+          "prompt": "Which is larger: 1/4 or 1/8?",
+          "answer": { "kind": "choice", "options": ["1/4", "1/8", "They are equal"], "correct": [1] },
+          "hints": ["Imagine a cake cut into 4 pieces and another cut into 8. Which piece is bigger?"],
+          "misconceptions": ["bigger-denominator"]
+        },
+        {
+          "kind": "question",
+          "prompt": "Write 2/5 with the denominator 10.",
+          "answer": { "kind": "fraction", "value": "4/10" },
+          "hints": ["5 × 2 = 10, so multiply the top by 2 as well."]
+        }
+      ]
+    },
+    {
+      "kind": "assessment",
+      "items": [
+        {
+          "kind": "question",
+          "prompt": "Write 3/4 with the denominator 20.",
+          "answer": { "kind": "fraction", "value": "15/20" },
+          "criteria": ["c1"]
+        },
+        {
+          "kind": "question",
+          "prompt": "Which is larger: 3/5 or 2/3?",
+          "answer": { "kind": "choice", "options": ["3/5", "2/3", "They are equal"], "correct": [2] },
+          "criteria": ["c2"],
+          "feedback": { "correct": "3/5 = 9/15 and 2/3 = 10/15." }
+        },
+        {
+          "kind": "question",
+          "prompt": "Explain in your own words how you know which fraction is larger: 5/6 or 7/9.",
+          "answer": {
+            "kind": "open",
+            "rubric": [
+              "Uses a common denominator, for example 18: 5/6 = 15/18 and 7/9 = 14/18.",
+              "Concludes that 5/6 is larger because 15 > 14 pieces of the same size."
+            ]
+          },
+          "criteria": ["c1", "c2"]
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "items": [
+        { "kind": "key_point", "body": "Same denominator first, then compare the numerators." }
+      ]
+    }
+  ]
+}

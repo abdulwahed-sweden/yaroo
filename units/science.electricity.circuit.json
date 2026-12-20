@@ -1,0 +1,120 @@
+{
+  "id": "science.electricity.circuit",
+  "title": "Current, voltage and resistance",
+  "subject": "science",
+  "language": "en",
+  "level": "7-9",
+  "estimated_minutes": 40,
+  "objective": "Explain current, voltage and resistance in a closed circuit using a model, and give the unit of each quantity.",
+  "success_criteria": [
+    { "id": "c1", "statement": "Explains the three quantities with a model, for example a water model." },
+    { "id": "c2", "statement": "Gives the correct unit for each quantity." },
+    { "id": "c3", "statement": "Explains why a circuit must be closed." }
+  ],
+  "curriculum_refs": [
+    {
+      "source": "skolverket",
+      "code": "GRGRFYS01/7-9/fysiken-i-naturen-och-samhallet/8",
+      "text": "Sambandet mellan elektricitet och magnetism samt mellan ström och spänning i elektriska kretsar. Hur kretsarna kan användas i elektrisk utrustning."
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "current-used-up",
+      "belief": "The current is used up in the lamp.",
+      "correction": "The current is the same before and after the lamp. It is energy that is converted in the lamp, not current."
+    },
+    {
+      "id": "battery-stores-current",
+      "belief": "A battery is full of current.",
+      "correction": "A battery provides a voltage that pushes charges around a closed circuit. The charges are already in the wires."
+    }
+  ],
+  "stages": [
+    {
+      "kind": "intro",
+      "items": [
+        { "kind": "text", "body": "When you switch on a lamp, something happens in the whole circuit at once. In this unit you learn three words that describe it: **current**, **voltage** and **resistance**." }
+      ]
+    },
+    {
+      "kind": "explanation",
+      "items": [
+        { "kind": "text", "body": "**Voltage** (volt, V) is what pushes charges around the circuit; the battery provides it. **Current** (ampere, A) is how much charge passes a point every second. **Resistance** (ohm, Ω) describes how much a component holds back the current.\n\nA **water model** helps: voltage is like the pressure from a pump, current is like the flow of water, and resistance is like a narrow pipe. Every model has limits: in a real wire the charges are everywhere already and start moving at the same time.\n\nCurrent flows only in a **closed circuit**. If the circuit is broken anywhere, the current stops everywhere." },
+        { "kind": "key_point", "body": "Voltage pushes, current flows, resistance holds back." }
+      ]
+    },
+    {
+      "kind": "example",
+      "items": [
+        {
+          "kind": "example",
+          "problem": "A lamp is connected to a 4.5 V battery. A wire comes loose at one end of the battery. What happens?",
+          "steps": [
+            "The circuit is no longer closed.",
+            "Without a closed circuit, no current can flow.",
+            "The lamp gets no energy."
+          ],
+          "answer": "The lamp goes out at once."
+        }
+      ]
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "kind": "question",
+          "prompt": "Which unit is used for voltage?",
+          "answer": { "kind": "choice", "options": ["ampere", "volt", "ohm"], "correct": [2] },
+          "hints": ["Batteries are labelled with this unit."],
+          "feedback": { "correct": "Voltage is measured in volts, V.", "incorrect": "Ampere is the unit of current and ohm is the unit of resistance." }
+        },
+        {
+          "kind": "question",
+          "prompt": "The current before a lamp is 0.2 A. How big is the current after the lamp, in amperes?",
+          "answer": { "kind": "number", "value": 0.2, "unit": "A" },
+          "hints": ["Are the charges used up in the lamp?"],
+          "feedback": { "correct": "The current is the same before and after the lamp." },
+          "misconceptions": ["current-used-up"]
+        }
+      ]
+    },
+    {
+      "kind": "assessment",
+      "items": [
+        {
+          "kind": "question",
+          "prompt": "Which quantity is measured in ohms?",
+          "answer": { "kind": "choice", "options": ["Current", "Voltage", "Resistance"], "correct": [3] },
+          "criteria": ["c2"]
+        },
+        {
+          "kind": "question",
+          "prompt": "What kind of circuit is needed for a current to flow? (two words)",
+          "answer": { "kind": "text", "accepted": ["closed circuit", "a closed circuit", "complete circuit", "a complete circuit"] },
+          "criteria": ["c3"]
+        },
+        {
+          "kind": "question",
+          "prompt": "Use a model to explain what current, voltage and resistance are, and why a circuit must be closed.",
+          "answer": {
+            "kind": "open",
+            "rubric": [
+              "Voltage as what pushes, current as the flow, resistance as what holds back, with a named model.",
+              "A closed circuit is needed so that the charges can move all the way around."
+            ]
+          },
+          "criteria": ["c1", "c3"]
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "items": [
+        { "kind": "key_point", "body": "Voltage (V) pushes, current (A) flows and resistance (Ω) holds back." },
+        { "kind": "key_point", "body": "The current is not used up; energy is converted in the components." },
+        { "kind": "key_point", "body": "No closed circuit, no current." }
+      ]
+    }
+  ]
+}
