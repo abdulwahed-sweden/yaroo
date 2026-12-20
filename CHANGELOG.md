@@ -2,6 +2,28 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## 0.4.0 — 2026-12-21
+
+Lesson library.
+
+- Books: `books/<id>.json` lists units in teaching order, in sections.
+  `yaroo book list`, `yaroo book show <book> [-l <learner>]`, and
+  `yaroo next --book <book>` to stay inside one book. `yaroo validate` checks
+  books (unknown or repeated units are errors, a unit before its prerequisite
+  is a warning).
+- Versions and editions: units may have a `version`. `yaroo edition publish`
+  freezes it with a SHA-256 fingerprint in `editions/`; `yaroo edition list`
+  shows published versions. Changed content under a published version, or an
+  older version, is refused, and `yaroo validate` warns about unpublished
+  changes.
+- Sessions record the unit's version and fingerprint. Older session files
+  load unchanged.
+- `yaroo site`: the whole library as an offline website. Exported pages now
+  show the unit's version and fingerprint.
+- `yaroo units` shows each unit's version. The sample units are version 1.0;
+  a sample book `math.fractions` is included.
+- New dependency: `sha2`, for fingerprints.
+
 ## 0.3.0 — 2026-12-21
 
 Curriculum links.

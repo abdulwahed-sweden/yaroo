@@ -13,18 +13,24 @@ use std::fmt::Write;
 use crate::answer::AnswerKey;
 use crate::unit::{Item, Question, StageKind, Unit};
 
-const STYLE: &str = include_str!("export/style.css");
+pub(crate) const STYLE: &str = include_str!("export/style.css");
 const SCRIPT: &str = include_str!("export/script.js");
 
 /// Builds the HTML page for one unit.
 pub fn build(unit: &Unit) -> String {
+    build_with_link(unit, None)
+}
+
+/// Builds the page with an optional link at the top, for example back to a
+/// library index: `(href, label)`.
+pub fn build_with_link(unit: &Unit, link: Option<(&str, &str)>) -> String {
     let mut html = String::new();
     // Writing to a String cannot fail.
-    let _ = write_page(unit, &mut html);
+    let _ = write_page(unit, link, &mut html);
     html
 }
 
-fn write_page(unit: &Unit, html: &mut String) -> std::fmt::Result {
+fn write_page(unit: &Unit, link: Option<(&str, &str)>, html: &mut String) -> std::fmt::Result {
     let dir = if unit.is_right_to_left() {
         "rtl"
     } else {
@@ -49,6 +55,14 @@ fn write_page(unit: &Unit, html: &mut String) -> std::fmt::Result {
     writeln!(html, "<title>{}</title>", text(&unit.title))?;
     writeln!(html, "<style>{STYLE}</style>\n</head>\n<body>\n<main>")?;
 
+    if let Some((href, label)) = link {
+        writeln!(
+            html,
+            "<nav><a href=\"{}\">{}</a></nav>",
+            attr(href),
+            text(label)
+        )?;
+    }
     writeln!(html, "<header>")?;
     writeln!(
         html,
@@ -111,7 +125,8 @@ fn write_page(unit: &Unit, html: &mut String) -> std::fmt::Result {
 
     writeln!(
         html,
-        "<footer>Made with Yaroo · works offline · nothing you type leaves this page</footer>"
+        "<footer>{}Made with Yaroo · works offline · nothing you type leaves this page</footer>",
+        edition_line(unit)
     )?;
     writeln!(html, "</main>\n<script>{SCRIPT}</script>\n</body>\n</html>")?;
     Ok(())
@@ -182,8 +197,18 @@ fn write_question(
     )
 }
 
+/// "Version 1.0 · fingerprint 1a2b3c4d5e6f · " for the footer.
+fn edition_line(unit: &Unit) -> String {
+    let fingerprint = unit.fingerprint();
+    let short = fingerprint.get(..12).unwrap_or(&fingerprint);
+    match &unit.version {
+        Some(v) => format!("Version {} · fingerprint {short}<br>", text(v)),
+        None => format!("Fingerprint {short}<br>"),
+    }
+}
+
 /// Escapes text for HTML content.
-fn text(value: &str) -> String {
+pub(crate) fn text(value: &str) -> String {
     value
         .replace('&', "&amp;")
         .replace('<', "&lt;")
@@ -191,12 +216,12 @@ fn text(value: &str) -> String {
 }
 
 /// Escapes text for an HTML attribute.
-fn attr(value: &str) -> String {
+pub(crate) fn attr(value: &str) -> String {
     text(value).replace('"', "&quot;").replace('\'', "&#39;")
 }
 
 /// Escapes text and turns `**bold**` into `<strong>`.
-fn inline(value: &str) -> String {
+pub(crate) fn inline(value: &str) -> String {
     let escaped = text(value);
     let mut out = String::with_capacity(escaped.len());
     for (n, part) in escaped.split("**").enumerate() {

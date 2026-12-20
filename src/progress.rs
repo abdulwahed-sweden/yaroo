@@ -147,6 +147,13 @@ pub struct Session {
     /// Answers to assessment questions only: practice is never evidence.
     pub evidence: Vec<AnswerRecord>,
     pub state: State,
+    /// The unit's version when the session was recorded, if it had one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unit_version: Option<String>,
+    /// The unit's content fingerprint when the session was recorded, so a
+    /// teacher can tell exactly which content the learner saw.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unit_fingerprint: Option<String>,
 }
 
 /// The automatic state that follows from a session's assessment answers.
@@ -265,10 +272,17 @@ pub struct Suggestion<'a> {
 /// 2. a unit the learner is still `learning`;
 /// 3. a unit not started yet whose prerequisites are all `understood`.
 pub fn suggest_next<'a>(library: &'a Library, progress: &Progress) -> Option<Suggestion<'a>> {
+    let units: Vec<&Unit> = library.units.iter().collect();
+    suggest_next_in(&units, progress)
+}
+
+/// Like [`suggest_next`], but only among `units` and in their order, for
+/// example the units of a book in teaching order.
+pub fn suggest_next_in<'a>(units: &[&'a Unit], progress: &Progress) -> Option<Suggestion<'a>> {
     let with_state = |wanted: &[State]| {
-        library
-            .units
+        units
             .iter()
+            .copied()
             .find(|u| wanted.contains(&progress.state(&u.id)))
     };
     if let Some(unit) = with_state(&[State::NeedsPractice, State::ReviewLater]) {
@@ -284,9 +298,9 @@ pub fn suggest_next<'a>(library: &'a Library, progress: &Progress) -> Option<Sug
             reason: "you have started it but not shown understanding yet".to_owned(),
         });
     }
-    library
-        .units
+    units
         .iter()
+        .copied()
         .find(|u| {
             progress.state(&u.id) == State::NotStarted
                 && u.prerequisites

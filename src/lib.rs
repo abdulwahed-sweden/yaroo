@@ -5,7 +5,9 @@
 //!
 //! | Module | What it holds |
 //! | :-- | :-- |
-//! | [`unit`] | The lesson format, the library and validation |
+//! | [`unit`] | The lesson format, the library, validation and fingerprints |
+//! | [`book`] | Books: ordered collections of units |
+//! | [`edition`] | Published, frozen versions of units |
 //! | [`answer`] | Answer keys, checking and fraction diagnosis |
 //! | [`progress`] | Learners, groups, states, sessions and next-step suggestions |
 //! | [`store`] | The data folder of plain JSON files |
@@ -14,19 +16,23 @@
 //! | [`report`] | Progress reports as Markdown or CSV |
 //! | [`pack`] | Lesson packs for any AI assistant |
 //! | [`export`] | Offline single-file HTML pages |
+//! | [`site`] | The whole library as an offline HTML site |
 //! | [`curriculum`] | Official curricula (Skolverket), reference checks and coverage |
 //! | [`clock`] | Timestamps |
 //!
 //! The design is described in `docs/ARCHITECTURE.md`.
 
 pub mod answer;
+pub mod book;
 pub mod clock;
 pub mod curriculum;
+pub mod edition;
 pub mod export;
 pub mod lesson;
 pub mod pack;
 pub mod progress;
 pub mod report;
 pub mod review;
+pub mod site;
 pub mod store;
 pub mod unit;

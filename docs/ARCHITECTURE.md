@@ -1,8 +1,8 @@
 # Architecture
 
 Yaroo is one Rust crate: a small library (`src/lib.rs`) and one command-line
-program (`src/main.rs`). It has five dependencies: `serde`, `serde_json`,
-`clap`, `anyhow` and `ureq`. There is no async runtime and no database. The
+program (`src/main.rs`). It has six dependencies: `serde`, `serde_json`,
+`clap`, `anyhow`, `ureq` and `sha2` (for content fingerprints). There is no async runtime and no database. The
 only network code is one function, `curriculum::skolverket::get`, used by
 `yaroo curriculum subjects` and `yaroo curriculum import`; it uses the
 operating system's certificate store and the standard proxy variables.
@@ -26,8 +26,11 @@ operating system's certificate store and the standard proxy variables.
 4. **Progress** — the state per unit; a teacher may override it with a note.
 5. **Next** — the next unit is chosen from states and prerequisites.
 
-Two side doors lead out of the library without touching progress:
-**export** (offline HTML) and **pack** (prompt for an AI assistant).
+Side doors lead out of the library without touching progress:
+**export** (one offline HTML page), **site** (all units and books as linked
+offline pages), **pack** (prompt for an AI assistant) and **edition**
+(a frozen copy of a unit's version). **Books** only order units; `next --book`
+runs the same `suggest_next` rules over a book's units.
 
 ## Modules
 
@@ -35,13 +38,16 @@ Two side doors lead out of the library without touching progress:
 | :-- | :-- | :-- |
 | `unit` | Lesson format, `Library`, `validate` | `answer` |
 | `answer` | `AnswerKey`, checking, `Verdict`, fraction diagnosis | — |
-| `progress` | `Learner`, `Group`, `State`, `Session`, `Review`, `Progress`, `suggest_next` | `answer`, `unit` |
+| `progress` | `Learner`, `Group`, `State`, `Session`, `Review`, `Progress`, `suggest_next`, `suggest_next_in` | `answer`, `unit` |
+| `book` | `Book`, `Section`, `Shelf`, book checks | `unit` |
+| `edition` | `Edition`, publishing rules, change checks | `unit`, `clock` |
 | `store` | The data folder (read and write JSON safely) | `progress`, `clock` |
 | `lesson` | Interactive terminal lesson, text outline | `unit`, `answer`, `progress` |
 | `review` | Interactive review of open answers | `store`, `unit`, `answer` |
 | `report` | Progress report as Markdown or CSV | `progress`, `unit` |
 | `pack` | Lesson pack (Markdown prompt) | `unit` |
 | `export` | Offline HTML page (style and script embedded) | `unit`, `answer` |
+| `site` | Offline website: index, book pages, unit pages | `export`, `book`, `unit` |
 | `curriculum` | Official curricula: model, Skolverket import, reference checks, coverage | `unit` |
 | `clock` | ISO 8601 timestamps without extra crates | — |
 | `main` | Command-line parsing and printing only | all |
@@ -61,7 +67,7 @@ Rules that keep the code simple:
 yaroo-data/
   learners/sara.json                                  { id, display_name, created_at }
   progress/sara.json                                  { units: { <unit id>: { state, source, updated_at, note, sessions } } }
-  sessions/sara/20261220T140509Z-math.fractions.equivalent.json   { learner, unit, started_at, finished_at, evidence, state }
+  sessions/sara/20261220T140509Z-math.fractions.equivalent.json   { learner, unit, started_at, finished_at, evidence, state, unit_version, unit_fingerprint }
   groups/class-5a.json                                { id, display_name, members, created_at }
 ```
 
@@ -70,6 +76,15 @@ Curricula live in their own folder, beside the units:
 ```text
 curriculum/
   skolverket.GRGRMAT01.json    { source, subject_code, subject_name, language, url, fetched_at, spans: [ { span, areas: [ { slug, title, targets: [ { code, text } ] } ] } ] }
+```
+
+Books and editions are content, not learner data, and can be kept in Git:
+
+```text
+books/
+  math.fractions.json                          { id, title, description, language, sections: [ { title, units } ] }
+editions/
+  math.fractions.equivalent/1.0.json           { unit_id, version, fingerprint, published_at, unit }
 ```
 
 A reviewed open answer carries `"review": { "verdict", "note", "reviewed_at" }`
@@ -93,6 +108,11 @@ leaves half a file. All files are pretty-printed JSON that a person can read.
 | A year with several official blocks gets the block kind in its span | No official content is dropped or merged (for example Moderna språk). |
 | Curriculum text is not shipped in the repository | Its reproduction rights are Skolverket's; each user imports it, and tests use a short excerpt. |
 | References to a subject that is not imported are not checked | Curricula stay optional; nothing fails for an author who does not use them. |
+| A fingerprint is SHA-256 of the unit's JSON | Any change to content, however small, is visible; the same content always gives the same code. |
+| An edition is never overwritten | A session that names version 1.0 must always point at the content the learner really saw. |
+| Versions are numbers joined by dots | Easy to read and to compare (`1.10` is newer than `1.9`) without a semantic-versioning library. |
+| A book only lists unit ids | A unit lives in one file and may be in many books; nothing is copied. |
+| The site is plain files with relative links | It opens from a USB stick or any static host, with no server and no tracking. |
 | Teacher override wins until the next session | Humans keep authority, and new evidence is still respected. |
 | No built-in AI | The core stays free, private and offline. The lesson pack works with any assistant. |
 | Export records nothing | A file shared on a phone must not pretend to be evidence or collect data. |
@@ -105,6 +125,9 @@ leaves half a file. All files are pretty-printed JSON that a person can read.
   folder in a temporary directory, the lesson pack and the export.
 - `tests/curriculum.rs` covers parsing, saving, reference checks, coverage
   and the real program offline (import from `tests/fixtures/`).
+- `tests/library.rs` covers books, `next --book`, the edition rules,
+  fingerprints in sessions, and the site (every link resolves, nothing loads
+  from the network).
 - `tests/teacher_tools.rs` covers groups, the review queue (including the
   rules for when progress follows a review), reports and old data files.
 - The exported page's script mirrors `answer.rs`; keep the two in step when

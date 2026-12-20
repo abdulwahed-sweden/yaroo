@@ -41,6 +41,7 @@ yaroo validate
 | :-- | :-- | :-- |
 | `id` | yes | Lower-case words joined by dots: `<subject>.<topic>.<concept>`. Allowed: `a-z`, `0-9`, `-`. |
 | `title` | yes | A short title for people. |
+| `version` | no | `1.0`, `1.1`, `2.0`, …: numbers joined by dots. Needed only to publish the unit with `yaroo edition publish`. See section 9. |
 | `subject` | yes | For example `math`, `science`, `swedish`. |
 | `language` | no (default `en`) | Language of the content: `en`, `sv`, `ar`, … Right-to-left languages are shown right to left. |
 | `level` | no | Free text, for example `4-6` or `adult`. |
@@ -156,3 +157,41 @@ have several references, and several units may share one.
 - Language is short and friendly. One idea per paragraph.
 - No grades, points or "you failed" messages.
 - Curriculum references are copied from `yaroo curriculum show`, never typed.
+- After a published unit changes, its version is raised before it is shared.
+
+## 9. Versions and books
+
+**Version.** Add `"version": "1.0"` when a unit is ready to share, and run
+`yaroo edition publish <unit>`. The exact content is then frozen in
+`editions/<unit>/<version>.json`. After any later change, raise the version
+(`1.0` → `1.1` for small fixes, `2.0` for a rewrite) and publish again;
+`yaroo validate` reminds you. Versions are compared number by number, so
+`1.10` is newer than `1.9`.
+
+**Book.** A book collects units in teaching order. It is one file in `books/`
+named after its id:
+
+```json
+{
+  "id": "math.fractions",
+  "title": "Fractions",
+  "description": "From fractions that look different but are equal, to deciding which fraction is larger.",
+  "language": "en",
+  "sections": [
+    { "title": "Equal values", "units": ["math.fractions.equivalent"] },
+    { "title": "Comparing", "units": ["math.fractions.compare"] }
+  ]
+}
+```
+
+| Field | Required | Meaning |
+| :-- | :-- | :-- |
+| `id` | yes | Like a unit id. The file name is the id plus `.json`. |
+| `title` | yes | A short title for people. |
+| `description` | no | One or two sentences about the book. |
+| `language` | no (default `en`) | Language of the titles. |
+| `sections` | yes | At least one `{ "title", "units" }`; units in teaching order. |
+
+`yaroo validate` checks books: each unit must exist and appear only once, and
+a unit placed before one of its prerequisites gets a warning. A unit may be in
+several books.

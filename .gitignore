@@ -8,3 +8,5 @@
 /*.html
 /lesson*.md
 *.json.tmp
+# The offline website made by `yaroo site` while trying things out.
+/site

@@ -80,6 +80,16 @@ database, built-in AI calls and grading.
 Later: upper-secondary and adult-education courses, other countries'
 curricula through the same file format.
 
+## 5d. Scope of version 0.4 — Lesson library
+
+1. **Books** (`yaroo book list|show`, `yaroo next --book`): units collected in
+   teaching order, in sections, checked by `yaroo validate`.
+2. **Editions** (`yaroo edition publish|list`): a unit's `version` is frozen
+   with a SHA-256 fingerprint; every session records the version and
+   fingerprint it used; `yaroo validate` warns when published content changed.
+3. **Offline site** (`yaroo site`): all units and books as linked HTML pages
+   that work without internet.
+
 ## 6. Roadmap
 
 | Phase | Goal | Main items |
@@ -87,7 +97,7 @@ curricula through the same file format.
 | **0.1 — Foundation** ✅ | A complete, small, offline tool | Everything listed in section 5 |
 | **0.2 — Teacher tools** ✅ | Help the adult in the room | Review queue for open answers, simple groups of learners, progress report export (Markdown / CSV) |
 | **0.3 — Curriculum links** ✅ | Connect lessons to official goals | Optional import of curriculum targets (first provider: Sweden's Skolverket open API), coverage report per subject |
-| **0.4 — Lesson library** | Share and reuse lessons | Books (ordered collections of units), versioned unit editions with checksums, library export as one offline HTML site |
+| **0.4 — Lesson library** ✅ | Share and reuse lessons | Books (ordered collections of units), versioned unit editions with checksums, library export as one offline HTML site |
 | **0.5 — Local AI tutor (optional)** | Talk to a tutor without the cloud | Optional connector to any OpenAI-compatible local endpoint (for example llama.cpp), AI reports kept separate from evidence |
 | **0.6 — Voice and accessibility** | Learn by listening and speaking | Read-aloud in exports, optional local speech-to-text and text-to-speech |
 

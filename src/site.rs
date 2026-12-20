@@ -1,0 +1,214 @@
+//! The offline library site: every unit and book as plain HTML files in one
+//! folder, linked together with relative links.
+//!
+//! ```text
+//! site/
+//!   index.html              books and all units
+//!   books/<book id>.html    a book's sections, units in order
+//!   units/<unit id>.html    the same page as `yaroo export`, with a link back
+//! ```
+//!
+//! Every page carries its own styles, so the folder works from a USB stick,
+//! a zip file or any simple web host, without internet.
+
+use std::collections::BTreeMap;
+use std::fmt::Write;
+use std::fs;
+use std::path::{Path, PathBuf};
+
+use anyhow::{Context, Result};
+
+use crate::book::{Book, Shelf};
+use crate::export::{self, STYLE, attr, inline, text};
+use crate::unit::Library;
+
+/// One file of the site: a path relative to the site folder and its content.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SiteFile {
+    pub path: String,
+    pub content: String,
+}
+
+/// Builds every page of the site.
+pub fn build(title: &str, library: &Library, shelf: &Shelf) -> Vec<SiteFile> {
+    let mut files = vec![SiteFile {
+        path: "index.html".to_owned(),
+        content: index_page(title, library, shelf),
+    }];
+    for book in &shelf.books {
+        files.push(SiteFile {
+            path: format!("books/{}.html", book.id),
+            content: book_page(book, library),
+        });
+    }
+    for unit in &library.units {
+        files.push(SiteFile {
+            path: format!("units/{}.html", unit.id),
+            content: export::build_with_link(unit, Some(("../index.html", "← Library"))),
+        });
+    }
+    files
+}
+
+/// Writes the site into `dir`. Files with the same names are replaced; other
+/// files in the folder are left alone.
+pub fn write(dir: &Path, files: &[SiteFile]) -> Result<PathBuf> {
+    for file in files {
+        let path = dir.join(&file.path);
+        if let Some(parent) = path.parent() {
+            fs::create_dir_all(parent)
+                .with_context(|| format!("cannot create {}", parent.display()))?;
+        }
+        fs::write(&path, &file.content)
+            .with_context(|| format!("cannot write {}", path.display()))?;
+    }
+    Ok(dir.join("index.html"))
+}
+
+fn page_start(html: &mut String, title: &str, language: &str, rtl: bool) -> std::fmt::Result {
+    let dir = if rtl { "rtl" } else { "ltr" };
+    writeln!(html, "<!DOCTYPE html>")?;
+    writeln!(html, "<html lang=\"{}\" dir=\"{dir}\">", attr(language))?;
+    writeln!(html, "<head>\n<meta charset=\"utf-8\">")?;
+    writeln!(
+        html,
+        "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
+    )?;
+    writeln!(
+        html,
+        "<meta name=\"generator\" content=\"Yaroo {}\">",
+        env!("CARGO_PKG_VERSION")
+    )?;
+    writeln!(html, "<title>{}</title>", text(title))?;
+    writeln!(html, "<style>{STYLE}</style>\n</head>\n<body>\n<main>")
+}
+
+fn page_end(html: &mut String) -> std::fmt::Result {
+    writeln!(html, "<footer>Made with Yaroo · works offline</footer>")?;
+    writeln!(html, "</main>\n</body>\n</html>")
+}
+
+fn index_page(title: &str, library: &Library, shelf: &Shelf) -> String {
+    let mut html = String::new();
+    let _ = (|| -> std::fmt::Result {
+        page_start(&mut html, title, "en", false)?;
+        writeln!(html, "<header><h1>{}</h1>", text(title))?;
+        writeln!(
+            html,
+            "<p class=\"summary\">{} · {}</p></header>",
+            count(shelf.books.len(), "book", "books"),
+            count(library.units.len(), "unit", "units")
+        )?;
+
+        if !shelf.books.is_empty() {
+            writeln!(
+                html,
+                "<section class=\"stage\"><h2>Books</h2><ul class=\"list\">"
+            )?;
+            for book in &shelf.books {
+                writeln!(
+                    html,
+                    "<li><a href=\"books/{}.html\">{}</a><span class=\"note\">{}{}</span></li>",
+                    attr(&book.id),
+                    text(&book.title),
+                    book.description
+                        .as_deref()
+                        .map(|d| format!("{} · ", inline(d)))
+                        .unwrap_or_default(),
+                    count(book.units(library).len(), "unit", "units")
+                )?;
+            }
+            writeln!(html, "</ul></section>")?;
+        }
+
+        let mut by_subject: BTreeMap<&str, Vec<&crate::unit::Unit>> = BTreeMap::new();
+        for unit in &library.units {
+            by_subject
+                .entry(unit.subject.as_str())
+                .or_default()
+                .push(unit);
+        }
+        for (subject, units) in by_subject {
+            writeln!(
+                html,
+                "<section class=\"stage\"><h2>{}</h2><ul class=\"list\">",
+                text(&capitalize(subject))
+            )?;
+            for unit in units {
+                let mut note = Vec::new();
+                if let Some(level) = &unit.level {
+                    note.push(format!("Level {}", text(level)));
+                }
+                if let Some(version) = &unit.version {
+                    note.push(format!("Version {}", text(version)));
+                }
+                note.push(inline(&unit.objective));
+                writeln!(
+                    html,
+                    "<li><a href=\"units/{}.html\">{}</a><span class=\"note\">{}</span></li>",
+                    attr(&unit.id),
+                    text(&unit.title),
+                    note.join(" · ")
+                )?;
+            }
+            writeln!(html, "</ul></section>")?;
+        }
+        page_end(&mut html)
+    })();
+    html
+}
+
+fn book_page(book: &Book, library: &Library) -> String {
+    let mut html = String::new();
+    let _ = (|| -> std::fmt::Result {
+        page_start(
+            &mut html,
+            &book.title,
+            &book.language,
+            book.is_right_to_left(),
+        )?;
+        writeln!(html, "<nav><a href=\"../index.html\">← Library</a></nav>")?;
+        writeln!(html, "<header><h1>{}</h1>", text(&book.title))?;
+        if let Some(description) = &book.description {
+            writeln!(html, "<p class=\"objective\">{}</p>", inline(description))?;
+        }
+        writeln!(html, "</header>")?;
+        let mut n = 0;
+        for section in &book.sections {
+            writeln!(
+                html,
+                "<section class=\"stage\"><h2>{}</h2><ul class=\"list\">",
+                text(&section.title)
+            )?;
+            for id in &section.units {
+                let Some(unit) = library.get(id) else {
+                    continue;
+                };
+                n += 1;
+                writeln!(
+                    html,
+                    "<li>{n}. <a href=\"../units/{}.html\">{}</a><span class=\"note\">{}</span></li>",
+                    attr(&unit.id),
+                    text(&unit.title),
+                    inline(&unit.objective)
+                )?;
+            }
+            writeln!(html, "</ul></section>")?;
+        }
+        page_end(&mut html)
+    })();
+    html
+}
+
+fn capitalize(word: &str) -> String {
+    let mut chars = word.chars();
+    match chars.next() {
+        Some(first) => first.to_uppercase().chain(chars).collect(),
+        None => String::new(),
+    }
+}
+
+/// "1 unit", "3 units".
+fn count(n: usize, one: &str, many: &str) -> String {
+    format!("{n} {}", if n == 1 { one } else { many })
+}

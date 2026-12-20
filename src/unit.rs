@@ -18,6 +18,10 @@ use crate::answer::{AnswerKey, Fraction};
 pub struct Unit {
     /// Stable dotted id: `<subject>.<topic>.<concept>`.
     pub id: String,
+    /// The author's version of the content, for example `1.0`. Needed to
+    /// publish an edition.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub version: Option<String>,
     pub title: String,
     pub subject: String,
     /// Language of the content as a BCP 47 tag, for example `en` or `ar`.
@@ -190,6 +194,20 @@ impl Unit {
         self.misconceptions.iter().find(|m| m.id == id)
     }
 
+    /// A SHA-256 fingerprint of the unit's content, as 64 hex digits. Any
+    /// change to the content, however small, gives a different fingerprint;
+    /// spacing and key order in the file do not matter.
+    pub fn fingerprint(&self) -> String {
+        use sha2::{Digest, Sha256};
+        // Serializing the parsed unit gives one canonical form: fields in a
+        // fixed order, no spacing.
+        let canonical = serde_json::to_vec(self).unwrap_or_default();
+        Sha256::digest(&canonical)
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect()
+    }
+
     /// Whether the content is written right to left.
     pub fn is_right_to_left(&self) -> bool {
         let primary = self.language.split('-').next().unwrap_or_default();
@@ -326,6 +344,14 @@ fn validate_unit(unit: &Unit, library: &Library, report: &mut impl FnMut(Level, 
         let expected = format!("{}.json", unit.id);
         if path.file_name().and_then(|n| n.to_str()) != Some(expected.as_str()) {
             report(Error, format!("file should be named `{expected}`"));
+        }
+    }
+    if let Some(version) = &unit.version {
+        if !is_valid_version(version) {
+            report(
+                Error,
+                format!("version `{version}` must be numbers separated by dots, for example `1.0`"),
+            );
         }
     }
     for (field, value) in [
@@ -479,6 +505,25 @@ fn answer_key_problem(key: &AnswerKey) -> Option<String> {
     }
 }
 
+/// Whether `version` is numbers separated by dots, for example `1`, `1.2` or
+/// `1.2.3`.
+pub fn is_valid_version(version: &str) -> bool {
+    !version.is_empty()
+        && version
+            .split('.')
+            .all(|part| !part.is_empty() && part.chars().all(|c| c.is_ascii_digit()))
+}
+
+/// Compares two valid versions number by number (`1.10` is newer than `1.9`).
+pub fn compare_versions(a: &str, b: &str) -> std::cmp::Ordering {
+    let numbers = |v: &str| -> Vec<u64> { v.split('.').map(|p| p.parse().unwrap_or(0)).collect() };
+    let (mut a, mut b) = (numbers(a), numbers(b));
+    let len = a.len().max(b.len());
+    a.resize(len, 0);
+    b.resize(len, 0);
+    a.cmp(&b)
+}
+
 /// Whether `id` is lower-case words (`a-z`, `0-9`, `-`) joined by dots, with
 /// at least two words.
 pub fn is_valid_id(id: &str) -> bool {
@@ -551,6 +596,27 @@ mod tests {
         assert!(!is_valid_id("Math.Fractions"));
         assert!(!is_valid_id("math..fractions"));
         assert!(!is_valid_id("math.-x"));
+    }
+
+    #[test]
+    fn versions() {
+        use std::cmp::Ordering::*;
+        assert!(is_valid_version("1") && is_valid_version("1.2.3"));
+        assert!(!is_valid_version("v1") && !is_valid_version("1..2") && !is_valid_version(""));
+        assert_eq!(compare_versions("1.10", "1.9"), Greater);
+        assert_eq!(compare_versions("1.0", "1"), Equal);
+        assert_eq!(compare_versions("0.9", "1.0"), Less);
+    }
+
+    #[test]
+    fn fingerprints_follow_content_not_formatting() {
+        let unit: Unit = serde_json::from_str(MINIMAL).unwrap();
+        let spaced: Unit = serde_json::from_str(&MINIMAL.replace(": ", ":    ")).unwrap();
+        assert_eq!(unit.fingerprint(), spaced.fingerprint());
+        assert_eq!(unit.fingerprint().len(), 64);
+        let mut changed = unit.clone();
+        changed.title.push('!');
+        assert_ne!(unit.fingerprint(), changed.fingerprint());
     }
 
     #[test]

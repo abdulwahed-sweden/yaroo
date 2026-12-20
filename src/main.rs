@@ -8,12 +8,16 @@ use std::process::ExitCode;
 use anyhow::{Context, Result, bail};
 use clap::{Parser, Subcommand};
 
+use yaroo::book::{self, Shelf};
 use yaroo::curriculum::{self, Curriculum, CurriculumSet, skolverket};
-use yaroo::progress::{Learner, Override, Session, State, state_from_evidence, suggest_next};
+use yaroo::edition::{Editions, Published};
+use yaroo::progress::{
+    Learner, Override, Session, State, state_from_evidence, suggest_next, suggest_next_in,
+};
 use yaroo::report::{Format, LearnerReport};
 use yaroo::store::Store;
 use yaroo::unit::{Level, Library, validate};
-use yaroo::{clock, export, lesson, pack, report, review};
+use yaroo::{clock, export, lesson, pack, report, review, site};
 
 /// Yaroo — write a lesson once, learn it anywhere, remember what was understood.
 #[derive(Debug, Parser)]
@@ -33,6 +37,17 @@ struct Cli {
         default_value = "curriculum"
     )]
     curriculum: PathBuf,
+    /// Folder with book files.
+    #[arg(long, global = true, env = "YAROO_BOOKS", default_value = "books")]
+    books: PathBuf,
+    /// Folder where published editions are kept.
+    #[arg(
+        long,
+        global = true,
+        env = "YAROO_EDITIONS",
+        default_value = "editions"
+    )]
+    editions: PathBuf,
     #[command(subcommand)]
     command: Command,
 }
@@ -62,6 +77,24 @@ enum Command {
     Next {
         #[arg(long, short)]
         learner: Option<String>,
+        /// Follow the order of this book.
+        #[arg(long, short)]
+        book: Option<String>,
+    },
+    /// List books or show one, optionally with a learner's progress.
+    #[command(subcommand)]
+    Book(BookCommand),
+    /// Publish a unit as a frozen version, or list published versions.
+    #[command(subcommand)]
+    Edition(EditionCommand),
+    /// Build the whole library as an offline website (a folder of HTML files).
+    Site {
+        /// Folder to write into.
+        #[arg(long, short, default_value = "site")]
+        output: PathBuf,
+        /// Title of the front page.
+        #[arg(long, default_value = "Yaroo library")]
+        title: String,
     },
     /// Show a learner's progress, or set a state by hand.
     Progress {
@@ -127,6 +160,27 @@ enum Command {
         #[arg(long, short)]
         output: Option<PathBuf>,
     },
+}
+
+#[derive(Debug, Subcommand)]
+enum BookCommand {
+    /// List all books.
+    List,
+    /// Show a book's sections and units in order.
+    Show {
+        book: String,
+        /// Also show this learner's state in each unit.
+        #[arg(long, short)]
+        learner: Option<String>,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+enum EditionCommand {
+    /// Freeze the unit as it is now, under its version.
+    Publish { unit: String },
+    /// List published versions of one unit, or of every unit.
+    List { unit: Option<String> },
 }
 
 #[derive(Debug, Subcommand)]
@@ -236,7 +290,11 @@ fn run(cli: Cli) -> Result<ExitCode> {
                     .as_deref()
                     .map(|l| format!(" [{l}]"))
                     .unwrap_or_default();
-                println!("{:<36} {}{level}", unit.id, unit.title);
+                let version = unit
+                    .version
+                    .as_deref()
+                    .map_or("-".to_owned(), |v| format!("v{v}"));
+                println!("{:<36} {version:<7} {}{level}", unit.id, unit.title);
             }
         }
         Command::Show { unit } => {
@@ -244,7 +302,7 @@ fn run(cli: Cli) -> Result<ExitCode> {
             let unit = library.find(&unit)?;
             print!("{}", lesson::outline(unit));
         }
-        Command::Validate => return validate_library(&cli.units, &cli.curriculum),
+        Command::Validate => return validate_library(&cli),
         Command::Curriculum(CurriculumCommand::Subjects { search, all }) => {
             let subjects = skolverket::parse_subject_list(&skolverket::download_subject_list()?)?;
             let search = search.map(|s| s.to_lowercase());
@@ -398,6 +456,8 @@ fn run(cli: Cli) -> Result<ExitCode> {
                 finished_at: clock::now(),
                 state: state_from_evidence(&evidence),
                 evidence,
+                unit_version: unit.version.clone(),
+                unit_fingerprint: Some(unit.fingerprint()),
             };
             store.record_session(&session)?;
             println!("Your state in this unit is now: {}.", session.state);
@@ -405,10 +465,16 @@ fn run(cli: Cli) -> Result<ExitCode> {
                 println!("Next suggestion: {} ({}).", next.unit.id, next.reason);
             }
         }
-        Command::Next { learner } => {
+        Command::Next { learner, book } => {
             let library = Library::load(&cli.units)?;
             let learner = store.learner(&pick_learner(&store, learner)?)?;
-            match suggest_next(&library, &store.progress(&learner.id)?) {
+            let progress = store.progress(&learner.id)?;
+            let shelf = Shelf::load(&cli.books)?;
+            let suggestion = match &book {
+                Some(id) => suggest_next_in(&shelf.find(id)?.units(&library), &progress),
+                None => suggest_next(&library, &progress),
+            };
+            match suggestion {
                 Some(next) => {
                     println!(
                         "Next for {}: {} — {}",
@@ -421,10 +487,134 @@ fn run(cli: Cli) -> Result<ExitCode> {
                     );
                 }
                 None => println!(
-                    "{} understands every unit that is available. Well done!",
-                    learner.display_name
+                    "{} understands every unit that is available{}. Well done!",
+                    learner.display_name,
+                    if book.is_some() { " in this book" } else { "" }
                 ),
             }
+        }
+        Command::Book(BookCommand::List) => {
+            let library = Library::load(&cli.units)?;
+            let shelf = Shelf::load(&cli.books)?;
+            if shelf.books.is_empty() {
+                println!(
+                    "No books in {}. See docs/UNIT_FORMAT.md, section Books.",
+                    cli.books.display()
+                );
+            }
+            for book in &shelf.books {
+                println!(
+                    "{:<28} {} ({} units)",
+                    book.id,
+                    book.title,
+                    book.units(&library).len()
+                );
+            }
+        }
+        Command::Book(BookCommand::Show { book, learner }) => {
+            let library = Library::load(&cli.units)?;
+            let shelf = Shelf::load(&cli.books)?;
+            let book = shelf.find(&book)?;
+            let progress = match &learner {
+                Some(id) => Some(store.progress(&store.learner(id)?.id)?),
+                None => None,
+            };
+            println!("{} ({})", book.title, book.id);
+            if let Some(description) = &book.description {
+                println!("{}", lesson::plain(description));
+            }
+            let mut n = 0;
+            for section in &book.sections {
+                println!("\n{}", section.title);
+                for id in &section.units {
+                    n += 1;
+                    let title = library
+                        .get(id)
+                        .map_or("(not in the library)", |u| u.title.as_str());
+                    match &progress {
+                        Some(p) => {
+                            println!("  {n:>2}. {:<16} {id:<34} {title}", p.state(id).label())
+                        }
+                        None => println!("  {n:>2}. {id:<34} {title}"),
+                    }
+                }
+            }
+            if let Some(id) = learner {
+                println!(
+                    "\nNext in this book: yaroo next --book {} --learner {id}",
+                    book.id
+                );
+            }
+        }
+        Command::Edition(EditionCommand::Publish { unit }) => {
+            let library = Library::load(&cli.units)?;
+            let unit = library.find(&unit)?;
+            let errors: Vec<String> = validate(&library)
+                .into_iter()
+                .filter(|p| p.level == Level::Error && p.unit == unit.id)
+                .map(|p| p.to_string())
+                .collect();
+            if !errors.is_empty() {
+                bail!("fix these errors before publishing:\n{}", errors.join("\n"));
+            }
+            match Editions::new(&cli.editions).publish(unit)? {
+                Published::New(path) => println!(
+                    "Published {} version {} (fingerprint {}).\nSaved in {}.",
+                    unit.id,
+                    unit.version.as_deref().unwrap_or_default(),
+                    &unit.fingerprint()[..12],
+                    path.display()
+                ),
+                Published::AlreadyPublished => println!(
+                    "Version {} of {} is already published with exactly this content. Nothing to do.",
+                    unit.version.as_deref().unwrap_or_default(),
+                    unit.id
+                ),
+            }
+        }
+        Command::Edition(EditionCommand::List { unit }) => {
+            let library = Library::load(&cli.units)?;
+            let editions = Editions::new(&cli.editions);
+            let ids: Vec<String> = match unit {
+                Some(id) => vec![library.find(&id).map_or(id, |u| u.id.clone())],
+                None => library.units.iter().map(|u| u.id.clone()).collect(),
+            };
+            let mut any = false;
+            for id in ids {
+                let current = library.get(&id).map(|u| u.fingerprint());
+                for edition in editions.list(&id)? {
+                    any = true;
+                    let same = if current.as_deref() == Some(edition.fingerprint.as_str()) {
+                        "  (= current file)"
+                    } else {
+                        ""
+                    };
+                    println!(
+                        "{:<34} v{:<7} {}  published {}{same}",
+                        id,
+                        edition.version,
+                        &edition.fingerprint[..12],
+                        edition.published_at.get(..10).unwrap_or_default()
+                    );
+                }
+            }
+            if !any {
+                println!(
+                    "Nothing published yet. Add \"version\": \"1.0\" to a unit, then: yaroo edition publish <unit>"
+                );
+            }
+        }
+        Command::Site { output, title } => {
+            let library = Library::load(&cli.units)?;
+            let shelf = Shelf::load(&cli.books)?;
+            let files = site::build(&title, &library, &shelf);
+            let index = site::write(&output, &files)?;
+            println!(
+                "Wrote {} page(s) to {}. Open {} in any browser; the folder works offline and can be copied or zipped.",
+                files.len(),
+                output.display(),
+                index.display()
+            );
         }
         Command::Progress {
             learner,
@@ -670,19 +860,23 @@ fn pick_learner(store: &Store, given: Option<String>) -> Result<String> {
     }
 }
 
-fn validate_library(dir: &Path, curriculum_dir: &Path) -> Result<ExitCode> {
-    let library = Library::load(dir)?;
-    let curricula = CurriculumSet::load(curriculum_dir)?;
+fn validate_library(cli: &Cli) -> Result<ExitCode> {
+    let library = Library::load(&cli.units)?;
+    let curricula = CurriculumSet::load(&cli.curriculum)?;
+    let shelf = Shelf::load(&cli.books)?;
     let mut problems = validate(&library);
     problems.extend(curriculum::check_refs(&library, &curricula));
+    problems.extend(book::validate(&shelf, &library));
+    problems.extend(Editions::new(&cli.editions).check_changes(&library)?);
     let errors = problems.iter().filter(|p| p.level == Level::Error).count();
     for problem in &problems {
         eprintln!("{problem}");
     }
     let warnings = problems.len() - errors;
     let summary = format!(
-        "{} unit(s) checked: {errors} error(s), {warnings} warning(s).",
-        library.units.len()
+        "{} unit(s) and {} book(s) checked: {errors} error(s), {warnings} warning(s).",
+        library.units.len(),
+        shelf.books.len()
     );
     if errors > 0 {
         eprintln!("{summary}");

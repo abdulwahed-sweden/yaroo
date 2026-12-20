@@ -45,6 +45,8 @@ fn record(store: &Store, learner: &str, finished_at: &str, second: Verdict) -> S
         finished_at: finished_at.into(),
         state: state_from_evidence(&evidence),
         evidence,
+        unit_version: None,
+        unit_fingerprint: None,
     };
     store.record_session(&session).unwrap();
     session

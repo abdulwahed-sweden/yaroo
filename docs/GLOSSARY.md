@@ -16,6 +16,13 @@ JSON files and Rust code.
 | **Target** | `Target` | One item of official content, quoted word for word, with a code `<subject>/<span>/<area>/<n>`. |
 | **Coverage** | `Coverage` | Which targets are taught by at least one unit. |
 | **Curriculum reference** | `CurriculumRef` | A link to an official curriculum goal (source, code, quoted text). |
+| **Version** | `Unit::version` | A unit's version number such as `1.0`, raised whenever published content changes. |
+| **Fingerprint** | `Unit::fingerprint` | A SHA-256 code computed from a unit's content. Equal content, equal fingerprint. |
+| **Edition** | `Edition` | One published version of a unit, frozen in `editions/<unit>/<version>.json`. Never changes. |
+| **Book** | `Book` | Units collected in teaching order, in sections. One JSON file in `books/`. |
+| **Section** | `Section` | A titled part of a book with units in order. |
+| **Shelf** | `Shelf` | All books in the books folder. |
+| **Site** | `site` module | The whole library as a folder of linked offline HTML pages. |
 | **Prerequisite** | `Unit::prerequisites` | The id of a unit that should be understood first. |
 | **Misconception** | `Misconception` | A common wrong belief and its correction. |
 | **Stage** | `Stage` | One part of a unit. Kinds, in order: `intro`, `explanation`, `example`, `practice`, `assessment`, `summary`. |
@@ -27,7 +34,7 @@ JSON files and Rust code.
 | **Learner id** | `Learner::id` | A short lower-case name made from the display name, for example `sara`. |
 | **State** | `State` | Where a learner is in one unit: `not_started`, `learning`, `needs_practice`, `understood`, `review_later`. |
 | **Group** | `Group` | A named list of learner ids, for example a class. Leaving a group deletes nothing. |
-| **Session** | `Session` | One recorded run of a unit by a learner: the answers given and the resulting state. |
+| **Session** | `Session` | One recorded run of a unit by a learner: the answers given, the resulting state, and the unit's version and fingerprint. |
 | **Review** | `Review` | A teacher's judgement (`correct` or `incorrect`, with a note) of one open answer. |
 | **Review queue** | `PendingReview` | Open answers that no teacher has judged yet. |
 | **Report** | `report` module | A progress overview for a learner, a group or everyone, as Markdown or CSV. |
@@ -39,8 +46,9 @@ JSON files and Rust code.
 ## Naming rules
 
 - Use the words above; do not invent synonyms (for example, never "lesson
-  object", "module" or "chapter" for a unit).
-- File names for units are the unit id plus `.json`.
+  object", "module" or "chapter" for a unit, nor "course" for a book).
+- File names for units and books are their id plus `.json`; editions are
+  `<unit id>/<version>.json`.
 - JSON keys and enum values are `snake_case`. Rust types are `PascalCase`.
 - Command names are short English verbs or nouns: `learn`, `next`, `pack`.
 - States are neutral. There is no "done", "failed" or "mastered".

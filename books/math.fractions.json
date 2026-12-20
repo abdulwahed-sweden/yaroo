@@ -1,0 +1,10 @@
+{
+  "id": "math.fractions",
+  "title": "Fractions",
+  "description": "From fractions that look different but are equal, to deciding which fraction is larger.",
+  "language": "en",
+  "sections": [
+    { "title": "Equal values", "units": ["math.fractions.equivalent"] },
+    { "title": "Comparing", "units": ["math.fractions.compare"] }
+  ]
+}

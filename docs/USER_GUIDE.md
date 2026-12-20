@@ -26,10 +26,12 @@ yaroo --version
 | Folder | What is inside | Change with |
 | :-- | :-- | :-- |
 | `units/` | The lessons (one JSON file each) | `--units <folder>` or `YAROO_UNITS` |
+| `books/` | Books: lessons collected in teaching order | `--books <folder>` or `YAROO_BOOKS` |
+| `editions/` | Published, frozen versions of lessons | `--editions <folder>` or `YAROO_EDITIONS` |
 | `curriculum/` | Imported official curricula | `--curriculum <folder>` or `YAROO_CURRICULUM` |
 | `yaroo-data/` | Learners, progress and recorded sessions | `--data <folder>` or `YAROO_DATA` |
 
-Both are relative to the folder you run Yaroo in. All files are plain text you
+All are relative to the folder you run Yaroo in. All files are plain text you
 can open, copy and back up.
 
 ## 3. For learners
@@ -189,7 +191,51 @@ The curriculum text belongs to Skolverket. Yaroo keeps it on your computer and
 `.gitignore` keeps it out of Git; check the reproduction terms before you
 publish it anywhere.
 
-## 6. Learning without a computer
+## 6. Books, versions and the offline site
+
+**Books.** A book collects lessons in teaching order, in sections. It is one
+JSON file in `books/` (see [Unit format](UNIT_FORMAT.md), section 9):
+
+```bash
+yaroo book list
+yaroo book show math.fractions              # sections and lessons in order
+yaroo book show math.fractions -l sara      # with Sara's state in each lesson
+yaroo next --book math.fractions -l sara    # the next lesson inside this book
+```
+
+`yaroo validate` also checks books: every lesson must exist and appear once,
+and a lesson placed before its own prerequisite gets a warning.
+
+**Versions.** Give a lesson a version (`"version": "1.0"`) and publish it when
+it is ready to use:
+
+```bash
+yaroo edition publish math.fractions.equivalent
+yaroo edition list
+```
+
+Publishing copies the lesson exactly as it is into
+`editions/<unit>/<version>.json` and never changes it again. If you edit the
+lesson later, `yaroo validate` warns that the content changed; raise the
+version (for example `1.0` → `1.1`) and publish again. Publishing the same
+version with different content, or an older version, is refused. Every
+recorded session stores the lesson's version and a **fingerprint** (a short
+code computed from the content), so you can always tell which content a
+learner saw.
+
+**Offline site.** Build the whole library as a folder of linked web pages:
+
+```bash
+yaroo site                          # writes the folder site/
+yaroo site -o class-4b --title "Class 4B"
+```
+
+Open `site/index.html` in any browser. The pages need no internet and record
+nothing, so you can copy the folder to a USB stick, zip it, or put it on any
+simple web host. Each lesson page shows its version and fingerprint at the
+bottom.
+
+## 7. Learning without a computer
 
 **Offline page.** Make one HTML file and send it by message, e-mail or USB. It
 opens in any browser, also on a phone, with no internet. It checks answers but
@@ -209,13 +255,15 @@ yaroo pack math.fractions.equivalent -o lesson.md
 The report is a suggestion. If you agree with it, record it with
 `yaroo progress set`.
 
-## 7. How the next lesson is chosen
+## 8. How the next lesson is chosen
 
 1. First, a lesson marked `needs_practice` or `review_later`.
 2. Then, a lesson the learner is still `learning`.
 3. Then, a new lesson whose prerequisites are all `understood`.
 
-## 8. How the state is decided after a lesson
+With `--book`, only that book's lessons are considered, in the book's order.
+
+## 9. How the state is decided after a lesson
 
 | Assessment answers | New state |
 | :-- | :-- |
@@ -225,7 +273,7 @@ The report is a suggestion. If you agree with it, record it with
 
 Open answers count only after a teacher has reviewed them.
 
-## 9. Common messages
+## 10. Common messages
 
 | Message | What to do |
 | :-- | :-- |
@@ -236,3 +284,7 @@ Open answers count only after a teacher has reviewed them.
 | `cannot reach https://api.skolverket.se/...` | Check the internet connection; only importing needs it |
 | `no unit with id ...` | Run `yaroo units` and copy the id |
 | `cannot make an id from ...` | Add `--id` with Latin letters, for example `--id sara` |
+| `no book with id ...` | Run `yaroo book list` and copy the id |
+| `... has no version` | Add `"version": "1.0"` to the unit file before publishing |
+| `version ... is already published with other content` | Raise the version in the unit file, then publish again |
+| `the content changed after version ... was published` | The same: raise the version, then `yaroo edition publish` |

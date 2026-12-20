@@ -102,6 +102,8 @@ fn the_data_folder_records_sessions_and_overrides() {
         finished_at: clock::now(),
         state: state_from_evidence(&evidence),
         evidence,
+        unit_version: None,
+        unit_fingerprint: None,
     };
     store.record_session(&session).unwrap();
     assert_eq!(store.sessions("sara").unwrap().len(), 1);

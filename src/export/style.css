@@ -23,3 +23,11 @@ button.hint{background:transparent;color:var(--accent)}
 .feedback .good{color:var(--good);font-weight:600}
 .feedback .bad{color:var(--bad);font-weight:600}
 footer{color:var(--muted);font-size:.85rem;text-align:center;margin-top:2rem}
+nav{margin:0 0 .8rem}
+nav a,.list a{color:var(--accent);text-decoration:none}
+nav a:hover,.list a:hover{text-decoration:underline}
+.list{list-style:none;padding:0;margin:.4rem 0}
+.list li{padding:.45rem 0;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.list .note{display:block;color:var(--muted);font-size:.92rem}
+.summary{color:var(--muted);margin:0}

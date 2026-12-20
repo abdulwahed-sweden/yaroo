@@ -8,7 +8,9 @@ parents and learners use one small program to:
 - **learn** a lesson in the terminal, with hints and feedback;
 - **see what to learn next**, based on what the learner has shown they understand;
 - **export** a lesson as one HTML page that works on any phone without internet;
-- **hand a lesson to any AI assistant** with a ready-made prompt.
+- **hand a lesson to any AI assistant** with a ready-made prompt;
+- **collect lessons into books** and publish the whole library as an offline
+  website.
 
 No account, no server, no database, no API key. Everything is plain files on
 your own computer. The internet is needed only to import an official
@@ -46,11 +48,16 @@ every command.
 | `yaroo learner add <name>` | Add a learner |
 | `yaroo learner list` | List learners |
 | `yaroo learn <unit>` | Work through a lesson and record the result |
-| `yaroo next` | Suggest what to learn next |
+| `yaroo next` | Suggest what to learn next (`--book <id>` to stay inside one book) |
 | `yaroo progress` | Show a learner's progress |
 | `yaroo progress set <unit> <state> --note "..."` | Set a state by hand (for teachers) |
 | `yaroo export <unit>` | Save a lesson as one offline HTML page |
 | `yaroo pack <unit>` | Print a prompt that lets any AI assistant teach the lesson |
+| `yaroo book list` | List the books: lessons collected in teaching order |
+| `yaroo book show <book>` | Show a book's sections and lessons (`-l <learner>` adds states) |
+| `yaroo edition publish <unit>` | Freeze the lesson's current version so it never changes |
+| `yaroo edition list [unit]` | List published versions |
+| `yaroo site` | Build the whole library as an offline website (a folder of HTML files) |
 | `yaroo review` | Read and judge written answers that wait for a teacher |
 | `yaroo group create <name>` | Create a group of learners, for example a class |
 | `yaroo group add <group> <learner>...` | Put learners in a group (`remove` takes them out) |
@@ -82,6 +89,22 @@ success criteria, and stages such as explanation, example, practice and
 assessment. Copy a sample, change it, and run `yaroo validate`. The
 [Unit format](docs/UNIT_FORMAT.md) guide explains every field.
 
+## Books, versions and the offline site
+
+A **book** is one small JSON file in `books/` that lists lessons in teaching
+order, in sections. Give a lesson a `"version"` and publish it with
+`yaroo edition publish`: the exact content is frozen in `editions/`, and every
+recorded session remembers which version and content the learner saw.
+`yaroo site` turns all lessons and books into a folder of linked pages that
+works offline, on a USB stick or any simple web host:
+
+```bash
+yaroo book show math.fractions --learner sara
+yaroo next --book math.fractions
+yaroo edition publish math.fractions.equivalent
+yaroo site -o site
+```
+
 ## Official curricula
 
 Yaroo can download the official Swedish curriculum from Skolverket's open API
@@ -109,7 +132,7 @@ yaroo coverage --subject GRGRMAT01 --span 4-6
 ## Privacy
 
 Learner data is kept in `yaroo-data/` on your own computer and is ignored by
-Git. Exported pages record nothing. Lesson packs contain the lesson only,
+Git. Exported pages and the site record nothing. Lesson packs contain the lesson only,
 never learner data.
 
 ## License
