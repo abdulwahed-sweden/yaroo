@@ -31,6 +31,25 @@ cargo run -- validate
 - When answer-checking rules change, update both `src/answer.rs` and
   `src/export/script.js`, and the table in `docs/UNIT_FORMAT.md`.
 
+## Making a release
+
+1. Set the new `version` in `Cargo.toml` and run `cargo build` (updates
+   `Cargo.lock`).
+2. Add a section `## <version> — <date>` at the top of `CHANGELOG.md`. Its
+   text becomes the release notes.
+3. Keep the [stability promise](docs/PLAN.md#8-stability-promise-from-10):
+   anything that breaks it needs a new major version.
+4. Commit, wait for CI to pass on `main`, then tag and push:
+
+```bash
+git tag -a v<version> -m "Yaroo <version>"
+git push origin v<version>
+```
+
+The release workflow (`.github/workflows/release.yml`) tests and builds the
+program for Windows, macOS and Linux, and publishes the archives with
+`SHA256SUMS.txt` as a GitHub release.
+
 ## Adding a lesson
 
 1. Copy a file from `units/`, rename it to `<new id>.json`.

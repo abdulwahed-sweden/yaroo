@@ -22,7 +22,7 @@ One sentence to remember:
 | **Humans decide** | A teacher can always review and override a learner's state. AI can help teach, but never owns the content or the progress. |
 | **AI-independent** | A lesson can be exported as a ready-to-paste prompt for any AI assistant. Yaroo itself needs no AI provider and no API key. |
 | **Calm learning** | No points, streaks, leaderboards or percentages. Five neutral states describe where a learner is. |
-| **Private by default** | Learner data stays in a local folder on your own machine. Nothing is sent anywhere. |
+| **Private by default** | Learner data stays in a local folder on your own machine. Nothing is sent anywhere unless you ask for it (importing a curriculum, or an AI server you choose). |
 | **Any language** | Lessons declare their language. Right-to-left languages such as Arabic are fully supported in exports. |
 
 ## 3. Who it is for
@@ -124,14 +124,36 @@ curricula through the same file format.
 | **0.4 — Lesson library** ✅ | Share and reuse lessons | Books (ordered collections of units), versioned unit editions with checksums, library export as one offline HTML site |
 | **0.5 — Local AI tutor (optional)** ✅ | Talk to a tutor without the cloud | Optional connector to any OpenAI-compatible local endpoint (for example llama.cpp), AI reports kept separate from evidence |
 | **0.6 — Voice and accessibility** ✅ | Learn by listening and speaking | Read-aloud in exports, optional local speech-to-text and text-to-speech |
+| **1.0 — Stable release** ✅ | Easy to get, safe to rely on | Ready-made programs for Windows, macOS and Linux (also Raspberry Pi), tests on all three systems and on the oldest supported Rust, the stability promise in section 8 |
+
+Ideas after 1.0 come from the people who use Yaroo. Each one must still pass
+the principles in section 2.
 
 Each phase must keep the principles in section 2. If a feature makes Yaroo
 harder to use for a beginner, it belongs behind an option or outside the core.
 
 ## 7. Definition of done (for every change)
 
+- The tests pass on Linux, macOS and Windows, and on Rust 1.85 (CI checks all).
+
 - `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and
   `cargo test` pass.
 - The user guide and the glossary still describe the program truthfully.
 - New names follow [GLOSSARY.md](GLOSSARY.md).
 - Sample lessons still pass `yaroo validate`.
+
+## 8. Stability promise (from 1.0)
+
+Within version 1.x:
+
+1. **Files keep working.** Lessons, books, editions, imported curricula and
+   everything in the data folder that an older 1.x version wrote are read by
+   every newer 1.x version. New fields are always optional.
+2. **Commands keep working.** Commands and options are not removed or
+   renamed. New ones may be added.
+3. **Evidence keeps its meaning.** The five states and the rules that turn
+   assessment answers into a state do not change.
+
+Not promised: a file that uses a field added in a newer version is refused by
+an older version (`yaroo validate` names the field), and the exact wording of
+messages may improve. A change that breaks a promise needs version 2.0.

@@ -22,7 +22,13 @@ computer.
 
 ## Quick start
 
-You need [Rust](https://rustup.rs) installed.
+Download the ready-made program for Windows, macOS or Linux (including
+Raspberry Pi) from the
+[latest release](https://github.com/abdulwahed-sweden/yaroo/releases/latest),
+unpack it, and open a terminal in the unpacked folder. No other software is
+needed. See the [User guide](docs/USER_GUIDE.md#1-install) for details.
+
+Or build it from source with [Rust](https://rustup.rs) 1.85 or newer:
 
 ```bash
 git clone https://github.com/abdulwahed-sweden/yaroo.git
@@ -30,7 +36,7 @@ cd yaroo
 cargo install --path .
 ```
 
-Then, inside the `yaroo` folder (it contains sample lessons in `units/`):
+Then, inside that folder (it contains sample lessons in `units/`):
 
 ```bash
 yaroo learner add "Sara"
@@ -181,6 +187,13 @@ never learner data. The AI tutor sends the lesson and what the learner types to
 the AI server you choose (normally on your own computer), never the learner's
 name or progress. Voice runs through programs on your own computer; Yaroo
 stores no audio.
+
+## Stability
+
+From version 1.0, files made by an older 1.x version (lessons, books,
+editions, curricula and the data folder) keep working in every later 1.x
+version, and commands and options are not removed. See the
+[plan](docs/PLAN.md#8-stability-promise-from-10).
 
 ## License
 

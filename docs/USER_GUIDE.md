@@ -5,21 +5,42 @@ programming.
 
 ## 1. Install
 
-1. Install Rust from [rustup.rs](https://rustup.rs) (one command on Linux and
-   macOS; an installer on Windows).
-2. Download Yaroo and install it:
+**Ready-made (no programming tools needed).** Download the file for your
+computer from the [latest release](https://github.com/abdulwahed-sweden/yaroo/releases/latest):
+
+| Computer | File |
+| :-- | :-- |
+| Windows | `yaroo-<version>-x86_64-pc-windows-msvc.zip` |
+| Mac with Apple chip (M1 and newer) | `yaroo-<version>-aarch64-apple-darwin.tar.gz` |
+| Mac with Intel chip | `yaroo-<version>-x86_64-apple-darwin.tar.gz` |
+| Linux PC | `yaroo-<version>-x86_64-unknown-linux-musl.tar.gz` |
+| Linux ARM, 64-bit (for example Raspberry Pi 4 and 5) | `yaroo-<version>-aarch64-unknown-linux-musl.tar.gz` |
+
+Unpack it and open a terminal in the unpacked folder. It contains the program,
+the sample lessons and this documentation:
+
+```bash
+./yaroo --version        # Windows: yaroo --version
+```
+
+The programs are not signed. On a Mac, if it says the developer cannot be
+verified, run `xattr -dr com.apple.quarantine .` once inside the folder. On
+Windows, SmartScreen may ask you to confirm. `SHA256SUMS.txt` in the release
+lets you check that a download is complete and unchanged.
+
+**From source** (for developers, or computers not listed above). Install
+[Rust](https://rustup.rs) 1.85 or newer, then:
 
 ```bash
 git clone https://github.com/abdulwahed-sweden/yaroo.git
 cd yaroo
 cargo install --path .
-```
-
-3. Check that it works:
-
-```bash
 yaroo --version
 ```
+
+In this guide commands are written as `yaroo …`. If you use the ready-made
+program without installing it, type `./yaroo …` inside its folder (on Windows,
+`yaroo …` works there as it is).
 
 ## 2. Where Yaroo keeps things
 

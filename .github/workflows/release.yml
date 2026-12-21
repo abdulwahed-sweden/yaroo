@@ -1,0 +1,104 @@
+# Builds ready-to-run Yaroo for Linux, macOS and Windows and publishes them
+# as a GitHub release when a version tag such as v1.0.0 is pushed.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.target }}
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          # Static Linux builds run on any Linux, old or new, PC or Raspberry Pi.
+          - { target: x86_64-unknown-linux-musl, os: ubuntu-latest, archive: tar.gz }
+          - { target: aarch64-unknown-linux-musl, os: ubuntu-24.04-arm, archive: tar.gz }
+          - { target: aarch64-apple-darwin, os: macos-latest, archive: tar.gz }
+          - { target: x86_64-apple-darwin, os: macos-latest, archive: tar.gz }
+          - { target: x86_64-pc-windows-msvc, os: windows-latest, archive: zip }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - name: Install the musl C tools
+        if: contains(matrix.target, 'musl')
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+      - name: Test
+        if: "!contains(matrix.target, 'x86_64-apple')"
+        run: cargo test --locked --release --target ${{ matrix.target }}
+      - name: Build
+        run: cargo build --locked --release --target ${{ matrix.target }}
+      - name: Package
+        shell: bash
+        run: |
+          set -euo pipefail
+          name="yaroo-${GITHUB_REF_NAME#v}-${{ matrix.target }}"
+          mkdir "$name"
+          exe=yaroo
+          if [ "${{ matrix.archive }}" = zip ]; then exe=yaroo.exe; fi
+          cp "target/${{ matrix.target }}/release/$exe" "$name/"
+          cp -R README.md LICENSE CHANGELOG.md docs units books "$name/"
+          if [ "${{ matrix.archive }}" = zip ]; then
+            7z a -tzip "$name.zip" "$name" > /dev/null
+          else
+            tar -czf "$name.tar.gz" "$name"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: yaroo-*.${{ matrix.archive }}
+          if-no-files-found: error
+
+  publish:
+    name: Publish the release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        working-directory: dist
+        run: sha256sum yaroo-* > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - name: Release notes from the changelog
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          awk -v v="## $version " 'index($0, v) == 1 {on = 1; next} /^## / {on = 0} on' CHANGELOG.md > notes.md
+          test -s notes.md || { echo "CHANGELOG.md has no section for $version"; exit 1; }
+          cat >> notes.md <<'EOF'
+
+          ## Download
+
+          Pick the file for your computer, unpack it, and run `yaroo` inside the unpacked folder (it contains sample lessons):
+
+          | Computer | File |
+          | :-- | :-- |
+          | Windows | `…-x86_64-pc-windows-msvc.zip` |
+          | Mac with Apple chip (M1 and newer) | `…-aarch64-apple-darwin.tar.gz` |
+          | Mac with Intel chip | `…-x86_64-apple-darwin.tar.gz` |
+          | Linux PC | `…-x86_64-unknown-linux-musl.tar.gz` |
+          | Linux ARM (for example Raspberry Pi 4 and 5, 64-bit) | `…-aarch64-unknown-linux-musl.tar.gz` |
+
+          `SHA256SUMS.txt` lets you check the downloads. The [User guide](https://github.com/abdulwahed-sweden/yaroo/blob/main/docs/USER_GUIDE.md) explains every command.
+          EOF
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --title "Yaroo ${GITHUB_REF_NAME#v}" \
+            --notes-file notes.md \
+            --verify-tag

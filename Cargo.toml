@@ -1,11 +1,12 @@
 [package]
 name = "yaroo"
-version = "0.6.0"
+version = "1.0.0"
 edition = "2024"
 rust-version = "1.85"
 description = "A simple, offline-first learning tool: write a lesson once, learn it anywhere, remember what was understood."
 license = "MIT"
 readme = "README.md"
+repository = "https://github.com/abdulwahed-sweden/yaroo"
 keywords = ["education", "learning", "offline", "lessons", "teaching"]
 categories = ["command-line-utilities"]
 

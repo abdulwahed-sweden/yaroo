@@ -2,6 +2,26 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.0.0 — 2026-12-21
+
+First stable release.
+
+- Ready-made programs for Windows, macOS (Apple and Intel chips) and Linux
+  (PC and 64-bit ARM such as Raspberry Pi), each packed with the sample
+  lessons, the sample book and the documentation. The Linux programs are
+  static and run on any distribution.
+- Stability promise for 1.x: older files keep working, commands are not
+  removed, and evidence keeps its meaning (see `docs/PLAN.md`, section 8).
+- CI now tests on Linux, macOS and Windows, and on the oldest supported Rust
+  (1.85). Releases are built from version tags by
+  `.github/workflows/release.yml`.
+- Install instructions for the ready-made programs in the README and the
+  user guide; how to make a release in `CONTRIBUTING.md`.
+
+Everything from 0.1 to 0.6 is included: lessons and progress, teacher tools,
+curriculum links, books and editions, the optional local AI tutor, and voice
+and accessibility.
+
 ## 0.6.0 — 2026-12-21
 
 Voice and accessibility.
