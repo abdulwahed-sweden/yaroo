@@ -255,6 +255,11 @@ enum TextbookCommand {
         /// Folder to write into. Default: `<textbooks>/<id>/aibook`.
         #[arg(long, short)]
         output: Option<PathBuf>,
+        /// Also make `book.pdf` from the light reader, with a Chrome,
+        /// Chromium or Edge browser on this computer (or the one named by
+        /// YAROO_BROWSER).
+        #[arg(long)]
+        pdf: bool,
     },
 }
 
@@ -1501,7 +1506,7 @@ fn textbook_command(cli: &Cli, command: TextbookCommand) -> Result<ExitCode> {
             }
             println!("{summary}");
         }
-        TextbookCommand::Build { id, output } => {
+        TextbookCommand::Build { id, output, pdf } => {
             let (path, book) = textbook::find(&cli.textbooks, &id)?;
             let library = Library::load(&cli.units)?;
             let errors: Vec<_> = book
@@ -1522,11 +1527,24 @@ fn textbook_command(cli: &Cli, command: TextbookCommand) -> Result<ExitCode> {
             let book_folder = path.parent().unwrap_or(Path::new("."));
             let written = aibook::write(&book, &library, book_folder, &folder)?;
             println!(
-                "Wrote {written} file(s) to {}. Open {} in any browser; it works offline. \
-                 Print it, or choose \"Save as PDF\", for a new PDF.",
+                "Wrote {written} file(s) to {}. Open {} in any browser; it works offline.",
                 folder.display(),
                 folder.join("index.html").display()
             );
+            if folder.join("review.html").exists() {
+                println!(
+                    "To check the book against its original pages, open {}.",
+                    folder.join("review.html").display()
+                );
+            }
+            if pdf {
+                let out = folder.join("book.pdf");
+                aibook::pdf(&folder.join("index.html"), &out)?;
+                let size = std::fs::metadata(&out).map(|m| m.len()).unwrap_or(0);
+                println!("Wrote {} ({} kB).", out.display(), size.div_ceil(1000));
+            } else {
+                println!("Add --pdf for a PDF, or print the reader and choose \"Save as PDF\".");
+            }
             if book.status == Status::Draft {
                 println!("The book is still a draft: the reader says so on its cover.");
             }

@@ -217,6 +217,7 @@ pub fn draft(
                 checked: false,
                 image: None,
                 to_check: vec![],
+                columns: 1,
                 blocks: blocks(t),
             })
             .collect(),

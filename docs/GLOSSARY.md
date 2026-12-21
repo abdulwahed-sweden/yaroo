@@ -51,6 +51,7 @@ JSON files and Rust code.
 | **Lesson pack** | `pack` module | A Markdown prompt that lets any AI assistant teach one unit. Every lesson page offers it under **Learn with AI** (an early test). |
 | **AI Book** | `aibook` module | A rebuilt textbook as a light offline reader, with Markdown and JSON copies; later it can hand any part of itself to an AI assistant. See `PLAN.md` 6b. |
 | **Textbook** | `Textbook` | A book rebuilt from its source, page by page, with the source's page numbers. Its own content is fixed. See `TEXTBOOK_FORMAT.md`. |
+| **Light edition / review reader** | `aibook::Reader` | The two readers made from one textbook: the light one for reading, printing and the PDF; the review one also shows every original page photo and original picture, for checking. |
 | **To check** | `Page::to_check` | A place on a rebuilt page that a person must still compare with the original page. Nothing unreadable is guessed. |
 | **Book reconstruction** | `reconstruct` module | Making a first draft of a textbook from its PDF. A draft guesses nothing and stays a draft until every page is checked by a person. |
 | **Addition** | `Addition` | A learning unit placed next to a page of a textbook. Always shown as "Added by Yaroo", apart from the book's own content. |

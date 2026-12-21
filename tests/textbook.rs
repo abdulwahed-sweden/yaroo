@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use yaroo::aibook;
+use yaroo::aibook::{self, Reader};
 use yaroo::textbook::{Block, Part, Picture, Rights, Status, Textbook};
 use yaroo::unit::Library;
 
@@ -107,7 +107,7 @@ fn the_reviewed_example_is_complete_and_checked() {
 fn the_reader_keeps_every_word_of_the_book_and_marks_additions() {
     let book = example();
     let library = library();
-    let html = aibook::reader(&book, &library, None);
+    let html = aibook::reader(&book, &library, None, Reader::Review);
     let md = aibook::markdown(&book, &library);
     for page in &book.pages {
         assert!(html.contains(&format!("id=\"p-{}\"", page.number)));
@@ -172,7 +172,7 @@ fn drafts_private_books_and_right_to_left_say_so() {
     book.pages[3].blocks.push(Block::Paragraph {
         text: "<script>alert(1)</script>".into(),
     });
-    let html = aibook::reader(&book, &library(), None);
+    let html = aibook::reader(&book, &library(), None, Reader::Review);
     assert!(html.contains("dir=\"rtl\""));
     assert!(html.contains("مسودة"));
     assert!(html.contains("محتوى محمي"));
@@ -195,6 +195,7 @@ fn math_parts_boxes_and_pictures_are_drawn_like_the_page() {
         figure: Some(Picture {
             description: "En tallinje med pilarna A, B och C".into(),
             image: Some("figures/f.png".into()),
+            original: None,
         }),
         choices: vec!["$0,94 \\cdot 200$".into(), "$-8$".into()],
         parts: vec![
@@ -215,7 +216,7 @@ fn math_parts_boxes_and_pictures_are_drawn_like_the_page() {
         "{:?}",
         book.check(None)
     );
-    let html = aibook::reader(&book, &library(), Some(folder.path()));
+    let html = aibook::reader(&book, &library(), Some(folder.path()), Reader::Review);
     assert!(html.contains("<span class=\"top\">19,2</span><span class=\"bottom\">8</span>"));
     assert!(html.contains("<sup>6</sup>"));
     assert!(html.contains("<span class=\"radicand\">81</span>"));
@@ -267,8 +268,12 @@ fn page_images_give_every_pdf_page_its_picture() {
     assert_eq!(draft.pages[4].image.as_deref(), Some("pages/page-5.jpg"));
     let (ok, out, err) = yaroo(folder.path(), &["textbook", "build", "bilder"]);
     assert!(ok, "{out}{err}");
-    let html = std::fs::read_to_string(book_folder.join("aibook/index.html")).unwrap();
-    assert_eq!(html.matches("data:image/jpeg;base64,").count(), 5);
+    // The light reader has no page photos; the review reader has them all.
+    let light = std::fs::read_to_string(book_folder.join("aibook/index.html")).unwrap();
+    assert_eq!(light.matches("data:image/jpeg;base64,").count(), 0);
+    assert!(light.contains("href=\"review.html\""));
+    let review = std::fs::read_to_string(book_folder.join("aibook/review.html")).unwrap();
+    assert_eq!(review.matches("data:image/jpeg;base64,").count(), 5);
 }
 
 #[test]
@@ -300,4 +305,114 @@ fn photos_of_pages_become_a_draft() {
     assert_eq!(draft.pages[1].image.as_deref(), Some("pages/sida-2.jpg"));
     let (ok, _, _) = yaroo(&textbooks, &import);
     assert!(!ok, "never overwrites");
+}
+
+#[test]
+fn a_redrawn_picture_shows_its_original_only_for_review() {
+    let folder = tempfile::tempdir().unwrap();
+    std::fs::create_dir(folder.path().join("figures")).unwrap();
+    std::fs::write(
+        folder.path().join("figures/r.svg"),
+        "<svg xmlns=\"http://www.w3.org/2000/svg\"/>",
+    )
+    .unwrap();
+    std::fs::write(folder.path().join("figures/r.jpg"), [0xff, 0xd8]).unwrap();
+    let mut book = example();
+    book.pages[3].blocks.push(Block::Figure(Picture {
+        description: "En rektangel, 5 cm och 3 cm".into(),
+        image: Some("figures/r.svg".into()),
+        original: Some("figures/r.jpg".into()),
+    }));
+    assert!(book.check(Some(&library())).iter().all(|p| !p.error));
+    assert!(aibook::has_originals(&book));
+    let light = aibook::reader(
+        &book,
+        &library(),
+        Some(folder.path()),
+        Reader::Light { review: true },
+    );
+    assert!(light.contains("data:image/svg+xml;base64,"));
+    assert!(
+        !light.contains("data:image/jpeg"),
+        "no originals in the light reader"
+    );
+    let review = aibook::reader(&book, &library(), Some(folder.path()), Reader::Review);
+    assert!(review.contains("data:image/svg+xml;base64,"));
+    assert!(review.contains("data:image/jpeg;base64,/9g="));
+    // An original alone, with nothing redrawn, is a mistake.
+    book.pages[3].blocks.push(Block::Figure(Picture {
+        description: "Fel".into(),
+        image: None,
+        original: Some("figures/r.jpg".into()),
+    }));
+    assert!(book.check(Some(&library())).iter().any(|p| p.error));
+}
+
+#[test]
+fn a_contents_table_has_no_header_row_and_a_page_can_have_columns() {
+    let mut book = example();
+    book.pages[3].columns = 2;
+    book.pages[3].blocks.push(Block::Table {
+        rows: vec![
+            vec!["**1 Tal**".into(), "6".into()],
+            vec!["Tiosystemet".into(), "8".into()],
+        ],
+        header: false,
+    });
+    let errors: Vec<_> = book
+        .check(Some(&library()))
+        .into_iter()
+        .filter(|p| p.error)
+        .collect();
+    assert!(errors.is_empty(), "{errors:?}");
+    let html = aibook::reader(&book, &library(), None, Reader::Light { review: false });
+    assert!(html.contains("class=\"page columns-2\""));
+    assert!(
+        html.contains("<table>\n<tr><td><strong>1 Tal</strong></td>"),
+        "{html}"
+    );
+    let json = serde_json::to_string(&book).unwrap();
+    assert!(json.contains("\"header\":false") && json.contains("\"columns\":2"));
+    // Tables have a header row unless they say otherwise.
+    let old: Block = serde_json::from_str(r#"{"kind":"table","rows":[["a"]]}"#).unwrap();
+    assert_eq!(
+        old,
+        Block::Table {
+            rows: vec![vec!["a".into()]],
+            header: true
+        }
+    );
+    book.pages[3].columns = 4;
+    assert!(
+        book.check(None)
+            .iter()
+            .any(|p| p.error && p.message.contains("columns"))
+    );
+}
+
+#[test]
+fn the_pdf_is_made_from_the_light_reader() {
+    let folder = tempfile::tempdir().unwrap();
+    let textbooks = root().join("examples/textbooks");
+    let out = folder.path().join("aibook");
+    let (ok, stdout, err) = yaroo(
+        &textbooks,
+        &[
+            "textbook",
+            "build",
+            "exempelbok",
+            "--pdf",
+            "--output",
+            out.to_str().unwrap(),
+        ],
+    );
+    if !ok && err.contains("no Chrome, Chromium or Edge browser found") {
+        eprintln!("skipped: no browser for PDFs");
+        return;
+    }
+    assert!(ok, "{stdout}{err}");
+    let pdf = std::fs::read(out.join("book.pdf")).unwrap();
+    assert!(pdf.starts_with(b"%PDF"));
+    // An open book with no photos has no review reader.
+    assert!(!out.join("review.html").exists());
 }

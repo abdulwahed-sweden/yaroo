@@ -354,14 +354,27 @@ yaroo textbook check matte-5 --source matte5.pdf
 **5. Build the AI Book:**
 
 ```bash
-yaroo textbook build matte-5
+yaroo textbook build matte-5 --pdf
 ```
 
-Open `textbooks/matte-5/aibook/index.html`. It has the contents, search,
-bigger or smaller text, and Previous / Next with the book's page numbers.
-**PDF** opens the print window: print it, or choose "Save as PDF" for a new
-PDF made from the rebuilt book. A draft or protected book says so on its
-cover.
+All of these are made from the one `book.json`:
+
+| File | For |
+| :-- | :-- |
+| `aibook/index.html` | Reading: the light reader. Rebuilt text and maths, redrawn pictures, and only the pictures that could not be redrawn safely. No page photos, so it stays small. Contents, search, bigger or smaller text, and Previous / Next with the book's page numbers. |
+| `aibook/review.html` | Checking: the same book, with each page's original photo and, under each redrawn picture, the picture cut from the page. Made only when the book has such photos. |
+| `aibook/book.pdf` | Printing and sharing, with `--pdf`: made from the light reader, one sheet for each page of the book, text kept as text. Needs Chrome, Chromium or Edge on the computer (or set `YAROO_BROWSER` to one). Without `--pdf`, the reader's **PDF** button opens the print window: choose "Save as PDF". |
+| `aibook/book.md`, `aibook/book.json` | The text in Markdown, and the textbook itself. |
+
+A draft or protected book says so on its cover.
+
+**Redrawing pictures.** A drawing whose every measure is printed on it (a
+rectangle "5 cm" by "3 cm", a triangle with its angles written) can be drawn
+again as an SVG file, with the printed labels; keep the cut-out as
+`original`. Do not redraw a picture whose exact size or position is part of
+the task (a number line whose arrows must be read, angles to measure, a line
+to draw to scale from a photo that is not true size): keep the cut-out as
+`image`.
 
 Try it with the open example: `yaroo --textbooks examples/textbooks textbook
 build exempelbok -o aibook`.

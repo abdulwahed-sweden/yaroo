@@ -116,6 +116,18 @@ fn one() -> u8 {
     1
 }
 
+fn yes() -> bool {
+    true
+}
+
+fn is_true(value: &bool) -> bool {
+    *value
+}
+
+fn is_one(value: &u8) -> bool {
+    *value == 1
+}
+
 fn is_pdf(kind: &SourceKind) -> bool {
     *kind == SourceKind::Pdf
 }
@@ -139,16 +151,24 @@ pub struct Page {
     /// the book: shown apart, and removed once settled.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub to_check: Vec<String>,
+    /// How many columns the page is printed in: 1 (the default) to 3.
+    #[serde(default = "one", skip_serializing_if = "is_one")]
+    pub columns: u8,
     pub blocks: Vec<Block>,
 }
 
-/// A picture from the book: always described in words, and optionally cut
-/// out of the original page (a file in the book's folder).
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+/// A picture from the book: always described in words, and optionally
+/// shown as a file in the book's folder. `image` is what readers see: the
+/// picture cut out of the original page, or a redrawing (an `.svg` file)
+/// when it can be drawn again exactly. A redrawn picture keeps the cut-out
+/// as `original`, which only the review reader shows.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
 pub struct Picture {
     pub description: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub image: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub original: Option<String>,
 }
 
 /// One part of an exercise: "a) 15,3 + 4,25".
@@ -194,8 +214,12 @@ pub enum Block {
     },
     /// A picture in the book.
     Figure(Picture),
+    /// A table. The first row is a header row, unless `header` is false
+    /// (as in a table of contents, which has none).
     Table {
         rows: Vec<Vec<String>>,
+        #[serde(default = "yes", skip_serializing_if = "is_true")]
+        header: bool,
     },
     /// A box, fact or tip printed in the book.
     Note {
@@ -266,7 +290,8 @@ impl Textbook {
             out.extend(
                 block_pictures(block)
                     .iter()
-                    .filter_map(|p| p.image.as_deref()),
+                    .flat_map(|p| p.image.iter().chain(&p.original))
+                    .map(String::as_str),
             );
         }
         out
@@ -335,6 +360,9 @@ impl Textbook {
             for problem in block_problems(&page.blocks) {
                 error(format!("page {}: {problem}", page.number));
             }
+            if !(1..=3).contains(&page.columns) {
+                error(format!("page {}: columns must be 1, 2 or 3", page.number));
+            }
             for block in &page.blocks {
                 for text in block_texts(block) {
                     if let Some(problem) = crate::notation::problem(text) {
@@ -345,6 +373,12 @@ impl Textbook {
                     if picture.description.trim().is_empty() {
                         error(format!(
                             "page {}: a picture needs a description in words",
+                            page.number
+                        ));
+                    }
+                    if picture.original.is_some() && picture.image.is_none() {
+                        error(format!(
+                            "page {}: a picture with an `original` needs an `image` (its redrawing)",
                             page.number
                         ));
                     }
@@ -464,7 +498,7 @@ fn block_problems(blocks: &[Block]) -> Vec<String> {
                     out.push("a list is empty or has an empty item".into());
                 }
             }
-            Block::Table { rows } => {
+            Block::Table { rows, .. } => {
                 if rows.is_empty() || rows.iter().any(Vec::is_empty) {
                     out.push("a table is empty or has an empty row".into());
                 }
@@ -487,7 +521,7 @@ pub fn block_texts(block: &Block) -> Vec<&str> {
         | Block::Note { text }
         | Block::Footnote { text } => vec![text],
         Block::List { items, .. } => items.iter().map(String::as_str).collect(),
-        Block::Table { rows } => rows.iter().flatten().map(String::as_str).collect(),
+        Block::Table { rows, .. } => rows.iter().flatten().map(String::as_str).collect(),
         Block::Figure(picture) => vec![&picture.description],
         Block::Exercise {
             text,
@@ -608,6 +642,7 @@ mod tests {
                     checked: false,
                     image: None,
                     to_check: vec![],
+                    columns: 1,
                     blocks: vec![Block::Blank],
                 },
                 Page {
@@ -616,6 +651,7 @@ mod tests {
                     checked: false,
                     image: None,
                     to_check: vec![],
+                    columns: 1,
                     blocks: vec![
                         Block::Heading {
                             level: 1,
@@ -703,6 +739,7 @@ mod tests {
                     figure: Some(Picture {
                         description: "En rektangel".into(),
                         image: Some("../hemlig.jpg".into()),
+                        original: None,
                     }),
                 },
             ],

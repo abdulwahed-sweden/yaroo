@@ -24,10 +24,12 @@ use crate::unit::Library;
 const STYLE: &str = include_str!("aibook/reader.css");
 const SCRIPT: &str = include_str!("aibook/reader.js");
 
-/// Writes the AI Book into a folder: `index.html` (the reader), `book.md`,
-/// `book.json`, and an offline page for every added unit in `units/`.
-/// Pictures are read from the book's own folder and put inside the reader.
-/// Returns the number of files written.
+/// Writes the AI Book into a folder: `index.html` (the light reader),
+/// `review.html` (the same reader with every original page photo and
+/// original picture, when the book has any), `book.md`, `book.json`, and an
+/// offline page for every added unit in `units/`. Pictures are read from the
+/// book's own folder and put inside the readers. Returns the number of
+/// files written.
 pub fn write(
     book: &Textbook,
     library: &Library,
@@ -53,7 +55,17 @@ pub fn write(
         written += 1;
         Ok(())
     };
-    put("index.html", reader(book, library, Some(book_folder)))?;
+    let review = has_originals(book);
+    put(
+        "index.html",
+        reader(book, library, Some(book_folder), Reader::Light { review }),
+    )?;
+    if review {
+        put(
+            "review.html",
+            reader(book, library, Some(book_folder), Reader::Review),
+        )?;
+    }
     put("book.md", markdown(book, library))?;
     let mut json = serde_json::to_string_pretty(book)?;
     json.push('\n');
@@ -74,13 +86,136 @@ pub fn write(
     Ok(written)
 }
 
+/// Makes a PDF of a reader page with a Chrome, Chromium or Edge browser
+/// (headless), so the PDF has the same text, maths and drawings as the
+/// reader: text stays text and redrawn pictures stay drawings. The browser
+/// is the one named by `YAROO_BROWSER`, or the first one found.
+pub fn pdf(html: &Path, out: &Path) -> Result<()> {
+    let page = fs::canonicalize(html).with_context(|| format!("cannot find {}", html.display()))?;
+    let url = file_url(&page);
+    let out_path = std::path::absolute(out)?;
+    let browser = find_browser().ok_or_else(|| {
+        anyhow::anyhow!(
+            "no Chrome, Chromium or Edge browser found. Install one, or set YAROO_BROWSER \
+             to the browser's program file. Without one, open the reader, print it and \
+             choose \"Save as PDF\"."
+        )
+    })?;
+    let profile = std::env::temp_dir().join(format!("yaroo-pdf-{}", std::process::id()));
+    let run = |extra: &[&str]| {
+        std::process::Command::new(&browser)
+            .args(extra)
+            .arg("--headless")
+            .arg("--disable-gpu")
+            .arg("--no-pdf-header-footer")
+            .arg("--no-first-run")
+            .arg("--disable-background-networking")
+            .arg("--disable-component-update")
+            .arg("--disable-sync")
+            .arg(format!("--user-data-dir={}", profile.display()))
+            .arg(format!("--print-to-pdf={}", out_path.display()))
+            .arg(&url)
+            .output()
+    };
+    let _ = fs::remove_file(&out_path);
+    let mut output = run(&[])?;
+    if !out_path.is_file() {
+        // A browser started by the administrator (root) on Linux needs this.
+        output = run(&["--no-sandbox"])?;
+    }
+    let _ = fs::remove_dir_all(&profile);
+    if !out_path.is_file() {
+        anyhow::bail!(
+            "{} did not make the PDF: {}",
+            browser.display(),
+            String::from_utf8_lossy(&output.stderr).trim()
+        );
+    }
+    Ok(())
+}
+
+/// The `file://` address of an absolute path, on every system.
+fn file_url(path: &Path) -> String {
+    let mut p = path.to_string_lossy().replace('\\', "/");
+    if let Some(rest) = p.strip_prefix("//?/") {
+        p = rest.to_owned();
+    }
+    let p = p.replace(' ', "%20").replace('#', "%23");
+    if p.starts_with('/') {
+        format!("file://{p}")
+    } else {
+        format!("file:///{p}")
+    }
+}
+
+fn find_browser() -> Option<std::path::PathBuf> {
+    if let Some(named) = std::env::var_os("YAROO_BROWSER") {
+        return Some(named.into());
+    }
+    let names = [
+        "chromium",
+        "chromium-browser",
+        "google-chrome",
+        "google-chrome-stable",
+        "microsoft-edge",
+        "msedge",
+        "chrome",
+    ];
+    let mut places: Vec<std::path::PathBuf> = Vec::new();
+    if let Some(path) = std::env::var_os("PATH") {
+        for dir in std::env::split_paths(&path) {
+            for name in names {
+                places.push(dir.join(name));
+                places.push(dir.join(format!("{name}.exe")));
+            }
+        }
+    }
+    places.extend(
+        [
+            "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+            "/Applications/Chromium.app/Contents/MacOS/Chromium",
+            "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+            r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+            r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+            r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+            r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+        ]
+        .map(std::path::PathBuf::from),
+    );
+    places.into_iter().find(|p| p.is_file())
+}
+
+/// Which reader to make from the one textbook.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Reader {
+    /// For reading, printing and the PDF: the rebuilt text and the pictures
+    /// readers see, without the photos of the original pages. `review`
+    /// says whether there is a review reader to link to.
+    Light { review: bool },
+    /// For checking the rebuilt book: also every original page photo and,
+    /// next to each redrawn picture, the picture cut from the page.
+    Review,
+}
+
+/// True when the book has original page photos or original pictures.
+pub fn has_originals(book: &Textbook) -> bool {
+    book.pages.iter().any(|page| {
+        page.image.is_some()
+            || page
+                .blocks
+                .iter()
+                .flat_map(crate::textbook::block_pictures)
+                .any(|p| p.original.is_some())
+    })
+}
+
 /// The reader: one offline HTML page with the whole book. Pictures are read
 /// from `folder` (the book's folder) and put inside the page; without a
 /// folder, only their descriptions are shown.
-pub fn reader(book: &Textbook, library: &Library, folder: Option<&Path>) -> String {
+pub fn reader(book: &Textbook, library: &Library, folder: Option<&Path>, reader: Reader) -> String {
     let mut html = String::new();
     // Writing to a String cannot fail.
-    let _ = write_reader(book, library, Images { folder }, &mut html);
+    let _ = write_reader(book, library, Images { folder, reader }, &mut html);
     html
 }
 
@@ -88,14 +223,21 @@ pub fn reader(book: &Textbook, library: &Library, folder: Option<&Path>) -> Stri
 #[derive(Clone, Copy)]
 struct Images<'a> {
     folder: Option<&'a Path>,
+    reader: Reader,
 }
 
 impl Images<'_> {
+    fn review(&self) -> bool {
+        self.reader == Reader::Review
+    }
+
     fn data(&self, path: &str) -> Option<String> {
         let bytes = fs::read(self.folder?.join(path)).ok()?;
         let lower = path.to_ascii_lowercase();
         let mime = if lower.ends_with(".png") {
             "image/png"
+        } else if lower.ends_with(".svg") {
+            "image/svg+xml"
         } else if lower.ends_with(".webp") {
             "image/webp"
         } else {
@@ -190,12 +332,17 @@ fn write_reader(
     writeln!(html, "<p class=\"found\" aria-live=\"polite\" hidden></p>")?;
 
     writeln!(html, "<main>")?;
-    write_cover(book, say, html)?;
+    write_cover(book, say, images.reader, html)?;
     write_contents(book, say, html)?;
     for page in &book.pages {
+        let columns = if page.columns > 1 {
+            format!(" columns-{}", page.columns.min(3))
+        } else {
+            String::new()
+        };
         writeln!(
             html,
-            "<section class=\"page\" id=\"p-{0}\" data-page=\"{0}\">",
+            "<section class=\"page{columns}\" id=\"p-{0}\" data-page=\"{0}\">",
             page.number
         )?;
         let mut folio = fill(say.page, &[&page.number]);
@@ -234,7 +381,12 @@ fn write_reader(
                 text(title)
             )?;
         }
-        if let Some(src) = page.image.as_deref().and_then(|p| images.data(p)) {
+        if let Some(src) = page
+            .image
+            .as_deref()
+            .filter(|_| images.review())
+            .and_then(|p| images.data(p))
+        {
             writeln!(
                 html,
                 "<details class=\"original\"><summary>{}</summary><img src=\"{src}\" alt=\"{}\" loading=\"lazy\"></details>",
@@ -284,7 +436,12 @@ fn source_line(book: &Textbook, say: &Phrases) -> String {
     }
 }
 
-fn write_cover(book: &Textbook, say: &Phrases, html: &mut String) -> std::fmt::Result {
+fn write_cover(
+    book: &Textbook,
+    say: &Phrases,
+    reader: Reader,
+    html: &mut String,
+) -> std::fmt::Result {
     writeln!(html, "<header class=\"cover\">")?;
     writeln!(
         html,
@@ -312,6 +469,13 @@ fn write_cover(book: &Textbook, say: &Phrases, html: &mut String) -> std::fmt::R
     }
     if book.rights == Rights::Private {
         writeln!(html, "<p class=\"notice\">{}</p>", text(say.private_notice))?;
+    }
+    if reader == (Reader::Light { review: true }) {
+        writeln!(
+            html,
+            "<p class=\"review-link\"><a href=\"review.html\">{}</a></p>",
+            text(say.review_reader)
+        )?;
     }
     writeln!(html, "</header>")
 }
@@ -361,12 +525,26 @@ fn write_picture(
     html: &mut String,
 ) -> std::fmt::Result {
     match picture.image.as_deref().and_then(|p| images.data(p)) {
-        Some(src) => writeln!(
-            html,
-            "<figure class=\"figure\"><img src=\"{src}\" alt=\"{}\"><figcaption>{}</figcaption></figure>",
-            attr(&notation::plain(&picture.description)),
-            notation::html(&picture.description)
-        ),
+        Some(src) => {
+            let original = picture
+                .original
+                .as_deref()
+                .filter(|_| images.review())
+                .and_then(|p| images.data(p))
+                .map(|o| {
+                    format!(
+                        "<details class=\"original\"><summary>{}</summary><img src=\"{o}\" alt=\"\" loading=\"lazy\"></details>",
+                        text(say.original_picture)
+                    )
+                })
+                .unwrap_or_default();
+            writeln!(
+                html,
+                "<figure class=\"figure\"><img src=\"{src}\" alt=\"{}\"><figcaption class=\"describe\">{}</figcaption>{original}</figure>",
+                attr(&notation::plain(&picture.description)),
+                notation::html(&picture.description)
+            )
+        }
         None => writeln!(
             html,
             "<figure class=\"figure\"><figcaption><strong>{}:</strong> {}</figcaption></figure>",
@@ -391,7 +569,13 @@ fn write_block(
         Block::Paragraph { text: x } => writeln!(html, "<p>{}</p>", t(x)),
         Block::List { items, ordered } => {
             let tag = if *ordered { "ol" } else { "ul" };
-            writeln!(html, "<{tag}>")?;
+            // A long list of short words (like a list of terms) goes in columns.
+            let short = items.len() >= 8 && items.iter().all(|i| i.chars().count() <= 40);
+            if short {
+                writeln!(html, "<{tag} class=\"short\">")?;
+            } else {
+                writeln!(html, "<{tag}>")?;
+            }
             for item in items {
                 writeln!(html, "<li>{}</li>", t(item))?;
             }
@@ -425,9 +609,15 @@ fn write_block(
             if !parts.is_empty() {
                 writeln!(html, "<ol class=\"parts\">")?;
                 for part in parts {
+                    // A part with its own words and picture takes the whole row.
+                    let wide = if part.figure.is_some() && !part.text.is_empty() {
+                        " class=\"wide\""
+                    } else {
+                        ""
+                    };
                     write!(
                         html,
-                        "<li><span class=\"part-label\">{})</span> {}",
+                        "<li{wide}><span class=\"part-label\">{})</span> {}",
                         text(&part.label),
                         t(&part.text)
                     )?;
@@ -441,8 +631,9 @@ fn write_block(
             writeln!(html, "</div></div>")
         }
         Block::Figure(picture) => write_picture(picture, say, images, html),
-        Block::Table { rows } => {
-            writeln!(html, "<div class=\"table\"><table>")?;
+        Block::Table { rows, header } => {
+            let class = if *header { " class=\"head\"" } else { "" };
+            writeln!(html, "<div class=\"table\"><table{class}>")?;
             for row in rows {
                 write!(html, "<tr>")?;
                 for cell in row {
@@ -536,10 +727,16 @@ fn write_markdown(book: &Textbook, library: &Library, md: &mut String) -> std::f
                 Block::Figure(picture) => {
                     writeln!(md, "*{}:* {}\n", say.figure, picture.description)?
                 }
-                Block::Table { rows } => {
+                Block::Table { rows, header } => {
+                    if !*header {
+                        // Markdown tables need a header row: an empty one.
+                        let width = rows.first().map_or(1, Vec::len);
+                        writeln!(md, "|{}", "   |".repeat(width))?;
+                        writeln!(md, "|{}", " --- |".repeat(width))?;
+                    }
                     for (n, row) in rows.iter().enumerate() {
                         writeln!(md, "| {} |", row.join(" | "))?;
-                        if n == 0 {
+                        if n == 0 && *header {
                             writeln!(md, "|{}", " --- |".repeat(row.len()))?;
                         }
                     }

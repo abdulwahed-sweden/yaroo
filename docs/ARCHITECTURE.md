@@ -58,7 +58,7 @@ runs the same `suggest_next` rules over a book's units.
 | `site` | Offline website: index, book pages, unit pages | `export`, `book`, `phrases`, `unit` |
 | `textbook` | `Textbook` (rebuilt from its source, page by page), blocks, additions, checks | `unit`, `notation` |
 | `reconstruct` | A draft textbook from a PDF, through Poppler's `pdftotext` (and `pdfinfo` for the title, if there) | `textbook` |
-| `aibook` | The AI Book: offline reader (HTML + `aibook/reader.css`, `reader.js`; pictures embedded), Markdown | `textbook`, `notation`, `export`, `phrases`, `unit` |
+| `aibook` | The AI Book from one textbook: light and review readers (HTML + `aibook/reader.css`, `reader.js`; pictures embedded), PDF through a headless Chrome/Chromium/Edge, Markdown | `textbook`, `notation`, `export`, `phrases`, `unit` |
 | `notation` | Maths (`$\frac{a}{b}$`, powers, roots, degrees) and bold in textbook text: checks, HTML, plain text | `export` |
 | `tutor` | AI tutor conversation, `Endpoint` (OpenAI-compatible client), `TutorNote` | `pack`, `phrases`, `progress`, `unit`, `voice` |
 | `voice` | `Speaker`, `Listener`, `Narrator`, spoken-answer confirmation | `phrases` |

@@ -42,6 +42,14 @@ Learn with AI on every page, Swedish lessons for grades 4–6 and 7–9, figures
 - `yaroo textbook import` also takes a folder of page photos (one empty
   page per photo, with the photo), and `--page-images` saves a picture of
   every PDF page with Poppler's `pdftoppm` to compare each page with.
+- One textbook, every format: `yaroo textbook build` writes a light reader
+  (`index.html`, no page photos) and a review reader (`review.html`, with
+  every original page photo and the cut-out under each redrawn picture);
+  `--pdf` also makes `book.pdf` from the light reader with a Chrome,
+  Chromium or Edge browser, one sheet per book page, text kept as text.
+- Pictures can be redrawn as SVG (`image`) with the cut-out kept as
+  `original`; tables can have no header row (`"header": false`); a page can
+  be printed in 2 or 3 `columns`; long lists of short words go in columns.
 - **Learn with AI** on every lesson page (an early test of handing a unit to
   an AI assistant, not a finished stage): one button copies the lesson pack,
   ready to paste into any AI chat. The pack now keeps the AI inside the

@@ -5,6 +5,30 @@
   var W = words ? JSON.parse(words.textContent) : {};
   var pages = [].slice.call(document.querySelectorAll("section.page"));
   if (!pages.length) return;
+
+  // Print: shrink a page that is taller than one A4 sheet (297 mm less
+  // 2 x 15 mm margins), so each source page prints on exactly one sheet.
+  function fit() {
+    var mm = 96 / 25.4, sheet = 267 * mm * 0.98;
+    document.body.classList.add("measure");
+    pages.forEach(function (p) {
+      p.style.removeProperty("--fit");
+      // Shrinking by z makes the lines 1/z as wide, so they hold more
+      // words: lay the page out at that width and measure again.
+      var z = 1;
+      for (var round = 0; round < 6; round++) {
+        p.style.width = (180 * mm / z) + "px";
+        var h = p.scrollHeight * z;
+        if (h <= sheet) break;
+        z = Math.floor(z * sheet / h * 1000) / 1000;
+      }
+      p.style.removeProperty("width");
+      if (z < 1) p.style.setProperty("--fit", z.toString());
+    });
+    document.body.classList.remove("measure");
+  }
+  fit();
+  window.addEventListener("beforeprint", fit);
   document.body.classList.add("tools");
   [].forEach.call(document.querySelectorAll(".bar"), function (bar) { bar.hidden = false; });
   var where = document.querySelector(".where");

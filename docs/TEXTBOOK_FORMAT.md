@@ -21,6 +21,14 @@ come from Zadi, an earlier project that rebuilt university books:
   fractions, symbols, drawings, tables and exercise and page numbers.
 - **Nothing unreadable is filled in.** What a person cannot read with
   certainty goes in the page's `to_check` list, not into the text.
+- **Redraw only what is certain.** A picture whose measures are all printed
+  on it may be redrawn as an SVG with exactly those labels. A picture whose
+  size or position is the task (arrows on a number line, angles to measure,
+  a length to measure) stays the cut-out. The cut-out of a redrawn picture
+  is kept as `original` for review.
+- **One source, every format.** The light reader, the review reader (with
+  the original photos), the PDF, Markdown and JSON are all made from the
+  same `book.json`; nobody edits one of them by hand.
 - **Protected content stays private.** Rebuilt school textbooks go in the
   `textbooks/` folder, which Git ignores. Only books with `"rights": "open"`
   may be shared.
@@ -67,7 +75,7 @@ is in `examples/textbooks/exempelbok/`.
 | `rights` | `private` (protected: never published) or `open` (may be shared). |
 | `source` | `kind`: `pdf` (the default) or `photos` (photos of the printed pages, in a folder named by `file`). The source's file name (no folder), number of pages, SHA-256, and `credit`: author, publisher, edition and year exactly as printed. Never guess them. |
 | `outline` | The book's own table of contents: `title`, `page` (source page), `level` 1–3. Optional. |
-| `pages` | Every source page in order: `number`, optional `printed` (the number printed on the page), `checked` (a person compared it with the source), `image` (a photo or picture of the page, relative to the book's folder, shown as "Original page"), `to_check` (places a person must still compare with the original, shown in the reader), `blocks`. |
+| `pages` | Every source page in order: `number`, optional `printed` (the number printed on the page), `checked` (a person compared it with the source), `image` (a photo or picture of the page, relative to the book's folder, shown as "Original page"), `to_check` (places a person must still compare with the original, shown in the reader), `columns` (1, 2 or 3: how many columns the page is printed in; default 1), `blocks`. |
 | `additions` | Learning units placed next to a page: `page`, `unit`. The unit must exist and be in the book's language. |
 
 ## Blocks
@@ -78,8 +86,8 @@ is in `examples/textbooks/exempelbok/`.
 | `paragraph` | `text` | Running text |
 | `list` | `items`, `ordered` | Bullet or numbered lists |
 | `exercise` | `label`, `text`, `figure`, `box`, `parts` | A task from the book, with its own number ("3"). `box` is the row of choices printed in a box; `parts` are the sub-tasks `a`, `b`, … each with `label`, `text` and an optional `figure` |
-| `figure` | `description`, `image` | A picture: always described in words, and optionally its image cut from the page |
-| `table` | `rows` | A table; the first row is the header |
+| `figure` | `description`, `image`, `original` | A picture: always described in words. `image` is what readers see: the picture cut from the page, or a redrawing (`.svg`). A redrawn picture keeps its cut-out in `original`, shown only in the review reader |
+| `table` | `rows`, `header` | A table; the first row is a header row unless `"header": false` (a table of contents has none) |
 | `note` | `text` | A box, fact or tip printed in the book |
 | `footnote` | `text` | A footnote |
 | `blank` | — | A page that is empty in the source (alone on its page) |
@@ -100,7 +108,7 @@ Text is plain text: no HTML. The reader escapes it. Two marks are allowed:
 | `$-8$` | a true minus sign (−) |
 
 `\$` writes a dollar sign. `yaroo textbook check` reports any other command
-and any `$` or `**` that is never closed. Pictures (`image`) are paths inside
+and any `$` or `**` that is never closed. Pictures (`image`, `original`) are paths inside
 the book's folder; the reader embeds them, so it still works offline.
 
 ## Work flow
