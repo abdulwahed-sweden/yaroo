@@ -42,6 +42,47 @@
     p.textContent = text;
     return p;
   }
+  // Read aloud with the browser's own speech. Long text is spoken sentence
+  // by sentence, because some browsers stop long utterances early.
+  var synth = window.speechSynthesis;
+  if (synth && window.SpeechSynthesisUtterance) {
+    var lang = document.documentElement.lang || "en";
+    var speaking = null;
+    var stop = function () {
+      synth.cancel();
+      if (speaking) {
+        speaking.textContent = "Read aloud";
+        speaking.setAttribute("aria-pressed", "false");
+        speaking = null;
+      }
+    };
+    [].forEach.call(document.querySelectorAll("button.speak"), function (button) {
+      button.hidden = false;
+      button.addEventListener("click", function () {
+        var wasThis = speaking === button;
+        stop();
+        if (wasThis) return;
+        var part = button.closest("section, header").cloneNode(true);
+        [].forEach.call(part.querySelectorAll("button, .feedback, script"), function (n) { n.parentNode.removeChild(n); });
+        // A pause after headings, list items and choices.
+        [].forEach.call(part.querySelectorAll("h1, h2, li, label, p"), function (n) {
+          if (!/[.!?\u061F:]\s*$/.test(n.textContent)) n.appendChild(document.createTextNode(". "));
+        });
+        var sentences = part.textContent.replace(/\s+/g, " ").match(/[^.!?\u061F]+[.!?\u061F]*/g) || [];
+        sentences = sentences.map(function (t) { return t.trim(); }).filter(Boolean);
+        if (!sentences.length) return;
+        speaking = button;
+        button.textContent = "Stop";
+        button.setAttribute("aria-pressed", "true");
+        sentences.forEach(function (sentence, i) {
+          var u = new SpeechSynthesisUtterance(sentence);
+          u.lang = lang;
+          if (i === sentences.length - 1) u.onend = function () { if (speaking === button) stop(); };
+          synth.speak(u);
+        });
+      });
+    });
+  }
   [].forEach.call(document.querySelectorAll("form.question"), function (form) {
     var q = JSON.parse(form.getAttribute("data-question"));
     var out = form.querySelector(".feedback");

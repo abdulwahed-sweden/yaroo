@@ -32,7 +32,11 @@ Side doors lead out of the library without touching progress:
 **export** (one offline HTML page), **site** (all units and books as linked
 offline pages), **pack** (prompt for an AI assistant), **edition**
 (a frozen copy of a unit's version) and **tutor** (a chat with a local AI,
-which leaves a tutor note beside the evidence, never in it). **Books** only order units; `next --book`
+which leaves a tutor note beside the evidence, never in it).
+**Voice** wraps the lesson and the tutor without changing them: a
+`Narrator` speaks what is written each time the program waits for the
+learner, and a `Listen` hook turns an empty answer into a spoken one that the
+learner confirms. **Books** only order units; `next --book`
 runs the same `suggest_next` rules over a book's units.
 
 ## Modules
@@ -45,13 +49,14 @@ runs the same `suggest_next` rules over a book's units.
 | `book` | `Book`, `Section`, `Shelf`, book checks | `unit` |
 | `edition` | `Edition`, publishing rules, change checks | `unit`, `clock` |
 | `store` | The data folder (read and write JSON safely) | `progress`, `tutor`, `clock` |
-| `lesson` | Interactive terminal lesson, text outline | `unit`, `answer`, `progress` |
+| `lesson` | Interactive terminal lesson, text outline | `unit`, `answer`, `progress`, `voice` |
 | `review` | Interactive review of open answers | `store`, `unit`, `answer` |
 | `report` | Progress report as Markdown or CSV | `progress`, `unit` |
 | `pack` | Lesson pack (Markdown prompt) | `unit` |
 | `export` | Offline HTML page (style and script embedded) | `unit`, `answer` |
 | `site` | Offline website: index, book pages, unit pages | `export`, `book`, `unit` |
-| `tutor` | AI tutor conversation, `Endpoint` (OpenAI-compatible client), `TutorNote` | `pack`, `progress`, `unit` |
+| `tutor` | AI tutor conversation, `Endpoint` (OpenAI-compatible client), `TutorNote` | `pack`, `progress`, `unit`, `voice` |
+| `voice` | `Speaker`, `Listener`, `Narrator`, spoken-answer confirmation | — |
 | `curriculum` | Official curricula: model, Skolverket import, reference checks, coverage | `unit` |
 | `clock` | ISO 8601 timestamps without extra crates | — |
 | `main` | Command-line parsing and printing only | all |
@@ -122,6 +127,11 @@ leaves half a file. All files are pretty-printed JSON that a person can read.
 | No built-in AI | The core stays free, private and offline. The lesson pack works with any assistant, and the tutor uses a model the user runs. |
 | The tutor speaks the OpenAI-compatible API | One small client works with llama.cpp, Ollama, LM Studio, vLLM and others; no provider-specific code. |
 | A tutor note is never evidence | A language model can be wrong; the teacher reads the note and decides. Notes live in `tutor/`, apart from sessions and progress. |
+| Voice uses programs the user installs | No speech engine or model in Yaroo: it stays small, and any language or voice the user has works. |
+| Text goes to the speak command on standard input | Lesson text can never change the command line. |
+| Speaking happens at each flush | The lesson already flushes just before it waits for the learner, so it needs no voice code of its own. |
+| A spoken answer is confirmed before use | Speech-to-text can be wrong, and assessment answers are evidence. |
+| Read-aloud in pages uses the browser's speech | Offline on most devices, no files to ship; the button is hidden where speech is missing. |
 | Remote AI servers need `--allow-remote` | A learner's messages must never leave the computer by mistake. |
 | The tutor gets no learner name or progress | It needs only the lesson and the conversation. |
 | The API key is read from the environment only | It is never written to disk or shown on the command line. |
@@ -138,6 +148,9 @@ leaves half a file. All files are pretty-printed JSON that a person can read.
 - `tests/library.rs` covers books, `next --book`, the edition rules,
   fingerprints in sessions, and the site (every link resolves, nothing loads
   from the network).
+- `tests/voice.rs` covers spoken answers (confirmed, corrected, failed),
+  the tutor hearing speech, the real program with stand-in speak and listen
+  commands, and the export page's accessibility markup.
 - `tests/tutor.rs` covers the tutor conversation with a stand-in chat, the
   HTTP client against a fake server on 127.0.0.1, and the real program
   (notes saved, progress unchanged, remote servers refused). No model needed.

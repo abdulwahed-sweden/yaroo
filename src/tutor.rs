@@ -21,6 +21,7 @@ use serde::{Deserialize, Serialize};
 use crate::pack;
 use crate::progress::State;
 use crate::unit::Unit;
+use crate::voice::{self, Listen, NoListening};
 
 /// The address used when none is given: llama.cpp's `llama-server`.
 pub const DEFAULT_URL: &str = "http://localhost:8080/v1";
@@ -114,6 +115,23 @@ where
     R: BufRead,
     W: Write,
 {
+    run_with_listener(unit, chat, input, output, &mut NoListening)
+}
+
+/// Like [`run`], but the learner may also speak: an empty line starts the
+/// listener, and what was heard is confirmed before it is sent.
+pub fn run_with_listener<C, R, W>(
+    unit: &Unit,
+    chat: &mut C,
+    input: &mut R,
+    output: &mut W,
+    listener: &mut dyn Listen,
+) -> Result<Conversation>
+where
+    C: Chat + ?Sized,
+    R: BufRead,
+    W: Write,
+{
     let system = Message::new(Role::System, system_prompt(unit));
     let ask = |chat: &mut C, messages: &[Message]| -> Result<String> {
         let mut all = Vec::with_capacity(messages.len() + 1);
@@ -135,9 +153,15 @@ where
             writeln!(output)?;
             break;
         }
-        let line = line.trim();
+        let mut line = line.trim().to_owned();
         if line.is_empty() {
-            continue;
+            if !listener.available() {
+                continue;
+            }
+            match voice::hear(listener, input, output)? {
+                Some(heard) => line = heard,
+                None => continue,
+            }
         }
         if line.eq_ignore_ascii_case(END_COMMAND) {
             break;

@@ -11,7 +11,9 @@ parents and learners use one small program to:
 - **hand a lesson to any AI assistant** with a ready-made prompt;
 - **collect lessons into books** and publish the whole library as an offline
   website;
-- **chat with an optional AI tutor** that runs on your own computer.
+- **chat with an optional AI tutor** that runs on your own computer;
+- **listen and speak**: lessons can be read aloud, and answers can be spoken.
+  Exported pages work with screen readers and the keyboard.
 
 No account, no server, no database, no API key. Everything is plain files on
 your own computer. The internet is needed only to import an official
@@ -49,7 +51,7 @@ every command.
 | `yaroo validate` | Check lesson files for mistakes |
 | `yaroo learner add <name>` | Add a learner |
 | `yaroo learner list` | List learners |
-| `yaroo learn <unit>` | Work through a lesson and record the result |
+| `yaroo learn <unit>` | Work through a lesson and record the result (`--speak` reads it aloud, `--listen` lets the learner answer by speaking) |
 | `yaroo next` | Suggest what to learn next (`--book <id>` to stay inside one book) |
 | `yaroo progress` | Show a learner's progress |
 | `yaroo progress set <unit> <state> --note "..."` | Set a state by hand (for teachers) |
@@ -63,6 +65,7 @@ every command.
 | `yaroo tutor start <unit>` | Learn by chatting with an AI tutor on your own computer (optional) |
 | `yaroo tutor notes` | Read the tutor's notes for the teacher (never counted as evidence) |
 | `yaroo tutor check` | Check that the local AI server answers |
+| `yaroo voice check` | Check the speech programs used by `--speak` and `--listen` |
 | `yaroo review` | Read and judge written answers that wait for a teacher |
 | `yaroo group create <name>` | Create a group of learners, for example a class |
 | `yaroo group add <group> <learner>...` | Put learners in a group (`remove` takes them out) |
@@ -127,6 +130,25 @@ The note **never changes progress**: only `yaroo learn` and the teacher do.
 Servers that are not on your computer are refused unless you add
 `--allow-remote`. The learner's name is never sent.
 
+## Voice and accessibility
+
+Exported pages and the site have a **Read aloud** button on each part, using
+the device's own voices, offline. Screen readers name every answer field and
+announce feedback, and everything works with the keyboard.
+
+In the terminal, Yaroo uses speech programs already on your computer (it
+contains none itself):
+
+```bash
+yaroo learn math.fractions.equivalent --speak            # espeak-ng, say (macOS) or Windows' own voice
+yaroo learn math.fractions.equivalent --speak --listen   # answer by speaking, e.g. with whisper.cpp
+yaroo tutor start math.fractions.equivalent --speak --listen
+```
+
+A spoken answer is always shown and confirmed before it counts. See the
+[User guide](docs/USER_GUIDE.md#8-voice-and-accessibility) for setting up
+Piper and whisper.cpp.
+
 ## Official curricula
 
 Yaroo can download the official Swedish curriculum from Skolverket's open API
@@ -157,7 +179,8 @@ Learner data is kept in `yaroo-data/` on your own computer and is ignored by
 Git. Exported pages and the site record nothing. Lesson packs contain the lesson only,
 never learner data. The AI tutor sends the lesson and what the learner types to
 the AI server you choose (normally on your own computer), never the learner's
-name or progress.
+name or progress. Voice runs through programs on your own computer; Yaroo
+stores no audio.
 
 ## License
 

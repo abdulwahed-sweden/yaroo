@@ -31,3 +31,8 @@ nav a:hover,.list a:hover{text-decoration:underline}
 .list li:first-child{border-top:0}
 .list .note{display:block;color:var(--muted);font-size:.92rem}
 .summary{color:var(--muted);margin:0}
+.part-head{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+.part-head h1,.part-head h2{margin-bottom:.6rem}
+button.speak{background:transparent;color:var(--accent);padding:.2rem .7rem;font-size:.9rem;flex:none}
+button.speak[aria-pressed=true]{background:var(--accent);color:var(--card)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}

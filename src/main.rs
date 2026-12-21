@@ -1,7 +1,7 @@
 //! The `yaroo` command.
 
 use std::collections::BTreeMap;
-use std::io;
+use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::time::Duration;
@@ -19,6 +19,7 @@ use yaroo::report::{Format, LearnerReport};
 use yaroo::store::Store;
 use yaroo::tutor::{self, Endpoint, TutorNote};
 use yaroo::unit::{Level, Library, validate};
+use yaroo::voice::{self, Listen, Listener, Narrator, NoListening, Speaker};
 use yaroo::{clock, export, lesson, pack, report, review, site};
 
 /// Yaroo — write a lesson once, learn it anywhere, remember what was understood.
@@ -74,6 +75,8 @@ enum Command {
         /// Learner id. Optional when there is only one learner.
         #[arg(long, short)]
         learner: Option<String>,
+        #[command(flatten)]
+        voice: VoiceArgs,
     },
     /// Suggest what a learner should learn next.
     Next {
@@ -101,6 +104,9 @@ enum Command {
     /// Talk with an optional AI tutor on your own computer (llama.cpp, Ollama, …).
     #[command(subcommand)]
     Tutor(TutorCommand),
+    /// Check the speak and listen programs used by --speak and --listen.
+    #[command(subcommand)]
+    Voice(VoiceCommand),
     /// Show a learner's progress, or set a state by hand.
     Progress {
         #[arg(long, short, global = true)]
@@ -190,6 +196,8 @@ enum TutorCommand {
         learner: Option<String>,
         #[command(flatten)]
         server: ServerArgs,
+        #[command(flatten)]
+        voice: VoiceArgs,
     },
     /// Check that the AI server answers, and list its models.
     Check {
@@ -206,6 +214,74 @@ enum TutorCommand {
         #[arg(long)]
         conversation: bool,
     },
+}
+
+#[derive(Debug, Subcommand)]
+enum VoiceCommand {
+    /// Say a test sentence, then (if a listen program is set) listen once.
+    Check {
+        /// Language to speak and listen in, for example `en`, `sv` or `ar`.
+        #[arg(long, default_value = "en")]
+        language: String,
+        #[command(flatten)]
+        voice: VoiceArgs,
+    },
+}
+
+/// Optional voice. Yaroo runs speech programs installed on this computer.
+#[derive(Debug, clap::Args)]
+struct VoiceArgs {
+    /// Read everything aloud with the speak program.
+    #[arg(long)]
+    speak: bool,
+    /// Let the learner answer by speaking: press Enter without typing.
+    #[arg(long)]
+    listen: bool,
+    /// Program that reads text from standard input aloud. Default: espeak-ng,
+    /// espeak, say (macOS) or Windows' own voice, if found.
+    #[arg(long, env = "YAROO_SPEAK_COMMAND", value_name = "COMMAND")]
+    speak_command: Option<String>,
+    /// Program that records one answer and prints the words (for example
+    /// whisper.cpp in a small script).
+    #[arg(long, env = "YAROO_LISTEN_COMMAND", value_name = "COMMAND")]
+    listen_command: Option<String>,
+}
+
+impl VoiceArgs {
+    fn speak_command(&self) -> Option<String> {
+        self.speak_command
+            .clone()
+            .filter(|c| !c.trim().is_empty())
+            .or_else(voice::detect_speak_command)
+    }
+
+    fn speaker(&self, language: &str) -> Result<Option<Speaker>> {
+        if !self.speak {
+            return Ok(None);
+        }
+        match self.speak_command() {
+            Some(command) => Ok(Some(Speaker::new(command, language))),
+            None => bail!(
+                "--speak needs a speech program. Install espeak-ng (Linux), or set YAROO_SPEAK_COMMAND (see the user guide, \"Voice\")"
+            ),
+        }
+    }
+
+    fn listener(&self, language: &str) -> Result<Option<Listener>> {
+        if !self.listen {
+            return Ok(None);
+        }
+        match self
+            .listen_command
+            .as_deref()
+            .filter(|c| !c.trim().is_empty())
+        {
+            Some(command) => Ok(Some(Listener::new(command, language))),
+            None => bail!(
+                "--listen needs a listening program: set YAROO_LISTEN_COMMAND (see the user guide, \"Voice\")"
+            ),
+        }
+    }
 }
 
 /// Where the AI server is. The key, if one is needed, is read only from the
@@ -499,24 +575,36 @@ fn run(cli: Cli) -> Result<ExitCode> {
                 println!("{:<20} {}", learner.id, learner.display_name);
             }
         }
-        Command::Learn { unit, learner } => {
+        Command::Learn {
+            unit,
+            learner,
+            voice,
+        } => {
             let library = Library::load(&cli.units)?;
             let unit = library.find(&unit)?;
             let learner = store.learner(&pick_learner(&store, learner)?)?;
             let progress = store.progress(&learner.id)?;
+            let mut out = Narrator::new(io::stdout(), voice.speaker(&unit.language)?);
+            let mut listener = voice.listener(&unit.language)?;
+            let mut no_listening = NoListening;
+            let listen: &mut dyn Listen = match &mut listener {
+                Some(listener) => listener,
+                None => &mut no_listening,
+            };
             for missing in unit
                 .prerequisites
                 .iter()
                 .filter(|p| progress.state(p) != State::Understood)
             {
-                println!(
+                writeln!(
+                    out,
                     "Note: this unit builds on `{missing}`, which is not marked as understood yet."
-                );
+                )?;
             }
-            println!("Hello {}!", learner.display_name);
+            writeln!(out, "Hello {}!", learner.display_name)?;
             let started_at = clock::now();
             let stdin = io::stdin();
-            let evidence = lesson::run(unit, &mut stdin.lock(), &mut io::stdout())?;
+            let evidence = lesson::run_with_listener(unit, &mut stdin.lock(), &mut out, listen)?;
             let session = Session {
                 learner: learner.id.clone(),
                 unit: unit.id.clone(),
@@ -528,10 +616,11 @@ fn run(cli: Cli) -> Result<ExitCode> {
                 unit_fingerprint: Some(unit.fingerprint()),
             };
             store.record_session(&session)?;
-            println!("Your state in this unit is now: {}.", session.state);
+            writeln!(out, "Your state in this unit is now: {}.", session.state)?;
             if let Some(next) = suggest_next(&library, &store.progress(&learner.id)?) {
-                println!("Next suggestion: {} ({}).", next.unit.id, next.reason);
+                writeln!(out, "Next suggestion: {} ({}).", next.unit.id, next.reason)?;
             }
+            out.flush()?;
         }
         Command::Next { learner, book } => {
             let library = Library::load(&cli.units)?;
@@ -684,6 +773,38 @@ fn run(cli: Cli) -> Result<ExitCode> {
                 index.display()
             );
         }
+        Command::Voice(VoiceCommand::Check { language, voice }) => {
+            match voice.speak_command() {
+                Some(command) => {
+                    println!("Speaking with: {command}");
+                    Speaker::new(command, &language).speak("Hello! This is how Yaroo sounds.")?;
+                    println!(
+                        "Did you hear \"Hello! This is how Yaroo sounds.\"? Then --speak works."
+                    );
+                }
+                None => println!(
+                    "No speech program found. Install espeak-ng (Linux), or set YAROO_SPEAK_COMMAND."
+                ),
+            }
+            match voice
+                .listen_command
+                .as_deref()
+                .filter(|c| !c.trim().is_empty())
+            {
+                Some(command) => {
+                    println!("\nListening with: {command}\nSay a few words now.");
+                    let heard = Listener::new(command, &language).listen()?;
+                    if heard.is_empty() {
+                        println!("I heard nothing. Check the microphone and the listen program.");
+                    } else {
+                        println!("I heard: {heard}\nIf that is right, --listen works.");
+                    }
+                }
+                None => println!(
+                    "\nNo listen program set. To answer by speaking, set YAROO_LISTEN_COMMAND."
+                ),
+            }
+        }
         Command::Tutor(TutorCommand::Check { server }) => {
             let endpoint = server.endpoint()?;
             let models = endpoint.models()?;
@@ -702,32 +823,50 @@ fn run(cli: Cli) -> Result<ExitCode> {
             unit,
             learner,
             server,
+            voice,
         }) => {
             let library = Library::load(&cli.units)?;
             let unit = library.find(&unit)?;
             let learner = store.learner(&pick_learner(&store, learner)?)?;
             let mut endpoint = server.endpoint()?;
+            let mut out = Narrator::new(io::stdout(), voice.speaker(&unit.language)?);
+            let mut listener = voice.listener(&unit.language)?;
+            let mut no_listening = NoListening;
+            let listen: &mut dyn Listen = match &mut listener {
+                Some(listener) => listener,
+                None => &mut no_listening,
+            };
             let model = endpoint.choose_model()?;
-            println!(
+            writeln!(
+                out,
                 "Hello {}! Your tutor today is {model}.",
                 learner.display_name
-            );
-            println!(
+            )?;
+            writeln!(
+                out,
                 "The tutor is a computer program and can be wrong. Do not share personal details."
-            );
-            println!(
+            )?;
+            writeln!(
+                out,
                 "Type {} when you are done. The conversation is saved on this computer for your teacher.",
                 tutor::END_COMMAND
-            );
+            )?;
+            if listen.available() {
+                writeln!(
+                    out,
+                    "To speak instead of typing, press Enter on an empty line."
+                )?;
+            }
             if !endpoint.is_local() {
-                println!("Your messages are sent to {}.", endpoint.url());
+                writeln!(out, "Your messages are sent to {}.", endpoint.url())?;
             }
             let started_at = clock::now();
             let stdin = io::stdin();
             let conversation =
-                tutor::run(unit, &mut endpoint, &mut stdin.lock(), &mut io::stdout())?;
+                tutor::run_with_listener(unit, &mut endpoint, &mut stdin.lock(), &mut out, listen)?;
             if conversation.learner_messages() == 0 {
-                println!("Nothing was said, so nothing was saved.");
+                writeln!(out, "Nothing was said, so nothing was saved.")?;
+                out.flush()?;
                 return Ok(ExitCode::SUCCESS);
             }
             let note = TutorNote {
@@ -746,10 +885,12 @@ fn run(cli: Cli) -> Result<ExitCode> {
                 report: conversation.report,
             };
             store.record_tutor_note(&note)?;
-            println!(
+            writeln!(
+                out,
                 "Saved a note for your teacher. Your progress has not changed: to record what you understood, run `yaroo learn {}`.",
                 unit.id
-            );
+            )?;
+            out.flush()?;
         }
         Command::Tutor(TutorCommand::Notes {
             learner,

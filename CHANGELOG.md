@@ -2,6 +2,23 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## 0.6.0 — 2026-12-21
+
+Voice and accessibility.
+
+- Exported pages and the site: a "Read aloud" button on each part, using the
+  browser's own speech (hidden where there is none); answer fields named by
+  their question for screen readers; visible keyboard focus.
+- `yaroo learn --speak` and `yaroo tutor start --speak`: read everything
+  aloud with a speech program on the computer (espeak-ng, `say`, Windows'
+  voice, found automatically; or any command in `YAROO_SPEAK_COMMAND`, such
+  as Piper).
+- `--listen`: answer by speaking through a command in
+  `YAROO_LISTEN_COMMAND` (for example whisper.cpp). Press Enter on an empty
+  answer; what was heard is shown and confirmed before it counts.
+- `yaroo voice check` tests both.
+- No new dependencies.
+
 ## 0.5.0 — 2026-12-21
 
 Optional local AI tutor.

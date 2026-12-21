@@ -7,6 +7,11 @@
 //!
 //! The page checks answers so the learner gets feedback, but it records
 //! nothing: progress is kept only by `yaroo learn` or a teacher.
+//!
+//! Accessibility: every part has a "Read aloud" button that uses the
+//! browser's own speech (offline on most devices; the button stays hidden
+//! where there is none), every answer field is named by its question for
+//! screen readers, feedback is announced, and keyboard focus is visible.
 
 use std::fmt::Write;
 
@@ -73,7 +78,11 @@ fn write_page(unit: &Unit, link: Option<(&str, &str)>, html: &mut String) -> std
             .map(|l| format!(" · {}", text(l)))
             .unwrap_or_default()
     )?;
-    writeln!(html, "<h1>{}</h1>", text(&unit.title))?;
+    writeln!(
+        html,
+        "<div class=\"part-head\"><h1>{}</h1>{SPEAK_BUTTON}</div>",
+        text(&unit.title)
+    )?;
     writeln!(
         html,
         "<p class=\"objective\"><strong>Goal:</strong> {}</p>",
@@ -85,13 +94,18 @@ fn write_page(unit: &Unit, link: Option<(&str, &str)>, html: &mut String) -> std
     }
     writeln!(html, "</ul>\n</header>")?;
 
+    let mut number = 0;
     for stage in &unit.stages {
         writeln!(
             html,
             "<section class=\"stage {}\">",
             format!("{:?}", stage.kind).to_lowercase()
         )?;
-        writeln!(html, "<h2>{}</h2>", stage.kind.label())?;
+        writeln!(
+            html,
+            "<div class=\"part-head\"><h2>{}</h2>{SPEAK_BUTTON}</div>",
+            stage.kind.label()
+        )?;
         for item in &stage.items {
             match item {
                 Item::Text { body } => writeln!(html, "{}", paragraphs(body))?,
@@ -117,7 +131,10 @@ fn write_page(unit: &Unit, link: Option<(&str, &str)>, html: &mut String) -> std
                         inline(answer)
                     )?;
                 }
-                Item::Question(q) => write_question(q, unit, stage.kind, html)?,
+                Item::Question(q) => {
+                    number += 1;
+                    write_question(q, unit, stage.kind, number, html)?
+                }
             }
         }
         writeln!(html, "</section>")?;
@@ -132,10 +149,15 @@ fn write_page(unit: &Unit, link: Option<(&str, &str)>, html: &mut String) -> std
     Ok(())
 }
 
+/// Hidden until the script finds speech in the browser.
+const SPEAK_BUTTON: &str =
+    "<button type=\"button\" class=\"speak\" aria-pressed=\"false\" hidden>Read aloud</button>";
+
 fn write_question(
     q: &Question,
     unit: &Unit,
     stage: StageKind,
+    number: usize,
     html: &mut String,
 ) -> std::fmt::Result {
     let corrections: Vec<String> = q
@@ -158,14 +180,20 @@ fn write_question(
         "<form class=\"question\" data-question=\"{}\">",
         attr(&data.to_string())
     )?;
-    writeln!(html, "<p class=\"prompt\">{}</p>", inline(&q.prompt))?;
+    let id = format!("q{number}");
+    writeln!(
+        html,
+        "<p class=\"prompt\" id=\"{id}\">{}</p>",
+        inline(&q.prompt)
+    )?;
     match &q.answer {
         AnswerKey::Choice { options, correct } => {
-            let kind = if correct.len() > 1 {
-                "checkbox"
+            let (kind, role) = if correct.len() > 1 {
+                ("checkbox", "group")
             } else {
-                "radio"
+                ("radio", "radiogroup")
             };
+            writeln!(html, "<div role=\"{role}\" aria-labelledby=\"{id}\">")?;
             for (n, option) in options.iter().enumerate() {
                 writeln!(
                     html,
@@ -174,13 +202,15 @@ fn write_question(
                     inline(option)
                 )?;
             }
+            writeln!(html, "</div>")?;
         }
-        AnswerKey::Open { .. } => {
-            writeln!(html, "<textarea name=\"answer\" rows=\"4\"></textarea>")?
-        }
+        AnswerKey::Open { .. } => writeln!(
+            html,
+            "<textarea name=\"answer\" rows=\"4\" aria-labelledby=\"{id}\"></textarea>"
+        )?,
         other => writeln!(
             html,
-            "<input name=\"answer\" autocomplete=\"off\" placeholder=\"{}\">",
+            "<input name=\"answer\" autocomplete=\"off\" aria-labelledby=\"{id}\" placeholder=\"{}\">",
             attr(other.how_to_answer())
         )?,
     }

@@ -295,7 +295,97 @@ school server, is refused unless you add `--allow-remote`, so that messages
 never leave the computer by mistake. If such a server needs a key, put it in
 the `YAROO_TUTOR_KEY` environment variable; Yaroo never saves it.
 
-## 8. Learning without a computer
+## 8. Voice and accessibility
+
+### In exported pages and the site
+
+Each part of a lesson page has a **Read aloud** button. It uses the voices of
+the phone or computer, works offline on most devices, and reads in the
+lesson's language when the device has a voice for it. Press it again to stop.
+If a browser has no speech, the button is not shown.
+
+The pages also work with screen readers (every answer field is named by its
+question, and feedback is announced), with the keyboard alone (Tab, Space,
+Enter, with a clearly visible focus), in dark mode, with browser zoom, and
+right to left for Arabic and other right-to-left languages.
+
+### In the terminal: reading aloud
+
+```bash
+yaroo learn math.fractions.equivalent --speak
+```
+
+Yaroo reads everything aloud just before it waits for the learner. It has no
+voice of its own; it uses a speech program on the computer and finds these by
+itself:
+
+| Computer | Speech program | Install |
+| :-- | :-- | :-- |
+| Linux | `espeak-ng` | `sudo apt install espeak-ng` |
+| macOS | `say` | built in |
+| Windows | Windows' own voice (through PowerShell) | built in |
+
+For more natural voices, use any program that reads text from standard input
+and speaks it, and set it in `YAROO_SPEAK_COMMAND`. For example
+[Piper](https://github.com/rhasspy/piper), fully offline, on Linux:
+
+```bash
+export YAROO_SPEAK_COMMAND='piper --model en_US-lessac-medium.onnx --output-raw | aplay -q -r 22050 -f S16_LE -t raw -'
+```
+
+The lesson's language (`en`, `sv`, `ar`, …) is in the variable
+`YAROO_LANGUAGE`, so a command can choose a voice, as the built-in espeak-ng
+command does: `espeak-ng --stdin -v "$YAROO_LANGUAGE"`.
+
+### In the terminal: answering by speaking
+
+```bash
+yaroo learn math.fractions.equivalent --listen
+```
+
+When a question waits for an answer, press **Enter without typing** and speak.
+Yaroo shows what it heard; press Enter to use it, or type the right answer.
+Because assessment answers decide progress, a spoken answer never counts
+before the learner has seen and confirmed it.
+
+Listening needs a program that records one answer and prints the words. Set
+it in `YAROO_LISTEN_COMMAND`. For example with
+[whisper.cpp](https://github.com/ggml-org/whisper.cpp), fully offline, on
+Linux (records 5 seconds):
+
+```bash
+export YAROO_LISTEN_COMMAND='arecord -q -f S16_LE -r 16000 -c 1 -d 5 /tmp/yaroo-answer.wav && whisper-cli -m ~/models/ggml-base.bin -l "$YAROO_LANGUAGE" -nt -np -f /tmp/yaroo-answer.wav'
+```
+
+On macOS, record with SoX instead:
+`rec -q -r 16000 -c 1 /tmp/yaroo-answer.wav trim 0 5`.
+
+Tips: for a choice question, say the number of the choice. Numbers and
+fractions are often easier to type; words and sentences are easier to say.
+
+### Test your setup
+
+```bash
+yaroo voice check                  # says a sentence, then listens once
+yaroo voice check --language sv    # in Swedish
+```
+
+### A voice tutor
+
+Together with the AI tutor (section 7), this gives a tutor you can talk with,
+entirely on your own computer:
+
+```bash
+yaroo tutor start math.fractions.equivalent --speak --listen
+```
+
+Press Enter on an empty line to speak; type `/end` to finish.
+
+**Privacy.** Speaking and listening happen in programs on your own computer.
+Yaroo stores no audio; the example listen commands overwrite one temporary
+file each time.
+
+## 9. Learning without a computer
 
 **Offline page.** Make one HTML file and send it by message, e-mail or USB. It
 opens in any browser, also on a phone, with no internet. It checks answers but
@@ -315,7 +405,7 @@ yaroo pack math.fractions.equivalent -o lesson.md
 The report is a suggestion. If you agree with it, record it with
 `yaroo progress set`.
 
-## 9. How the next lesson is chosen
+## 10. How the next lesson is chosen
 
 1. First, a lesson marked `needs_practice` or `review_later`.
 2. Then, a lesson the learner is still `learning`.
@@ -323,7 +413,7 @@ The report is a suggestion. If you agree with it, record it with
 
 With `--book`, only that book's lessons are considered, in the book's order.
 
-## 10. How the state is decided after a lesson
+## 11. How the state is decided after a lesson
 
 | Assessment answers | New state |
 | :-- | :-- |
@@ -333,7 +423,7 @@ With `--book`, only that book's lessons are considered, in the book's order.
 
 Open answers count only after a teacher has reviewed them.
 
-## 11. Common messages
+## 12. Common messages
 
 | Message | What to do |
 | :-- | :-- |
@@ -351,3 +441,7 @@ Open answers count only after a teacher has reviewed them.
 | `cannot reach the AI server at ...` | Start the AI server, or give its address with `--url` (see section 7) |
 | `... is not on this computer` | Use a local server, or add `--allow-remote` if you really mean that server |
 | `the AI server ... offers no model` | Load a model in the server, or name one with `--model` |
+| `--speak needs a speech program` | Install espeak-ng, or set `YAROO_SPEAK_COMMAND` (see section 8) |
+| `--listen needs a listening program` | Set `YAROO_LISTEN_COMMAND` (see section 8) |
+| `(Speaking stopped: ...)` | The speech program failed; the lesson goes on in text. Test it with `yaroo voice check` |
+| `I heard nothing` | Speak after "Listening…" appears, closer to the microphone; or type |

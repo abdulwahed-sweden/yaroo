@@ -102,6 +102,18 @@ curricula through the same file format.
    name or progress is sent; any key is read from the environment only.
 4. **Check** (`yaroo tutor check`): is the server reachable, which models.
 
+## 5f. Scope of version 0.6 — Voice and accessibility
+
+1. **Read aloud in pages**: a button on each part of exported pages and the
+   site, using the browser's own speech.
+2. **Accessible pages**: answer fields named by their question, announced
+   feedback, visible keyboard focus.
+3. **Speaking in the terminal** (`--speak` on `learn` and `tutor start`):
+   through espeak-ng, `say`, Windows' voice, Piper or any command.
+4. **Answering by speaking** (`--listen`): through any listen command such
+   as whisper.cpp; every spoken answer is confirmed before it counts.
+5. **Check** (`yaroo voice check`).
+
 ## 6. Roadmap
 
 | Phase | Goal | Main items |
@@ -111,7 +123,7 @@ curricula through the same file format.
 | **0.3 — Curriculum links** ✅ | Connect lessons to official goals | Optional import of curriculum targets (first provider: Sweden's Skolverket open API), coverage report per subject |
 | **0.4 — Lesson library** ✅ | Share and reuse lessons | Books (ordered collections of units), versioned unit editions with checksums, library export as one offline HTML site |
 | **0.5 — Local AI tutor (optional)** ✅ | Talk to a tutor without the cloud | Optional connector to any OpenAI-compatible local endpoint (for example llama.cpp), AI reports kept separate from evidence |
-| **0.6 — Voice and accessibility** | Learn by listening and speaking | Read-aloud in exports, optional local speech-to-text and text-to-speech |
+| **0.6 — Voice and accessibility** ✅ | Learn by listening and speaking | Read-aloud in exports, optional local speech-to-text and text-to-speech |
 
 Each phase must keep the principles in section 2. If a feature makes Yaroo
 harder to use for a beginner, it belongs behind an option or outside the core.

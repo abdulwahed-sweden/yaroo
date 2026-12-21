@@ -10,6 +10,7 @@ use anyhow::{Result, bail};
 use crate::answer::{AnswerKey, Checked, Verdict, fraction_misconception};
 use crate::progress::AnswerRecord;
 use crate::unit::{Item, Question, StageKind, Unit};
+use crate::voice::{self, Listen, NoListening};
 
 /// How many unreadable answers in a row are allowed before moving on.
 const MAX_UNREADABLE: usize = 3;
@@ -20,6 +21,17 @@ pub fn run<R: BufRead, W: Write>(
     input: &mut R,
     out: &mut W,
 ) -> Result<Vec<AnswerRecord>> {
+    run_with_listener(unit, input, out, &mut NoListening)
+}
+
+/// Like [`run`], but the learner may also answer by speaking: an empty
+/// answer starts the listener, and what was heard is confirmed before use.
+pub fn run_with_listener<R: BufRead, W: Write>(
+    unit: &Unit,
+    input: &mut R,
+    out: &mut W,
+    listener: &mut dyn Listen,
+) -> Result<Vec<AnswerRecord>> {
     writeln!(out, "\n{}", unit.title)?;
     writeln!(out, "{}", "=".repeat(unit.title.chars().count()))?;
     writeln!(out, "Goal: {}", plain(&unit.objective))?;
@@ -28,6 +40,9 @@ pub fn run<R: BufRead, W: Write>(
         writeln!(out, "  - {}", plain(&criterion.statement))?;
     }
     writeln!(out, "(Type `skip` to skip a question.)")?;
+    if listener.available() {
+        writeln!(out, "(To answer by speaking, press Enter without typing.)")?;
+    }
 
     let mut evidence = Vec::new();
     for stage in &unit.stages {
@@ -57,9 +72,9 @@ pub fn run<R: BufRead, W: Write>(
                 Item::Question(question) => {
                     asked = true;
                     if stage.kind == StageKind::Assessment {
-                        evidence.push(assess(unit, question, input, out)?);
+                        evidence.push(assess(unit, question, input, out, listener)?);
                     } else {
-                        practise(unit, question, input, out)?;
+                        practise(unit, question, input, out, listener)?;
                     }
                 }
             }
@@ -72,6 +87,7 @@ pub fn run<R: BufRead, W: Write>(
         }
     }
     writeln!(out)?;
+    out.flush()?;
     Ok(evidence)
 }
 
@@ -81,11 +97,12 @@ fn practise<R: BufRead, W: Write>(
     question: &Question,
     input: &mut R,
     out: &mut W,
+    listener: &mut dyn Listen,
 ) -> Result<()> {
     show_question(question, out)?;
     let tries = (question.hints.len() + 1).max(2);
     for attempt in 0..tries {
-        let Some((_, checked)) = ask(question, input, out)? else {
+        let Some((_, checked)) = ask(question, input, out, listener)? else {
             writeln!(
                 out,
                 "Skipped. The answer is: {}\n",
@@ -139,9 +156,10 @@ fn assess<R: BufRead, W: Write>(
     question: &Question,
     input: &mut R,
     out: &mut W,
+    listener: &mut dyn Listen,
 ) -> Result<AnswerRecord> {
     show_question(question, out)?;
-    let (answer, checked) = match ask(question, input, out)? {
+    let (answer, checked) = match ask(question, input, out, listener)? {
         Some(result) => result,
         None => (
             String::new(),
@@ -199,6 +217,7 @@ fn ask<R: BufRead, W: Write>(
     question: &Question,
     input: &mut R,
     out: &mut W,
+    listener: &mut dyn Listen,
 ) -> Result<Option<(String, Checked)>> {
     let mut unreadable = 0;
     loop {
@@ -207,7 +226,13 @@ fn ask<R: BufRead, W: Write>(
         let Some(line) = read_line(input)? else {
             bail!("the input ended before the lesson was finished; nothing was saved");
         };
-        let answer = line.trim().to_owned();
+        let mut answer = line.trim().to_owned();
+        if answer.is_empty() && listener.available() {
+            match voice::hear(listener, input, out)? {
+                Some(heard) => answer = heard,
+                None => continue,
+            }
+        }
         if answer.eq_ignore_ascii_case("skip") {
             return Ok(None);
         }

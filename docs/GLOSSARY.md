@@ -45,6 +45,10 @@ JSON files and Rust code.
 | **Tutor note** | `TutorNote` | What a tutor conversation leaves for the teacher: the chat, the tutor's report and a suggested state. Never evidence. |
 | **Lesson pack** | `pack` module | A Markdown prompt that lets any AI assistant teach one unit. |
 | **Export** | `export` module | A single offline HTML file for one unit. |
+| **Read aloud** | (export page) | The button on each part of an exported page that speaks it with the browser's own voices. |
+| **Speak command** | `Speaker` | A program on the user's computer that reads text from standard input aloud (`--speak`). |
+| **Listen command** | `Listener` | A program on the user's computer that records one answer and prints the words (`--listen`). |
+| **Narrator** | `Narrator` | Writes to the screen and says aloud what was written each time Yaroo waits for the learner. |
 
 ## Naming rules
 

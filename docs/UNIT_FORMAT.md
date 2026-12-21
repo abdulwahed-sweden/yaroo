@@ -43,7 +43,7 @@ yaroo validate
 | `title` | yes | A short title for people. |
 | `version` | no | `1.0`, `1.1`, `2.0`, …: numbers joined by dots. Needed only to publish the unit with `yaroo edition publish`. See section 9. |
 | `subject` | yes | For example `math`, `science`, `swedish`. |
-| `language` | no (default `en`) | Language of the content: `en`, `sv`, `ar`, … Right-to-left languages are shown right to left. |
+| `language` | no (default `en`) | Language of the content: `en`, `sv`, `ar`, … Right-to-left languages are shown right to left, and read-aloud uses a voice for this language. |
 | `level` | no | Free text, for example `4-6` or `adult`. |
 | `estimated_minutes` | no | Rough time needed. |
 | `objective` | yes | One sentence: what the learner will be able to do. |
