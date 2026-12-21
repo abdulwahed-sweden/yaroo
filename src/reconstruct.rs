@@ -1,9 +1,10 @@
 //! Book reconstruction: a first draft of a textbook from its PDF.
 //!
-//! Yaroo reads the PDF with Poppler's `pdfinfo` and `pdftotext`, programs
-//! that must be installed on this computer (see the user guide). Each PDF page
-//! becomes one page of the textbook, with the same number. The text is split
-//! into paragraphs at blank lines; lines that start with a bullet become a
+//! Yaroo reads the PDF with Poppler's `pdftotext`, a program that must be
+//! installed on this computer (see the user guide); `pdfinfo`, if there,
+//! gives the PDF's title. Each PDF page becomes one page of the textbook,
+//! with the same number. The text is split into paragraphs at blank lines
+//! and at lines that end a sentence; lines that start with a bullet become a
 //! list. Nothing else is guessed: headings, exercises, figures and tables are
 //! marked by the person who reviews the draft, page by page, against the
 //! source.
@@ -34,18 +35,6 @@ pub struct About {
 /// Makes a draft textbook from a PDF file.
 pub fn from_pdf(pdf: &Path, about: &About) -> Result<Textbook> {
     let bytes = fs::read(pdf).with_context(|| format!("cannot read {}", pdf.display()))?;
-    let info = run("pdfinfo", &[pdf.as_os_str()])?;
-    let pages = info
-        .lines()
-        .find_map(|l| l.strip_prefix("Pages:"))
-        .and_then(|n| n.trim().parse::<u32>().ok())
-        .context("pdfinfo did not say how many pages the PDF has")?;
-    let pdf_title = info
-        .lines()
-        .find_map(|l| l.strip_prefix("Title:"))
-        .map(str::trim)
-        .filter(|t| !t.is_empty())
-        .map(str::to_owned);
     let text = run(
         "pdftotext",
         &[
@@ -55,6 +44,19 @@ pub fn from_pdf(pdf: &Path, about: &About) -> Result<Textbook> {
             "-".as_ref(),
         ],
     )?;
+    // pdftotext ends every page with a form feed, also empty ones.
+    let pages = text.matches('\u{c}').count() as u32;
+    if pages == 0 {
+        bail!("pdftotext found no pages in {}", pdf.display());
+    }
+    // The PDF's own title, when `pdfinfo` is there too (it is optional).
+    let pdf_title = run("pdfinfo", &[pdf.as_os_str()]).ok().and_then(|info| {
+        info.lines()
+            .find_map(|l| l.strip_prefix("Title:"))
+            .map(str::trim)
+            .filter(|t| !t.is_empty())
+            .map(str::to_owned)
+    });
     let file = pdf
         .file_name()
         .map(|n| n.to_string_lossy().into_owned())
