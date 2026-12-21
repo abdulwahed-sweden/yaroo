@@ -189,10 +189,20 @@ fn a_swedish_lesson_speaks_swedish_and_skips_with_hoppa() {
     assert!(!text.contains("Goal:"), "{text}");
 }
 
+/// The page without its lesson pack: the pack is written for the AI
+/// assistant, in English, and is not part of the learner's interface.
+fn without_pack(page: &str) -> String {
+    let start = page.find("<textarea class=\"pack\"").expect("a pack");
+    let end = start + page[start..].find("</textarea>").unwrap();
+    format!("{}{}", &page[..start], &page[end..])
+}
+
 #[test]
 fn offline_pages_use_the_lesson_language() {
     let library = library();
-    let arabic = export::build(library.get("math.fractions.equivalent.ar").unwrap());
+    let arabic = without_pack(&export::build(
+        library.get("math.fractions.equivalent.ar").unwrap(),
+    ));
     for words in [
         "<html lang=\"ar\" dir=\"rtl\">",
         "<strong>الهدف:</strong>",

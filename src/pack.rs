@@ -27,10 +27,32 @@ fn write_pack(unit: &Unit, md: &mut String) -> std::fmt::Result {
     for rule in [
         format!("Speak in the language of the lesson (`{}`), simply and briefly.", unit.language),
         "Teach in the order of the stages. Ask one question at a time and wait for the answer.".to_owned(),
+        "Keep each message short: a few sentences, then a question or a task for the learner.".to_owned(),
         "In practice, give hints before answers. Never give the answer to an assessment question before the learner has tried.".to_owned(),
         "Watch for the common misconceptions listed below and correct them gently.".to_owned(),
-        "Stay inside this lesson. Do not invent new facts or new goals.".to_owned(),
+        "Never show the learner the parts marked \"for the tutor only\".".to_owned(),
         "Do not give grades, points or percentages.".to_owned(),
+    ] {
+        writeln!(md, "- {rule}")?;
+    }
+
+    writeln!(md, "\n## Stay inside the lesson\n")?;
+    for rule in [
+        "This lesson is the only source. Use its explanations, examples, words and order.",
+        "Do not add new facts, new methods, new goals or topics from outside the lesson.",
+        "You may make up a new practice task only if it trains the same success criterion in the same way.",
+        "If the learner asks about something outside the lesson, say kindly that it is outside today's lesson and go back to it.",
+        "If something seems wrong in the lesson, say so to the learner's teacher or parent in the report; do not change the lesson.",
+    ] {
+        writeln!(md, "- {rule}")?;
+    }
+
+    writeln!(md, "\n## Judge honestly\n")?;
+    for rule in [
+        "Judge only what the learner wrote, in their own words. Never pretend that a wrong or empty answer is right.",
+        "An answer you gave first, or an answer the learner only repeated after you, does not show understanding.",
+        "If you are not sure that the learner understood, ask one more question. If you are still not sure, it is not shown.",
+        "Be kind about mistakes, and clear: say what is right, what is not yet right, and what to practise.",
     ] {
         writeln!(md, "- {rule}")?;
     }
@@ -148,7 +170,12 @@ fn write_pack(unit: &Unit, md: &mut String) -> std::fmt::Result {
     writeln!(md, "```")?;
     writeln!(
         md,
-        "\nThis report is a suggestion for the teacher. It does not change the learner's progress by itself."
+        "\nWrite the summary in the language of the lesson, so the learner and their family can read it. This report is a suggestion for the teacher. It does not change the learner's progress by itself."
+    )?;
+    writeln!(md, "\n## Start now\n")?;
+    writeln!(
+        md,
+        "Greet the learner in one short sentence, in the language of the lesson, and begin with the first stage."
     )?;
     Ok(())
 }

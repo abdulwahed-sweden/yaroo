@@ -125,6 +125,13 @@ yaroo edition publish math.fractions.equivalent
 yaroo site -o site
 ```
 
+## Learn with AI
+
+Every lesson page has a **Learn with AI** box. One button copies the lesson,
+with strict instructions, for any AI chat (ChatGPT, Claude, Gemini, …): the AI
+teaches only that lesson, judges honestly and ends with a short report. The
+page works the same without internet or AI.
+
 ## Optional AI tutor
 
 If you run a language model on your own computer with a server that speaks the

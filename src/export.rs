@@ -100,6 +100,7 @@ fn write_page(unit: &Unit, link: Option<(&str, &str)>, html: &mut String) -> std
         writeln!(html, "<li>{}</li>", inline(&c.statement))?;
     }
     writeln!(html, "</ul>\n</header>")?;
+    write_ai_panel(unit, say, html)?;
 
     let mut number = 0;
     for stage in &unit.stages {
@@ -172,6 +173,39 @@ fn write_page(unit: &Unit, link: Option<(&str, &str)>, html: &mut String) -> std
     Ok(())
 }
 
+/// "Learn with AI": the lesson pack, ready to copy into any AI chat. It is
+/// plain text in the page, so it works offline and can always be selected
+/// by hand; the copy button appears only where the script runs.
+fn write_ai_panel(unit: &Unit, say: &Phrases, html: &mut String) -> std::fmt::Result {
+    writeln!(
+        html,
+        "<details class=\"ai\"><summary>{}</summary>",
+        text(say.learn_with_ai)
+    )?;
+    writeln!(html, "<p>{}</p>", text(say.ai_intro))?;
+    writeln!(
+        html,
+        "<div class=\"actions\"><button type=\"button\" class=\"copy\" hidden>{}</button></div>",
+        text(say.copy_lesson)
+    )?;
+    writeln!(
+        html,
+        "<p class=\"copy-status\" aria-live=\"polite\">{}</p>",
+        text(say.copy_by_hand)
+    )?;
+    writeln!(
+        html,
+        "<textarea class=\"pack\" rows=\"6\" readonly aria-label=\"{}\">{}</textarea>",
+        attr(say.learn_with_ai),
+        text(&crate::pack::build(unit))
+    )?;
+    writeln!(
+        html,
+        "<p class=\"note\">{}</p></details>",
+        text(say.ai_privacy)
+    )
+}
+
 /// Hidden until the script finds speech in the browser.
 fn speak_button(say: &Phrases) -> String {
     format!(
@@ -196,6 +230,8 @@ fn words(say: &Phrases) -> String {
         "notQuite": say.not_quite,
         "remember": say.remember,
         "theAnswerIs": say.the_answer_is,
+        "copied": say.copied,
+        "copyByHand": say.copy_by_hand,
     })
     .to_string()
     .replace('<', "\\u003c")
@@ -345,5 +381,18 @@ mod tests {
         assert_eq!(inline("**open"), "open");
         assert_eq!(attr("\"x\""), "&quot;x&quot;");
         assert_eq!(paragraphs("one\n\ntwo"), "<p>one</p>\n<p>two</p>");
+    }
+
+    #[test]
+    fn a_lesson_page_carries_its_pack_for_any_ai() {
+        let unit: Unit =
+            serde_json::from_str(include_str!("../units/math.fractions.compare.sv.json")).unwrap();
+        let page = build(&unit);
+        assert!(page.contains("<summary>Lär dig med AI</summary>"));
+        let start = page.find("<textarea class=\"pack\"").unwrap();
+        let pack = &page[start..page[start..].find("</textarea>").unwrap() + start];
+        assert!(pack.contains("# Lesson pack: Jämföra bråk"));
+        assert!(pack.contains("Judge honestly"));
+        assert!(!pack.contains("<b"), "the pack is escaped text");
     }
 }

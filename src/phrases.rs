@@ -121,6 +121,14 @@ pub struct Phrases {
     // Offline pages and the library site.
     pub check: &'static str,
     pub read_aloud: &'static str,
+
+    // "Learn with AI" on lesson pages.
+    pub learn_with_ai: &'static str,
+    pub ai_intro: &'static str,
+    pub copy_lesson: &'static str,
+    pub copied: &'static str,
+    pub copy_by_hand: &'static str,
+    pub ai_privacy: &'static str,
     pub stop: &'static str,
     /// Read aloud between the parts of a fraction: "3 over 4".
     pub over: &'static str,
@@ -240,6 +248,12 @@ pub const EN: Phrases = Phrases {
 
     check: "Check",
     read_aloud: "Read aloud",
+    learn_with_ai: "Learn with AI",
+    ai_intro: "Copy this lesson and paste it into an AI chat (ChatGPT, Claude, Gemini or another). The AI teaches only this lesson, one step at a time, and tells you honestly at the end what you have understood.",
+    copy_lesson: "Copy the lesson",
+    copied: "Copied! Open an AI chat, paste and send.",
+    copy_by_hand: "Select all the text below and copy it.",
+    ai_privacy: "This page sends nothing by itself. Do not write your full name in the chat.",
     stop: "Stop",
     over: "over",
     minus: "minus",
@@ -355,6 +369,12 @@ pub const SV: Phrases = Phrases {
 
     check: "Kontrollera",
     read_aloud: "Läs upp",
+    learn_with_ai: "Lär dig med AI",
+    ai_intro: "Kopiera lektionen och klistra in den i en AI-chatt (ChatGPT, Claude, Gemini eller en annan). AI:n undervisar bara om den här lektionen, ett steg i taget, och säger ärligt i slutet vad du har förstått.",
+    copy_lesson: "Kopiera lektionen",
+    copied: "Kopierat! Öppna en AI-chatt, klistra in och skicka.",
+    copy_by_hand: "Markera all text nedan och kopiera den.",
+    ai_privacy: "Sidan skickar ingenting själv. Skriv inte ditt fullständiga namn i chatten.",
     stop: "Stopp",
     over: "delat med",
     minus: "minus",
@@ -470,6 +490,12 @@ pub const AR: Phrases = Phrases {
 
     check: "تحقّق",
     read_aloud: "اقرأ بصوت عالٍ",
+    learn_with_ai: "تعلّم مع الذكاء الاصطناعي",
+    ai_intro: "انسخ هذا الدرس والصقه في محادثة ذكاء اصطناعي (ChatGPT أو Claude أو Gemini أو غيرها). يشرح الذكاء الاصطناعي هذا الدرس فقط، خطوة خطوة، ويخبرك بصدق في النهاية بما فهمته.",
+    copy_lesson: "انسخ الدرس",
+    copied: "تم النسخ! افتح محادثة ذكاء اصطناعي، ثم الصق وأرسل.",
+    copy_by_hand: "حدّد كل النص في الأسفل وانسخه.",
+    ai_privacy: "هذه الصفحة لا ترسل شيئاً بنفسها. لا تكتب اسمك الكامل في المحادثة.",
     stop: "إيقاف",
     over: "على",
     minus: "ناقص",

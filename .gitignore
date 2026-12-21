@@ -4,6 +4,9 @@
 # Imported curricula: official text whose reproduction rights you should
 # check before publishing it. Remove this line to keep them in Git.
 /curriculum
+# Rebuilt school textbooks: protected content, kept apart from the code and
+# never committed until the rights holders have given a licence.
+/textbooks
 # Exported pages and lesson packs made while trying things out.
 /*.html
 /lesson*.md

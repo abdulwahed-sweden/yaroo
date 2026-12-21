@@ -127,6 +127,32 @@ curricula through the same file format.
 | **1.0 — Stable release** ✅ | Easy to get, safe to rely on | Ready-made programs for Windows, macOS and Linux (also Raspberry Pi), tests on all three systems and on the oldest supported Rust, the stability promise in section 8 |
 | **1.1 — Own language** ✅ | Learn in Swedish or Arabic from start to end | The sample lessons and books in Swedish and Arabic, answers in Arabic digits, the interface words in the lesson's language |
 
+## 6b. Next: AI Book
+
+The next stage turns Yaroo's books into **AI Books**: interactive books that
+are useful on their own, offline and without AI, and that can hand any part
+of themselves to an AI assistant with strict instructions. Steps, in order;
+each one must be useful by itself:
+
+| Step | Goal | Builds on |
+| :-- | :-- | :-- |
+| **1. Learn with AI** ✅ | Every lesson page can copy its lesson pack for any AI chat: strict limits, honest assessment, a result report | `pack`, `export`, `site` |
+| **2. Textbook reconstruction** | Rebuild a school textbook from its PDF as clean, structured content (new PDF, HTML, and more), with its own chapters and page numbers. The original content is protected: never edited, and kept apart from lessons added to it | Zadi's offline book tools |
+| **3. Prompt compiler** | Build one teaching package from its sources, each with a clear authority: the textbook says *what* to teach, the learning unit says *what must be understood* and how it is assessed, the teacher's choices say *how*. Conflicts are found before anything is sent. Optional picture of the page, so the AI can match its look | `pack`, units, step 2 |
+| **4. Teaching studio** | The teacher or parent *chooses* (level, style of explanation, language support, parts of the lesson, assessment) instead of writing; writing is the last resort. Choices stay inside the unit's goal | units, step 3 |
+| **5. Personal library** | Each learner's own subjects and books. Accounts come only here | everything above |
+
+Rules for this stage:
+
+- The book works without internet and without AI. AI adds value; it is never
+  required.
+- A textbook's original content is fixed. Flexibility lives in learning
+  units, inside their goal: "how" can change, "what" cannot.
+- Assessment is honest: no flattery, no pretending to understand.
+- Protected textbook content stays outside the repository (`/textbooks` is
+  ignored by Git) until its rights holders give a licence.
+- No accounts or learner management before step 5.
+
 Ideas after 1.0 come from the people who use Yaroo. Each one must still pass
 the principles in section 2.
 

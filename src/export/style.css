@@ -54,3 +54,8 @@ svg .gap{fill:var(--card);stroke:none}
 .steps li::before{content:counter(step) ". ";color:var(--accent);font-weight:700}
 .steps li.again::before{content:""}
 .steps li.again{color:var(--muted)}
+.ai{background:var(--card);border:1px solid var(--accent);border-radius:12px;padding:.7rem 1.1rem;margin:1rem 0}
+.ai summary{cursor:pointer;font-weight:700;color:var(--accent)}
+.ai textarea.pack{font:13px/1.4 ui-monospace,monospace;color:var(--muted)}
+.ai .copy-status{font-weight:600;margin:.5rem 0}
+.ai .note{color:var(--muted);font-size:.88rem;margin:.4rem 0 0}

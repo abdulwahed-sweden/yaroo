@@ -48,7 +48,8 @@ JSON files and Rust code.
 | **Tutor** | `tutor` module | The optional AI tutor: a language model on a server the user runs, taught with the unit's lesson pack. |
 | **AI server** | `Endpoint` | A server that speaks the OpenAI-compatible chat API, normally on the same computer (llama.cpp, Ollama). |
 | **Tutor note** | `TutorNote` | What a tutor conversation leaves for the teacher: the chat, the tutor's report and a suggested state. Never evidence. |
-| **Lesson pack** | `pack` module | A Markdown prompt that lets any AI assistant teach one unit. |
+| **Lesson pack** | `pack` module | A Markdown prompt that lets any AI assistant teach one unit. Every lesson page offers it under **Learn with AI**. |
+| **AI Book** | (planned) | An interactive book that works offline on its own and can hand any part of itself to an AI assistant with strict instructions. See `PLAN.md` 6b. |
 | **Export** | `export` module | A single offline HTML file for one unit. |
 | **Read aloud** | (export page) | The button on each part of an exported page that speaks it with the browser's own voices. |
 | **Speak command** | `Speaker` | A program on the user's computer that reads text from standard input aloud (`--speak`). |

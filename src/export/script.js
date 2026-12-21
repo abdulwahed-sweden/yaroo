@@ -134,6 +134,34 @@
       });
     });
   }
+  // "Learn with AI": copy the lesson pack. Where the clipboard is not
+  // available the text is selected, so the learner can copy it by hand.
+  [].forEach.call(document.querySelectorAll("details.ai"), function (panel) {
+    var button = panel.querySelector("button.copy");
+    var status = panel.querySelector(".copy-status");
+    var pack = panel.querySelector("textarea.pack");
+    status.textContent = "";
+    button.hidden = false;
+    function byHand() {
+      pack.focus();
+      pack.select();
+      status.textContent = say("copyByHand", "Select all the text below and copy it.");
+    }
+    function done() { status.textContent = say("copied", "Copied!"); }
+    button.addEventListener("click", function () {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(pack.value).then(done, function () {
+          pack.select();
+          try { if (document.execCommand("copy")) { done(); return; } } catch (e) {}
+          byHand();
+        });
+        return;
+      }
+      pack.select();
+      try { if (document.execCommand("copy")) { done(); return; } } catch (e) {}
+      byHand();
+    });
+  });
   [].forEach.call(document.querySelectorAll("form.question"), function (form) {
     var q = JSON.parse(form.getAttribute("data-question"));
     var out = form.querySelector(".feedback");

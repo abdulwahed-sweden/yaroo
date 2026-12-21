@@ -471,8 +471,15 @@ records nothing:
 yaroo export math.fractions.equivalent
 ```
 
-**With an AI assistant.** Make a lesson pack and paste it into any AI chat.
-The assistant teaches the lesson and ends with a short report for you:
+**With an AI assistant, from a page.** Every lesson page (from `yaroo export`
+or `yaroo site`) has a **Learn with AI** box. Open it, press **Copy the
+lesson**, open any AI chat (ChatGPT, Claude, Gemini, …), paste and send. The
+AI teaches only that lesson, one step at a time, judges the answers honestly,
+and ends with a short report in the lesson's language. Where the browser does
+not allow copying, the text is selected so you can copy it yourself. The page
+itself sends nothing anywhere.
+
+**With an AI assistant, from the terminal.** The same lesson pack as a file:
 
 ```bash
 yaroo pack math.fractions.equivalent -o lesson.md

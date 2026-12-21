@@ -4,7 +4,7 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 
 ## Unreleased
 
-Swedish lessons for grades 4–6 and 7–9, figures, languages and levels kept apart, and a more natural reading voice.
+Learn with AI on every page, Swedish lessons for grades 4–6 and 7–9, figures, languages and levels kept apart, and a more natural reading voice.
 
 - A learner can have a language: `yaroo learner add "Omar" --language sv`
   or `yaroo learner language omar sv`. `yaroo next` and the suggestion after
@@ -22,6 +22,14 @@ Swedish lessons for grades 4–6 and 7–9, figures, languages and levels kept a
   Skolverket's current text, in four books: `math.grade-7-9.sv`,
   `physics.grade-7-9.sv`, `chemistry.grade-7-9.sv` and
   `biology.grade-7-9.sv`. They are drafts no teacher has reviewed yet.
+- **Learn with AI** on every lesson page: one button copies the lesson pack,
+  ready to paste into any AI chat. The pack now keeps the AI inside the
+  lesson (no outside facts, topics or goals), asks for honest judging (an
+  answer the AI gave first does not count), keeps messages short, starts the
+  lesson at once and writes the report's summary in the lesson's language.
+  The page still works offline and sends nothing.
+- The plan has a new stage, *AI Book* (`docs/PLAN.md`, section 6b).
+  Rebuilt school textbooks will live in `/textbooks`, outside Git.
 - 5 new Swedish mathematics lessons for grades 4–6, written for Yaroo from
   Skolverket's central content: place value and decimals; percent,
   fractions and decimals; perimeter and area; mean, median and mode; simple
