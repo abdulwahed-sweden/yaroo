@@ -46,6 +46,7 @@ svg .accent{fill:var(--accent)}
 svg .accent-text{fill:var(--accent);font-weight:700}
 svg .part{fill:var(--card);stroke:var(--fg);stroke-width:2}
 svg .part.filled{fill:var(--accent)}
+svg .square{fill:var(--bg);stroke:var(--line);stroke-width:1}
 svg .lamp{fill:var(--card);stroke:var(--fg);stroke-width:2}
 svg .gap{fill:var(--card);stroke:none}
 .steps{list-style:none;padding:0;margin:.4rem 0;display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center;counter-reset:step}

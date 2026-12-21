@@ -87,6 +87,7 @@ above the description. A figure with only a description is fine.
 | `number_line` | `min`, `max`, `step`; optional `label_every` (number every n-th tick) and `marks` (`value`, optional `label`) | `{ "kind": "number_line", "min": -2, "max": 2, "step": 0.5, "marks": [{ "value": -1.5 }] }` |
 | `fraction` | `numerator`, `denominator` (1–24); optional `shape`: `bar` (default) or `circle` | `{ "kind": "fraction", "numerator": 3, "denominator": 4, "shape": "circle" }` |
 | `steps` | `steps` (2–8 short texts); optional `cycle: true` to lead back to the first | `{ "kind": "steps", "steps": ["Fotosyntes", "Cellandning"], "cycle": true }` |
+| `grid` | `columns`, `rows` (1–12): a rectangle of unit squares, for area | `{ "kind": "grid", "columns": 5, "rows": 3 }` |
 | `circuit` | `connection`: `series` or `parallel`; `lamps` (1–4) | `{ "kind": "circuit", "connection": "parallel", "lamps": 3 }` |
 
 Numbers on a number line are written as the lesson's language writes them

@@ -1,0 +1,253 @@
+{
+  "id": "math.algebra.simple-equations.sv",
+  "version": "1.0",
+  "title": "Enkla ekvationer",
+  "subject": "math",
+  "language": "sv",
+  "level": "4-6",
+  "estimated_minutes": 25,
+  "objective": "Förstå att likhetstecknet betyder \"lika mycket\" och lösa enkla ekvationer.",
+  "success_criteria": [
+    {
+      "id": "c1",
+      "statement": "Förklarar att båda sidor av likhetstecknet är lika mycket värda."
+    },
+    {
+      "id": "c2",
+      "statement": "Löser enkla ekvationer med en okänd, till exempel x + 7 = 15 och 3x = 21."
+    },
+    {
+      "id": "c3",
+      "statement": "Kontrollerar sin lösning genom att sätta in den i ekvationen."
+    }
+  ],
+  "curriculum_refs": [
+    {
+      "source": "skolverket",
+      "code": "GRGRMAT01/4-6/algebra/1",
+      "text": "Matematiska likheter och hur likhetstecknet används för att teckna enkla ekvationer."
+    },
+    {
+      "source": "skolverket",
+      "code": "GRGRMAT01/4-6/algebra/3",
+      "text": "Metoder, däribland algebraiska, för att lösa enkla ekvationer."
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "equals-means-answer",
+      "belief": "Likhetstecknet betyder \"svaret blir\".",
+      "correction": "Likhetstecknet betyder att det är lika mycket på båda sidor. I 8 = 5 + 3 står svaret till vänster."
+    },
+    {
+      "id": "wrong-inverse",
+      "belief": "För att lösa x + 7 = 15 lägger man till 7.",
+      "correction": "Gör det motsatta: x + 7 = 15 betyder att du ska ta bort 7 från båda sidor. x = 15 − 7 = 8."
+    },
+    {
+      "id": "3x-is-3-plus-x",
+      "belief": "3x betyder 3 + x.",
+      "correction": "3x betyder 3 · x, alltså tre gånger x."
+    }
+  ],
+  "stages": [
+    {
+      "kind": "intro",
+      "items": [
+        {
+          "kind": "text",
+          "body": "Tänk dig en balansvåg. På ena sidan ligger en påse med okänt antal kulor och 7 lösa kulor. På andra sidan ligger 15 kulor. Vågen väger jämnt. Hur många kulor finns i påsen?"
+        }
+      ]
+    },
+    {
+      "kind": "explanation",
+      "items": [
+        {
+          "kind": "text",
+          "body": "**Likhetstecknet** (=) betyder att det är **lika mycket** på båda sidor, precis som en våg i balans.\n\nEn **ekvation** är en likhet med ett okänt tal, ofta kallat **x**. Att **lösa** ekvationen är att ta reda på vilket tal x är.\n\nDu kan göra samma sak på båda sidor utan att vågen tippar:\n- x + 7 = 15: ta bort 7 från båda sidor → x = 8\n- 3x = 21: dela båda sidor med 3 → x = 7\n\n**Kontrollera** alltid: sätt in ditt svar. 8 + 7 = 15 stämmer."
+        },
+        {
+          "kind": "figure",
+          "description": "Stegen för att lösa en ekvation: läs ekvationen, gör det motsatta på båda sidor, kontrollera svaret.",
+          "drawing": {
+            "kind": "steps",
+            "steps": [
+              "Läs ekvationen",
+              "Gör det motsatta på båda sidor",
+              "Kontrollera svaret"
+            ],
+            "cycle": false
+          }
+        },
+        {
+          "kind": "key_point",
+          "body": "Det du gör på ena sidan måste du göra på andra sidan."
+        }
+      ]
+    },
+    {
+      "kind": "example",
+      "items": [
+        {
+          "kind": "example",
+          "problem": "Lös ekvationen x + 7 = 15.",
+          "steps": [
+            "Ta bort 7 från båda sidor: x + 7 − 7 = 15 − 7.",
+            "x = 8.",
+            "Kontroll: 8 + 7 = 15. Det stämmer."
+          ],
+          "answer": "x = 8"
+        },
+        {
+          "kind": "example",
+          "problem": "Lös ekvationen 4x = 28.",
+          "steps": [
+            "4x betyder 4 · x.",
+            "Dela båda sidor med 4: x = 28 / 4.",
+            "x = 7. Kontroll: 4 · 7 = 28."
+          ],
+          "answer": "x = 7"
+        }
+      ]
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "kind": "question",
+          "prompt": "Vilket tal ska stå i rutan? 9 + 6 = □ + 5",
+          "answer": {
+            "kind": "number",
+            "value": 10
+          },
+          "hints": [
+            "Vänster sida är 15. Vad plus 5 blir 15?"
+          ],
+          "misconceptions": [
+            "equals-means-answer"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Lös ekvationen x + 5 = 12. Vad är x?",
+          "answer": {
+            "kind": "number",
+            "value": 7
+          },
+          "hints": [
+            "Ta bort 5 från båda sidor."
+          ],
+          "misconceptions": [
+            "wrong-inverse"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Lös ekvationen 3x = 18. Vad är x?",
+          "answer": {
+            "kind": "number",
+            "value": 6
+          },
+          "hints": [
+            "3x betyder 3 · x. Dela båda sidor med 3."
+          ],
+          "misconceptions": [
+            "3x-is-3-plus-x"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Lös ekvationen x − 4 = 10. Vad är x?",
+          "answer": {
+            "kind": "number",
+            "value": 14
+          },
+          "hints": [
+            "Gör det motsatta: lägg till 4 på båda sidor."
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "assessment",
+      "items": [
+        {
+          "kind": "question",
+          "prompt": "Är likheten 12 = 4 + 8 sann?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              "Ja",
+              "Nej"
+            ],
+            "correct": [
+              1
+            ]
+          },
+          "feedback": {
+            "correct": "Rätt! Båda sidor är 12.",
+            "incorrect": "4 + 8 = 12, så båda sidorna är lika mycket. Svaret får stå till vänster."
+          },
+          "criteria": [
+            "c1"
+          ],
+          "misconceptions": [
+            "equals-means-answer"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Lös ekvationen x + 9 = 23. Vad är x?",
+          "answer": {
+            "kind": "number",
+            "value": 14
+          },
+          "criteria": [
+            "c2"
+          ],
+          "misconceptions": [
+            "wrong-inverse"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Lös ekvationen 5x = 35. Vad är x?",
+          "answer": {
+            "kind": "number",
+            "value": 7
+          },
+          "criteria": [
+            "c2"
+          ],
+          "misconceptions": [
+            "3x-is-3-plus-x"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Ali löste ekvationen 2x + 3 = 11 och fick x = 4. Visa hur du kan kontrollera om han har rätt.",
+          "answer": {
+            "kind": "open",
+            "rubric": [
+              "Sätter in x = 4: 2 · 4 + 3 = 8 + 3 = 11.",
+              "Drar slutsatsen att båda sidor blir 11, så x = 4 är rätt."
+            ]
+          },
+          "criteria": [
+            "c3"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "items": [
+        {
+          "kind": "key_point",
+          "body": "Likhetstecknet betyder lika mycket på båda sidor. Lös en ekvation genom att göra det motsatta på båda sidor, och kontrollera svaret genom att sätta in det."
+        }
+      ]
+    }
+  ]
+}

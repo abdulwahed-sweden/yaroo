@@ -401,7 +401,13 @@ fn a_learner_with_a_language_only_gets_lessons_in_it() {
     assert!(added.contains("Level: 4-6"), "{added}");
     assert!(yaroo(data.path(), &["learner", "list"]).contains("sara                 sv     4-6"));
     let next = yaroo(data.path(), &["next", "--learner", "sara"]);
-    assert!(next.contains("math.fractions.equivalent.sv"), "{next}");
+    let id = next.split_whitespace().nth(3).unwrap();
+    assert!(id.ends_with(".sv"), "{next}");
+    assert_eq!(
+        library().get(id).unwrap().level.as_deref(),
+        Some("4-6"),
+        "{next}"
+    );
     yaroo(data.path(), &["learner", "level", "sara", "7-9"]);
     let next = yaroo(data.path(), &["next", "--learner", "sara"]);
     let id = next.split_whitespace().nth(3).unwrap();

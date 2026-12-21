@@ -1,0 +1,256 @@
+{
+  "id": "math.geometry.perimeter-area.sv",
+  "version": "1.0",
+  "title": "Omkrets och area",
+  "subject": "math",
+  "language": "sv",
+  "level": "4-6",
+  "estimated_minutes": 25,
+  "objective": "Skilja på omkrets och area och räkna ut båda för rektanglar och sammansatta figurer.",
+  "success_criteria": [
+    {
+      "id": "c1",
+      "statement": "Räknar ut omkretsen av en figur genom att lägga ihop sidorna."
+    },
+    {
+      "id": "c2",
+      "statement": "Räknar ut arean av en rektangel som längd gånger bredd, med rätt enhet."
+    },
+    {
+      "id": "c3",
+      "statement": "Väljer om en vardaglig fråga gäller omkrets eller area."
+    }
+  ],
+  "curriculum_refs": [
+    {
+      "source": "skolverket",
+      "code": "GRGRMAT01/4-6/geometri/3",
+      "text": "Metoder för hur omkrets och area hos olika tvådimensionella geometriska figurer kan bestämmas och uppskattas."
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "perimeter-area-mixed",
+      "belief": "Omkrets och area är samma sak.",
+      "correction": "Omkretsen är längden runt figuren och mäts i cm. Arean är hur stor yta figuren täcker och mäts i cm²."
+    },
+    {
+      "id": "area-add",
+      "belief": "Arean av en rektangel får man genom att lägga ihop längden och bredden.",
+      "correction": "Arean räknar rutor: 5 rutor i varje rad och 3 rader blir 5 · 3 = 15 rutor."
+    },
+    {
+      "id": "two-sides",
+      "belief": "Omkretsen av en rektangel är längden plus bredden.",
+      "correction": "Omkretsen går runt hela figuren. En rektangel har fyra sidor: två långa och två korta."
+    }
+  ],
+  "stages": [
+    {
+      "kind": "intro",
+      "items": [
+        {
+          "kind": "text",
+          "body": "Du ska sätta ett staket runt en rabatt och lägga gräsmattor i den. Till staketet behöver du veta **omkretsen**. Till gräsmattan behöver du veta **arean**."
+        }
+      ]
+    },
+    {
+      "kind": "explanation",
+      "items": [
+        {
+          "kind": "text",
+          "body": "**Omkrets** är sträckan runt en figur. Lägg ihop alla sidor. Enheten är en längd, till exempel cm eller m.\n\n**Area** är hur stor yta figuren täcker. Den mäts i rutor: 1 cm² är en ruta som är 1 cm lång och 1 cm bred.\n\nFör en rektangel:\n- omkrets = längd + bredd + längd + bredd\n- area = längd · bredd"
+        },
+        {
+          "kind": "figure",
+          "description": "En rektangel som är 5 rutor lång och 3 rutor bred. Den består av 15 rutor.",
+          "drawing": {
+            "kind": "grid",
+            "columns": 5,
+            "rows": 3
+          }
+        },
+        {
+          "kind": "key_point",
+          "body": "Omkrets: lägg ihop sidorna (cm). Area: längd gånger bredd (cm²)."
+        }
+      ]
+    },
+    {
+      "kind": "example",
+      "items": [
+        {
+          "kind": "example",
+          "problem": "En rektangel är 5 cm lång och 3 cm bred. Beräkna omkretsen och arean.",
+          "steps": [
+            "Omkrets: 5 + 3 + 5 + 3 = 16 cm.",
+            "Area: 5 · 3 = 15 cm²."
+          ],
+          "answer": "Omkretsen är 16 cm och arean är 15 cm²."
+        },
+        {
+          "kind": "example",
+          "problem": "En figur består av två rektanglar: en som är 4 cm · 2 cm och en som är 3 cm · 3 cm. Vad är den sammanlagda arean?",
+          "steps": [
+            "Dela figuren i två rektanglar.",
+            "4 · 2 = 8 cm² och 3 · 3 = 9 cm².",
+            "8 + 9 = 17 cm²."
+          ],
+          "answer": "17 cm²."
+        }
+      ]
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "kind": "question",
+          "prompt": "En kvadrat har sidan 6 cm. Vad är omkretsen?",
+          "answer": {
+            "kind": "number",
+            "value": 24,
+            "unit": "cm"
+          },
+          "hints": [
+            "En kvadrat har fyra lika långa sidor."
+          ],
+          "misconceptions": [
+            "two-sides"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "En rektangel är 7 cm lång och 4 cm bred. Vad är arean?",
+          "answer": {
+            "kind": "number",
+            "value": 28,
+            "unit": "cm²"
+          },
+          "hints": [
+            "Längd gånger bredd."
+          ],
+          "misconceptions": [
+            "area-add"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "En rektangel är 7 cm lång och 4 cm bred. Vad är omkretsen?",
+          "answer": {
+            "kind": "number",
+            "value": 22,
+            "unit": "cm"
+          },
+          "hints": [
+            "7 + 4 + 7 + 4"
+          ],
+          "misconceptions": [
+            "two-sides"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Vilken enhet passar för area?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              "cm",
+              "cm²",
+              "kg"
+            ],
+            "correct": [
+              2
+            ]
+          },
+          "misconceptions": [
+            "perimeter-area-mixed"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "assessment",
+      "items": [
+        {
+          "kind": "question",
+          "prompt": "En rektangel är 8 cm lång och 5 cm bred. Vad är omkretsen?",
+          "answer": {
+            "kind": "number",
+            "value": 26,
+            "unit": "cm"
+          },
+          "criteria": [
+            "c1"
+          ],
+          "misconceptions": [
+            "two-sides"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Samma rektangel, 8 cm lång och 5 cm bred. Vad är arean?",
+          "answer": {
+            "kind": "number",
+            "value": 40,
+            "unit": "cm²"
+          },
+          "feedback": {
+            "correct": "Rätt! 8 · 5 = 40 cm².",
+            "incorrect": "Arean räknar rutor: 8 rutor i varje rad och 5 rader."
+          },
+          "criteria": [
+            "c2"
+          ],
+          "misconceptions": [
+            "area-add"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Du ska måla ett golv. Behöver du veta golvets omkrets eller area?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              "Omkrets",
+              "Area"
+            ],
+            "correct": [
+              2
+            ]
+          },
+          "criteria": [
+            "c3"
+          ],
+          "misconceptions": [
+            "perimeter-area-mixed"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Två rektanglar har båda omkretsen 16 cm: en är 4 cm · 4 cm och en är 6 cm · 2 cm. Har de samma area? Förklara.",
+          "answer": {
+            "kind": "open",
+            "rubric": [
+              "Räknar ut areorna: 4 · 4 = 16 cm² och 6 · 2 = 12 cm².",
+              "Drar slutsatsen att samma omkrets inte betyder samma area."
+            ]
+          },
+          "criteria": [
+            "c1",
+            "c2"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "items": [
+        {
+          "kind": "key_point",
+          "body": "Omkretsen är vägen runt figuren: lägg ihop alla sidor. Arean är ytan inuti: för en rektangel längd gånger bredd. Omkrets mäts i cm, area i cm²."
+        }
+      ]
+    }
+  ]
+}

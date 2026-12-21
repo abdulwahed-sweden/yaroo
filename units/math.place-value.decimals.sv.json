@@ -1,0 +1,246 @@
+{
+  "id": "math.place-value.decimals.sv",
+  "version": "1.0",
+  "title": "Positionssystemet och decimaltal",
+  "subject": "math",
+  "language": "sv",
+  "level": "4-6",
+  "estimated_minutes": 25,
+  "objective": "Förstå vad varje siffra är värd i hela tal och decimaltal, och kunna storleksordna decimaltal.",
+  "success_criteria": [
+    {
+      "id": "c1",
+      "statement": "Anger vad en siffra är värd utifrån sin plats i talet."
+    },
+    {
+      "id": "c2",
+      "statement": "Placerar och storleksordnar decimaltal, till exempel på en tallinje."
+    }
+  ],
+  "curriculum_refs": [
+    {
+      "source": "skolverket",
+      "code": "GRGRMAT01/4-6/taluppfattning-och-tals-anvandning/2",
+      "text": "Positionssystemet och hur det används för att beskriva hela tal och tal i decimalform."
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "longer-is-bigger",
+      "belief": "Ett decimaltal med fler siffror efter kommat är alltid större, till exempel att 0,25 är större än 0,3.",
+      "correction": "Jämför tiondelarna först: 0,3 har 3 tiondelar och 0,25 har bara 2. Skriv gärna 0,3 som 0,30 så ser du att 30 hundradelar är mer än 25."
+    },
+    {
+      "id": "digit-value",
+      "belief": "En siffra är alltid värd lika mycket, var den än står.",
+      "correction": "Platsen bestämmer värdet. I 352 är 5:an värd 50, men i 3,52 är den värd 5 tiondelar."
+    },
+    {
+      "id": "zero-meaningless",
+      "belief": "Nollor i ett tal betyder ingenting och kan strykas.",
+      "correction": "En nolla håller en plats tom. 305 och 35 är olika tal. Bara nollor sist efter decimalkommat kan strykas: 0,50 = 0,5."
+    }
+  ],
+  "stages": [
+    {
+      "kind": "intro",
+      "items": [
+        {
+          "kind": "text",
+          "body": "Tänk dig att du har 3 hundralappar, 5 tiokronor och 2 enkronor. Då har du 352 kronor. Samma siffror på andra platser ger ett helt annat belopp. Det är idén bakom **positionssystemet**."
+        }
+      ]
+    },
+    {
+      "kind": "explanation",
+      "items": [
+        {
+          "kind": "text",
+          "body": "I vårt talsystem är varje plats värd **tio gånger mer** än platsen till höger.\n\n| tusental | hundratal | tiotal | ental | , | tiondelar | hundradelar |\n|---|---|---|---|---|---|---|\n| 2 | 4 | 0 | 7 | , | 3 | 5 |\n\nTalet är 2 407,35. Siffran 4 är värd 400, siffran 3 är värd 3 tiondelar (0,3) och siffran 5 är värd 5 hundradelar (0,05)."
+        },
+        {
+          "kind": "key_point",
+          "body": "Platsen bestämmer vad en siffra är värd. Efter decimalkommat kommer tiondelar, sedan hundradelar."
+        },
+        {
+          "kind": "figure",
+          "description": "En tallinje från 0 till 1 med tiondelar. Talen 0,3 och 0,25 är markerade. 0,25 ligger mellan 0,2 och 0,3.",
+          "drawing": {
+            "kind": "number_line",
+            "min": 0,
+            "max": 1,
+            "step": 0.1,
+            "label_every": 5,
+            "marks": [
+              {
+                "value": 0.25,
+                "label": "0,25"
+              },
+              {
+                "value": 0.3,
+                "label": "0,3"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "kind": "example",
+      "items": [
+        {
+          "kind": "example",
+          "problem": "Vilket tal är störst: 0,3 eller 0,25?",
+          "steps": [
+            "Jämför först heltalen: båda har 0 ental.",
+            "Jämför sedan tiondelarna: 0,3 har 3 tiondelar, 0,25 har 2 tiondelar.",
+            "3 tiondelar är mer än 2 tiondelar, så resten spelar ingen roll."
+          ],
+          "answer": "0,3 är störst."
+        },
+        {
+          "kind": "example",
+          "problem": "Vad är siffran 6 värd i talet 1,46?",
+          "steps": [
+            "Siffran 4 står på tiondelsplatsen.",
+            "Siffran 6 står på hundradelsplatsen."
+          ],
+          "answer": "6 hundradelar, alltså 0,06."
+        }
+      ]
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "kind": "question",
+          "prompt": "Vad är siffran 7 värd i talet 4 732?",
+          "answer": {
+            "kind": "number",
+            "value": 700
+          },
+          "hints": [
+            "Räkna platserna från höger: ental, tiotal, hundratal."
+          ],
+          "misconceptions": [
+            "digit-value"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Vilket tal är störst?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              "0,7",
+              "0,65",
+              "0,09"
+            ],
+            "correct": [
+              1
+            ]
+          },
+          "hints": [
+            "Jämför tiondelarna först."
+          ],
+          "misconceptions": [
+            "longer-is-bigger"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Skriv talet som har 3 ental, 0 tiondelar och 8 hundradelar.",
+          "answer": {
+            "kind": "number",
+            "value": 3.08
+          },
+          "hints": [
+            "Nollan håller tiondelsplatsen."
+          ],
+          "misconceptions": [
+            "zero-meaningless"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Vilket tal ligger mitt emellan 0,4 och 0,5 på tallinjen?",
+          "answer": {
+            "kind": "number",
+            "value": 0.45
+          },
+          "hints": [
+            "0,4 = 0,40 och 0,5 = 0,50. Vilket tal ligger mitt emellan 40 och 50 hundradelar?"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "assessment",
+      "items": [
+        {
+          "kind": "question",
+          "prompt": "Vad är siffran 9 värd i talet 12,39? Svara med ett decimaltal.",
+          "answer": {
+            "kind": "number",
+            "value": 0.09
+          },
+          "feedback": {
+            "correct": "Rätt! 9:an står på hundradelsplatsen.",
+            "incorrect": "Titta på platsen: 3:an är tiondelar och 9:an är hundradelar."
+          },
+          "criteria": [
+            "c1"
+          ],
+          "misconceptions": [
+            "digit-value"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Vilken ordning går från minst till störst?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              "0,5 – 0,45 – 0,405",
+              "0,405 – 0,45 – 0,5",
+              "0,45 – 0,405 – 0,5"
+            ],
+            "correct": [
+              2
+            ]
+          },
+          "criteria": [
+            "c2"
+          ],
+          "misconceptions": [
+            "longer-is-bigger"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Elsa säger att 2,15 är större än 2,5 eftersom 15 är större än 5. Förklara varför hon har fel.",
+          "answer": {
+            "kind": "open",
+            "rubric": [
+              "Jämför tiondelarna: 2,5 har 5 tiondelar och 2,15 har bara 1 tiondel.",
+              "Visar till exempel att 2,5 = 2,50 och att 50 hundradelar är mer än 15 hundradelar."
+            ]
+          },
+          "criteria": [
+            "c1",
+            "c2"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "items": [
+        {
+          "kind": "key_point",
+          "body": "Varje plats är värd tio gånger mer än platsen till höger. Jämför decimaltal plats för plats, från vänster: först ental, sedan tiondelar, sedan hundradelar."
+        }
+      ]
+    }
+  ]
+}

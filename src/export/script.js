@@ -38,7 +38,10 @@
     if (key.kind === "number") {
       var t = value.trim();
       if (key.unit && t.slice(-key.unit.length) === key.unit) t = t.slice(0, -key.unit.length);
-      var n = Number(t.trim().replace(",", ".").replace("\u2212", "-"));
+      t = t.trim().replace("\u2212", "-");
+      // Thousands grouped with a space, as in Swedish: "1 000".
+      if (/^-?\d{1,3}([ \u00A0\u202F]\d{3})+([.,]\d+)?$/.test(t)) t = t.replace(/[ \u00A0\u202F]/g, "");
+      var n = Number(t.replace(",", "."));
       if (!isFinite(n)) return "unreadable";
       return Math.abs(n - key.value) <= Math.max(key.tolerance || 0, 1e-9) ? "correct" : "incorrect";
     }

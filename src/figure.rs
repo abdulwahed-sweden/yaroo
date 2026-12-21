@@ -49,6 +49,8 @@ pub enum Drawing {
     /// A battery and `lamps` lamps, all in one loop (`series`) or each on
     /// its own branch (`parallel`).
     Circuit { connection: Connection, lamps: u32 },
+    /// A rectangle of `columns` × `rows` unit squares, for area.
+    Grid { columns: u32, rows: u32 },
 }
 
 /// A dot on a number line.
@@ -130,6 +132,9 @@ impl Drawing {
             Self::Circuit { lamps, .. } => {
                 (!(1..=4).contains(lamps)).then(|| "circuit: give 1 to 4 lamps".to_owned())
             }
+            Self::Grid { columns, rows } => (!(1..=12).contains(columns)
+                || !(1..=12).contains(rows))
+            .then(|| "grid: `columns` and `rows` must be 1 to 12".to_owned()),
         }
     }
 
@@ -161,6 +166,7 @@ impl Drawing {
             } => fraction(&mut out, *numerator, *denominator, *shape),
             Self::Steps { steps, cycle } => steps_list(&mut out, steps, *cycle),
             Self::Circuit { connection, lamps } => circuit(&mut out, *connection, *lamps),
+            Self::Grid { columns, rows } => grid(&mut out, *columns, *rows),
         };
         out
     }
@@ -430,6 +436,46 @@ fn circuit(out: &mut String, connection: Connection, lamps: u32) -> std::fmt::Re
     writeln!(out, "</svg>")
 }
 
+/// A rectangle of unit squares with its side lengths written outside.
+fn grid(out: &mut String, columns: u32, rows: u32) -> std::fmt::Result {
+    let size = 30.0;
+    let (width, height) = (f64::from(columns) * size, f64::from(rows) * size);
+    writeln!(
+        out,
+        "<svg viewBox=\"0 0 {} {}\" aria-hidden=\"true\" class=\"drawing\" style=\"max-width:{:.1}rem\">",
+        width + 50.0,
+        height + 40.0,
+        (width + 50.0) / 16.0
+    )?;
+    for row in 0..rows {
+        for column in 0..columns {
+            writeln!(
+                out,
+                "<rect x=\"{}\" y=\"{}\" width=\"{size}\" height=\"{size}\" class=\"square\"/>",
+                10.0 + f64::from(column) * size,
+                10.0 + f64::from(row) * size
+            )?;
+        }
+    }
+    writeln!(
+        out,
+        "<rect x=\"10\" y=\"10\" width=\"{width}\" height=\"{height}\" class=\"ink thick\"/>"
+    )?;
+    writeln!(
+        out,
+        "<text x=\"{}\" y=\"{}\" text-anchor=\"middle\">{columns}</text>",
+        10.0 + width / 2.0,
+        height + 32.0
+    )?;
+    writeln!(
+        out,
+        "<text x=\"{}\" y=\"{}\" text-anchor=\"start\">{rows}</text>",
+        width + 18.0,
+        10.0 + height / 2.0 + 5.0
+    )?;
+    writeln!(out, "</svg>")
+}
+
 /// The figure as an HTML `<figure>`: the drawing, then the description.
 pub fn figure_html(description: &str, drawing: Option<&Drawing>, language: &str) -> String {
     let mut out = String::from("<figure class=\"figure\">\n");
@@ -512,6 +558,20 @@ mod tests {
             "only every 4th tick has a number"
         );
         assert!(svg.contains(">A</text>"));
+        let grid = Drawing::Grid {
+            columns: 5,
+            rows: 3,
+        };
+        assert!(grid.problem().is_none());
+        assert_eq!(grid.html("sv").matches("class=\"square\"").count(), 15);
+        assert!(
+            Drawing::Grid {
+                columns: 0,
+                rows: 3
+            }
+            .problem()
+            .is_some()
+        );
         for connection in [Connection::Series, Connection::Parallel] {
             let svg = Drawing::Circuit {
                 connection,

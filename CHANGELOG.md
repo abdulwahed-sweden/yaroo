@@ -4,7 +4,7 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 
 ## Unreleased
 
-Swedish lessons for grades 7–9, figures, languages and levels kept apart, and a more natural reading voice.
+Swedish lessons for grades 4–6 and 7–9, figures, languages and levels kept apart, and a more natural reading voice.
 
 - A learner can have a language: `yaroo learner add "Omar" --language sv`
   or `yaroo learner language omar sv`. `yaroo next` and the suggestion after
@@ -22,9 +22,17 @@ Swedish lessons for grades 7–9, figures, languages and levels kept apart, and 
   Skolverket's current text, in four books: `math.grade-7-9.sv`,
   `physics.grade-7-9.sv`, `chemistry.grade-7-9.sv` and
   `biology.grade-7-9.sv`. They are drafts no teacher has reviewed yet.
+- 5 new Swedish mathematics lessons for grades 4–6, written for Yaroo from
+  Skolverket's central content: place value and decimals; percent,
+  fractions and decimals; perimeter and area; mean, median and mode; simple
+  equations. With the two fraction lessons they make the book
+  `math.grade-4-6.sv`. They are drafts no teacher has reviewed yet.
+- Number answers may group thousands with a space, as Swedish does:
+  `12 500` counts as 12500.
 - Figures in lessons: a `figure` item with a description in words and,
   optionally, a drawing that Yaroo makes itself (number line, fraction bar
-  or circle, chain of steps, series or parallel circuit). Pages show the
+  or circle, chain of steps, series or parallel circuit, grid of squares
+  for area). Pages show the
   drawing; the terminal shows the description.
 - The electricity sample lesson is now under the subject `physics`
   (version 1.1), next to the other physics lessons.

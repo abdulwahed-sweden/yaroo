@@ -229,6 +229,18 @@ fn parse_number(answer: &str, unit: Option<&str>) -> Option<f64> {
     let text = text
         .replace(',', ".")
         .replace(['\u{2212}', '\u{2013}'], "-");
+    // Thousands may be grouped with a space, as in Swedish: `1 000`.
+    let groups: Vec<&str> = text.split([' ', '\u{00A0}', '\u{202F}']).collect();
+    let grouped = groups.len() > 1
+        && groups[1..].iter().enumerate().all(|(n, group)| {
+            let digits = if n == groups.len() - 2 {
+                group.split('.').next().unwrap_or(group)
+            } else {
+                group
+            };
+            digits.len() == 3 && digits.bytes().all(|b| b.is_ascii_digit())
+        });
+    let text = if grouped { groups.concat() } else { text };
     text.parse::<f64>().ok().filter(|v| v.is_finite())
 }
 
@@ -490,6 +502,14 @@ mod tests {
         };
         assert_eq!(number.check("٠٫٢").verdict, Verdict::Correct);
         assert_eq!(number.check("0,2 A").verdict, Verdict::Correct);
+        let thousands = AnswerKey::Number {
+            value: 12500.5,
+            tolerance: 0.0,
+            unit: Some("kr".into()),
+        };
+        assert_eq!(thousands.check("12 500,5 kr").verdict, Verdict::Correct);
+        assert_eq!(thousands.check("12500,5").verdict, Verdict::Correct);
+        assert_eq!(thousands.check("12 50").verdict, Verdict::Unreadable);
         let choice = AnswerKey::Choice {
             options: vec!["a".into(), "b".into()],
             correct: vec![2],

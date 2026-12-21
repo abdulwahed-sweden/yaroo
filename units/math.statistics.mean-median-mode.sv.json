@@ -1,0 +1,233 @@
+{
+  "id": "math.statistics.mean-median-mode.sv",
+  "version": "1.0",
+  "title": "Medelvärde, median och typvärde",
+  "subject": "math",
+  "language": "sv",
+  "level": "4-6",
+  "estimated_minutes": 25,
+  "objective": "Räkna ut och jämföra lägesmåtten medelvärde, median och typvärde för en liten datamängd.",
+  "success_criteria": [
+    {
+      "id": "c1",
+      "statement": "Räknar ut medelvärdet av några tal."
+    },
+    {
+      "id": "c2",
+      "statement": "Hittar medianen genom att först ordna talen."
+    },
+    {
+      "id": "c3",
+      "statement": "Hittar typvärdet och förklarar vilket lägesmått som passar bäst."
+    }
+  ],
+  "curriculum_refs": [
+    {
+      "source": "skolverket",
+      "code": "GRGRMAT01/4-6/sannolikhet-och-statistik/4",
+      "text": "Lägesmåtten medelvärde, typvärde och median samt hur de används i statistiska undersökningar."
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "median-unsorted",
+      "belief": "Medianen är talet i mitten av listan, som den står.",
+      "correction": "Ordna först talen från minst till störst. Sedan är medianen talet i mitten."
+    },
+    {
+      "id": "mode-largest",
+      "belief": "Typvärdet är det största talet.",
+      "correction": "Typvärdet är det tal som förekommer flest gånger."
+    },
+    {
+      "id": "mean-divide-wrong",
+      "belief": "Medelvärdet får man genom att dela summan med 2.",
+      "correction": "Dela summan med hur många tal det är."
+    }
+  ],
+  "stages": [
+    {
+      "kind": "intro",
+      "items": [
+        {
+          "kind": "text",
+          "body": "Fem elever räknade hur många böcker de läst i sommar: **2, 7, 3, 3, 5**. Hur många böcker läser en \"vanlig\" elev? Det finns tre olika sätt att svara: **medelvärde**, **median** och **typvärde**. De kallas **lägesmått**."
+        }
+      ]
+    },
+    {
+      "kind": "explanation",
+      "items": [
+        {
+          "kind": "text",
+          "body": "- **Medelvärde**: lägg ihop alla tal och dela med hur många de är.\n- **Median**: ordna talen från minst till störst. Medianen är talet i mitten. Om det finns två tal i mitten tar du talet mitt emellan dem.\n- **Typvärde**: det tal som förekommer flest gånger."
+        },
+        {
+          "kind": "figure",
+          "description": "Talen 2, 7, 3, 3 och 5 ordnade från minst till störst: 2, 3, 3, 5, 7. Talet i mitten är 3.",
+          "drawing": {
+            "kind": "steps",
+            "steps": [
+              "2",
+              "3",
+              "3",
+              "5",
+              "7"
+            ],
+            "cycle": false
+          }
+        },
+        {
+          "kind": "key_point",
+          "body": "Ordna alltid talen innan du letar efter medianen."
+        }
+      ]
+    },
+    {
+      "kind": "example",
+      "items": [
+        {
+          "kind": "example",
+          "problem": "Böckerna: 2, 7, 3, 3, 5. Beräkna medelvärde, median och typvärde.",
+          "steps": [
+            "Medelvärde: 2 + 7 + 3 + 3 + 5 = 20. Det är 5 tal, så 20 / 5 = 4.",
+            "Median: ordna talen: 2, 3, 3, 5, 7. Talet i mitten är 3.",
+            "Typvärde: 3 förekommer två gånger, oftare än de andra."
+          ],
+          "answer": "Medelvärdet är 4, medianen är 3 och typvärdet är 3."
+        },
+        {
+          "kind": "example",
+          "problem": "Vad är medianen av 4, 9, 6, 1?",
+          "steps": [
+            "Ordna: 1, 4, 6, 9.",
+            "Det finns två tal i mitten: 4 och 6.",
+            "Mitt emellan 4 och 6 ligger 5."
+          ],
+          "answer": "Medianen är 5."
+        }
+      ]
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "kind": "question",
+          "prompt": "Vad är medelvärdet av 4, 6 och 8?",
+          "answer": {
+            "kind": "number",
+            "value": 6
+          },
+          "hints": [
+            "4 + 6 + 8 = 18. Hur många tal är det?"
+          ],
+          "misconceptions": [
+            "mean-divide-wrong"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Vad är medianen av 9, 2, 5, 8, 1?",
+          "answer": {
+            "kind": "number",
+            "value": 5
+          },
+          "hints": [
+            "Ordna först: 1, 2, ..."
+          ],
+          "misconceptions": [
+            "median-unsorted"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Vad är typvärdet av 3, 5, 5, 6, 9?",
+          "answer": {
+            "kind": "number",
+            "value": 5
+          },
+          "hints": [
+            "Vilket tal finns flest gånger?"
+          ],
+          "misconceptions": [
+            "mode-largest"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "assessment",
+      "items": [
+        {
+          "kind": "question",
+          "prompt": "Temperaturen under fyra dagar var 10, 12, 14 och 16 grader. Vad var medelvärdet?",
+          "answer": {
+            "kind": "number",
+            "value": 13
+          },
+          "feedback": {
+            "correct": "Rätt! 52 / 4 = 13.",
+            "incorrect": "Lägg ihop alla fyra talen och dela med 4."
+          },
+          "criteria": [
+            "c1"
+          ],
+          "misconceptions": [
+            "mean-divide-wrong"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Vad är medianen av 7, 3, 10, 4, 6?",
+          "answer": {
+            "kind": "number",
+            "value": 6
+          },
+          "criteria": [
+            "c2"
+          ],
+          "misconceptions": [
+            "median-unsorted"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Skostorlekarna i en grupp är 36, 38, 38, 39, 41. Vad är typvärdet?",
+          "answer": {
+            "kind": "number",
+            "value": 38
+          },
+          "criteria": [
+            "c3"
+          ],
+          "misconceptions": [
+            "mode-largest"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Fem personer tjänar 20, 22, 23, 25 och 200 tusen kronor i månaden. Vilket lägesmått beskriver bäst vad en vanlig person tjänar: medelvärdet eller medianen? Förklara.",
+          "answer": {
+            "kind": "open",
+            "rubric": [
+              "Räknar ut medelvärdet (58) och medianen (23).",
+              "Förklarar att det stora talet 200 drar upp medelvärdet, så medianen beskriver en vanlig person bättre."
+            ]
+          },
+          "criteria": [
+            "c3"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "items": [
+        {
+          "kind": "key_point",
+          "body": "Medelvärde: summan delad med antalet. Median: talet i mitten när talen är ordnade. Typvärde: det tal som finns flest gånger. Ett enda mycket stort eller litet tal påverkar medelvärdet mest."
+        }
+      ]
+    }
+  ]
+}

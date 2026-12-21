@@ -44,5 +44,16 @@ One draft, *Ström, spänning och resistans*, was already in Yaroo as
 **These lessons are drafts that no teacher has reviewed yet.** Their books
 say so. Have a teacher look at them before relying on them.
 
+## Lessons written for Yaroo
+
+The earlier projects had no lessons for grades 4–6 beyond fractions, so five
+Swedish mathematics lessons were written for Yaroo from Skolverket's central
+content for grades 4–6 (GRGRMAT01): place value and decimals
+(`taluppfattning-och-tals-anvandning/2`), percent, fractions and decimals
+(`/4`, `/5`), perimeter and area (`geometri/3`), mean, median and mode
+(`sannolikhet-och-statistik/4`) and simple equations (`algebra/1`, `/3`).
+Every quote was checked with `yaroo validate` against the imported text.
+They are drafts as well, and their book says so.
+
 Reviewed and excluded because they are not about education: **lursystem**
 (whistleblower case handling).

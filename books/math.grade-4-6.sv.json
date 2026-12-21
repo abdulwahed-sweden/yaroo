@@ -1,0 +1,13 @@
+{
+  "id": "math.grade-4-6.sv",
+  "title": "Matematik 4–6",
+  "description": "Tal, bråk, procent, geometri, statistik och algebra för mellanstadiet. Lektionerna är utkast som ännu inte har granskats av en lärare.",
+  "language": "sv",
+  "sections": [
+    { "title": "Tal och decimaltal", "units": ["math.place-value.decimals.sv"] },
+    { "title": "Bråk och procent", "units": ["math.fractions.equivalent.sv", "math.fractions.compare.sv", "math.percent.fractions-decimals.sv"] },
+    { "title": "Geometri", "units": ["math.geometry.perimeter-area.sv"] },
+    { "title": "Statistik", "units": ["math.statistics.mean-median-mode.sv"] },
+    { "title": "Algebra", "units": ["math.algebra.simple-equations.sv"] }
+  ]
+}

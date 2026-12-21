@@ -1,0 +1,252 @@
+{
+  "id": "math.percent.fractions-decimals.sv",
+  "version": "1.0",
+  "title": "Procent, bråk och decimaltal",
+  "subject": "math",
+  "language": "sv",
+  "level": "4-6",
+  "estimated_minutes": 25,
+  "objective": "Se att procent, bråk och decimaltal kan beskriva samma andel, och använda det i vardagen.",
+  "success_criteria": [
+    {
+      "id": "c1",
+      "statement": "Skriver samma andel som bråk, decimaltal och procent."
+    },
+    {
+      "id": "c2",
+      "statement": "Räknar ut enkla procentandelar av ett belopp, till exempel 50 %, 25 % och 10 %."
+    }
+  ],
+  "curriculum_refs": [
+    {
+      "source": "skolverket",
+      "code": "GRGRMAT01/4-6/taluppfattning-och-tals-anvandning/4",
+      "text": "Tal i procentform och deras samband med tal i bråk- och decimalform."
+    },
+    {
+      "source": "skolverket",
+      "code": "GRGRMAT01/4-6/taluppfattning-och-tals-anvandning/5",
+      "text": "Hur tal i bråk- och decimalform kan användas i vardagliga situationer."
+    }
+  ],
+  "prerequisites": [
+    "math.fractions.equivalent.sv"
+  ],
+  "misconceptions": [
+    {
+      "id": "percent-is-number",
+      "belief": "25 % är samma sak som talet 25.",
+      "correction": "Procent betyder hundradelar. 25 % är 25 hundradelar, alltså 0,25 eller 1/4."
+    },
+    {
+      "id": "decimal-digits",
+      "belief": "0,5 är samma sak som 5 %.",
+      "correction": "0,5 är 5 tiondelar = 50 hundradelar = 50 %. 5 % är 0,05."
+    },
+    {
+      "id": "percent-subtract",
+      "belief": "10 % av ett tal får man genom att dra bort 10 från talet.",
+      "correction": "10 % är en tiondel. Dela talet med 10: 10 % av 300 kr är 30 kr."
+    }
+  ],
+  "stages": [
+    {
+      "kind": "intro",
+      "items": [
+        {
+          "kind": "text",
+          "body": "I affären står det **−25 %** på en tröja, och på mjölkpaketet står det **1,5 %** fett. Procent finns överallt. I den här lektionen ser du att procent bara är ett annat sätt att skriva bråk och decimaltal."
+        }
+      ]
+    },
+    {
+      "kind": "explanation",
+      "items": [
+        {
+          "kind": "text",
+          "body": "**Procent** betyder *hundradelar*. Tecknet % kan läsas som \"av hundra\".\n\n| Bråk | Decimaltal | Procent |\n|---|---|---|\n| 1/2 | 0,5 | 50 % |\n| 1/4 | 0,25 | 25 % |\n| 3/4 | 0,75 | 75 % |\n| 1/10 | 0,1 | 10 % |\n| 1/100 | 0,01 | 1 % |\n\nAlla tre kolumnerna i en rad beskriver **samma andel** av något."
+        },
+        {
+          "kind": "figure",
+          "description": "En stapel delad i 4 lika delar där 1 del är färgad: 1/4 = 0,25 = 25 %.",
+          "drawing": {
+            "kind": "fraction",
+            "numerator": 1,
+            "denominator": 4,
+            "shape": "bar"
+          }
+        },
+        {
+          "kind": "key_point",
+          "body": "Hela = 100 %. Hälften = 50 %. En fjärdedel = 25 %. En tiondel = 10 %."
+        }
+      ]
+    },
+    {
+      "kind": "example",
+      "items": [
+        {
+          "kind": "example",
+          "problem": "En tröja kostar 400 kr. Den är nedsatt med 25 %. Hur mycket billigare blir den?",
+          "steps": [
+            "25 % är samma sak som 1/4.",
+            "1/4 av 400 kr är 400 / 4 = 100 kr."
+          ],
+          "answer": "Tröjan blir 100 kr billigare och kostar 300 kr."
+        },
+        {
+          "kind": "example",
+          "problem": "Hur mycket är 10 % av 250 kr?",
+          "steps": [
+            "10 % är en tiondel.",
+            "250 / 10 = 25."
+          ],
+          "answer": "25 kr."
+        }
+      ]
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "kind": "question",
+          "prompt": "Skriv 0,5 i procent.",
+          "answer": {
+            "kind": "number",
+            "value": 50,
+            "unit": "%"
+          },
+          "hints": [
+            "0,5 = 50 hundradelar."
+          ],
+          "misconceptions": [
+            "decimal-digits"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Skriv 25 % som ett bråk i enklaste form.",
+          "answer": {
+            "kind": "fraction",
+            "value": "1/4",
+            "simplest": true
+          },
+          "hints": [
+            "25 % = 25/100. Förkorta med 25."
+          ],
+          "misconceptions": [
+            "percent-is-number"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Hur mycket är 50 % av 80 kr?",
+          "answer": {
+            "kind": "number",
+            "value": 40,
+            "unit": "kr"
+          },
+          "hints": [
+            "50 % är hälften."
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Hur mycket är 10 % av 300 kr?",
+          "answer": {
+            "kind": "number",
+            "value": 30,
+            "unit": "kr"
+          },
+          "hints": [
+            "Dela med 10."
+          ],
+          "misconceptions": [
+            "percent-subtract"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "assessment",
+      "items": [
+        {
+          "kind": "question",
+          "prompt": "Vilket tal är samma andel som 3/4?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              "34 %",
+              "0,34",
+              "75 %",
+              "0,4"
+            ],
+            "correct": [
+              3
+            ]
+          },
+          "criteria": [
+            "c1"
+          ],
+          "misconceptions": [
+            "percent-is-number"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Skriv 0,1 i procent.",
+          "answer": {
+            "kind": "number",
+            "value": 10,
+            "unit": "%"
+          },
+          "criteria": [
+            "c1"
+          ],
+          "misconceptions": [
+            "decimal-digits"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Ett spel kostar 600 kr. Det är 25 % rabatt. Hur många kronor sparar du?",
+          "answer": {
+            "kind": "number",
+            "value": 150,
+            "unit": "kr"
+          },
+          "feedback": {
+            "correct": "Rätt! 25 % är en fjärdedel, och 600 / 4 = 150.",
+            "incorrect": "25 % är samma sak som 1/4. Dela 600 kr med 4."
+          },
+          "criteria": [
+            "c2"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Förklara hur du kan räkna ut 20 % av 90 kr i huvudet.",
+          "answer": {
+            "kind": "open",
+            "rubric": [
+              "Räknar först ut 10 % genom att dela med 10: 9 kr.",
+              "Dubblar till 20 %: 18 kr."
+            ]
+          },
+          "criteria": [
+            "c2"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "items": [
+        {
+          "kind": "key_point",
+          "body": "Procent betyder hundradelar. Samma andel kan skrivas som bråk, decimaltal och procent: 1/2 = 0,5 = 50 %. 10 % får du genom att dela med 10, 50 % genom att dela med 2 och 25 % genom att dela med 4."
+        }
+      ]
+    }
+  ]
+}
