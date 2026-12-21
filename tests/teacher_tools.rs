@@ -218,7 +218,10 @@ fn the_interactive_review_skips_and_quits() {
 fn reports_show_states_waiting_answers_and_notes() {
     let dir = tempfile::tempdir().unwrap();
     let store = Store::new(dir.path());
-    let library = library();
+    // The three English sample lessons keep the expected tables short.
+    let mut library = library();
+    library.units.retain(|u| u.language == "en");
+    assert_eq!(library.units.len(), 3);
     store.add_learner("Sara").unwrap();
     store.add_learner("Omar, Jr").unwrap();
     record(&store, "sara", "2026-12-01T10:00:00Z", Verdict::Correct);

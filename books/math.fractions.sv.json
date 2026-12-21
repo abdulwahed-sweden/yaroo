@@ -1,0 +1,10 @@
+{
+  "id": "math.fractions.sv",
+  "title": "Bråk",
+  "description": "Från bråk som ser olika ut men är lika stora, till att avgöra vilket bråk som är störst.",
+  "language": "sv",
+  "sections": [
+    { "title": "Lika värden", "units": ["math.fractions.equivalent.sv"] },
+    { "title": "Jämföra", "units": ["math.fractions.compare.sv"] }
+  ]
+}

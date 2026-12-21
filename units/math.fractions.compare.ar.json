@@ -1,0 +1,126 @@
+{
+  "id": "math.fractions.compare.ar",
+  "version": "1.0",
+  "title": "مقارنة الكسور",
+  "subject": "math",
+  "language": "ar",
+  "level": "4-6",
+  "estimated_minutes": 20,
+  "objective": "تحديد الكسر الأكبر من كسرين بتوحيد مقاميهما.",
+  "success_criteria": [
+    { "id": "c1", "statement": "يكتب كسرين بمقام مشترك." },
+    { "id": "c2", "statement": "يختار الكسر الأكبر ويشرح السبب." }
+  ],
+  "curriculum_refs": [
+    {
+      "source": "skolverket",
+      "code": "GRGRMAT01/4-6/taluppfattning-och-tals-anvandning/1",
+      "text": "Rationella tal, däribland negativa tal, och deras egenskaper samt hur talen kan delas upp och användas."
+    }
+  ],
+  "prerequisites": ["math.fractions.equivalent.ar"],
+  "misconceptions": [
+    {
+      "id": "bigger-denominator",
+      "belief": "المقام الأكبر يعني كسراً أكبر.",
+      "correction": "المقام الأكبر يعني أن الكل قُسّم إلى قطع أكثر، فتكون كل قطعة أصغر: 1/8 أصغر من 1/4."
+    },
+    {
+      "id": "additive",
+      "belief": "نحصل على كسر مكافئ إذا جمعنا العدد نفسه إلى البسط والمقام.",
+      "correction": "الجمع يغيّر القيمة. اضرب البسط والمقام في العدد نفسه."
+    },
+    {
+      "id": "one-part-only",
+      "belief": "يكفي تغيير المقام وحده عند توحيد المقامات.",
+      "correction": "عندما تضرب المقام في عدد، اضرب البسط في العدد نفسه أيضاً."
+    },
+    {
+      "id": "different-factors",
+      "belief": "يمكن ضرب البسط في عدد والمقام في عدد آخر.",
+      "correction": "يبدو أن البسط والمقام ضُربا في عددين مختلفين. استعمل العدد نفسه للاثنين."
+    },
+    {
+      "id": "inverted",
+      "belief": "لا يهمّ أيّ العددين يُكتب في الأعلى وأيّهما في الأسفل.",
+      "correction": "يبدو أن البسط والمقام تبادلا مكانيهما. البسط في الأعلى والمقام في الأسفل."
+    }
+  ],
+  "stages": [
+    {
+      "kind": "explanation",
+      "items": [
+        { "kind": "text", "body": "من السهل مقارنة كسرين لهما **المقام نفسه**: 5/8 أكبر من 3/8، لأن 5 قطع أكثر من 3 قطع من الحجم نفسه.\n\nعندما يختلف المقامان، وحّدهما أولاً باستعمال **الكسور المتكافئة**، ثم قارن بين البسطين." }
+      ]
+    },
+    {
+      "kind": "example",
+      "items": [
+        {
+          "kind": "example",
+          "problem": "أيّهما أكبر: 2/3 أم 3/4؟",
+          "steps": [
+            "مقام مشترك للعددين 3 و4 هو 12.",
+            "2/3 = 8/12 و3/4 = 9/12.",
+            "9 قطع أكثر من 8 قطع من الحجم نفسه."
+          ],
+          "answer": "3/4 هو الأكبر."
+        }
+      ]
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "kind": "question",
+          "prompt": "أيّهما أكبر: 1/4 أم 1/8؟",
+          "answer": { "kind": "choice", "options": ["1/4", "1/8", "هما متساويان"], "correct": [1] },
+          "hints": ["تخيّل كعكة مقطّعة إلى 4 قطع وأخرى مقطّعة إلى 8. أيّ القطعتين أكبر؟"],
+          "misconceptions": ["bigger-denominator"]
+        },
+        {
+          "kind": "question",
+          "prompt": "اكتب 2/5 بالمقام 10.",
+          "answer": { "kind": "fraction", "value": "4/10" },
+          "hints": ["5 × 2 = 10، فاضرب البسط في 2 أيضاً."]
+        }
+      ]
+    },
+    {
+      "kind": "assessment",
+      "items": [
+        {
+          "kind": "question",
+          "prompt": "اكتب 3/4 بالمقام 20.",
+          "answer": { "kind": "fraction", "value": "15/20" },
+          "criteria": ["c1"]
+        },
+        {
+          "kind": "question",
+          "prompt": "أيّهما أكبر: 3/5 أم 2/3؟",
+          "answer": { "kind": "choice", "options": ["3/5", "2/3", "هما متساويان"], "correct": [2] },
+          "criteria": ["c2"],
+          "feedback": { "correct": "3/5 = 9/15 و2/3 = 10/15." }
+        },
+        {
+          "kind": "question",
+          "prompt": "اشرح بكلماتك كيف تعرف أيّ الكسرين أكبر: 5/6 أم 7/9.",
+          "answer": {
+            "kind": "open",
+            "rubric": [
+              "يستعمل مقاماً مشتركاً، مثلاً 18: 5/6 = 15/18 و7/9 = 14/18.",
+              "يستنتج أن 5/6 هو الأكبر لأن 15 قطعة أكثر من 14 قطعة من الحجم نفسه."
+            ]
+          },
+          "criteria": ["c1", "c2"]
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "items": [
+        { "kind": "key_point", "body": "وحّد المقامين أولاً، ثم قارن بين البسطين." }
+      ]
+    }
+  ]
+}

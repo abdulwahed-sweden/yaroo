@@ -2,6 +2,20 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+Lessons in Swedish and Arabic.
+
+- The three sample lessons now also come in Swedish (`….sv`) and Arabic
+  (`….ar`), linked to the same Skolverket goals, with a book per language:
+  `math.fractions.sv` and `math.fractions.ar`.
+- Answers typed with Arabic-Indic digits (`٣/٤`, `٠٫٢`) are read like
+  `3/4` and `0.2`, in the terminal and in exported pages. Arabic text
+  answers are compared without diacritics and with common spelling variants
+  made equal.
+- How to translate a lesson: `docs/UNIT_FORMAT.md`, section 9.
+- `tests/languages.rs` keeps every translation in step with its original.
+
 ## 1.0.0 — 2026-12-21
 
 First stable release.

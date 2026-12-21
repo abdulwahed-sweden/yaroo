@@ -89,6 +89,7 @@ impl From<bool> for Verdict {
 impl AnswerKey {
     /// Checks one answer.
     pub fn check(&self, answer: &str) -> Checked {
+        let answer = western_digits(answer);
         let answer = answer.trim();
         if answer.is_empty() && !matches!(self, Self::Open { .. }) {
             return Checked::plain(Verdict::Unreadable);
@@ -220,11 +221,39 @@ fn parse_number(answer: &str, unit: Option<&str>) -> Option<f64> {
     text.parse::<f64>().ok().filter(|v| v.is_finite())
 }
 
+/// Turns Arabic-Indic digits (`٠`–`٩`, `۰`–`۹`) into `0`–`9`, the Arabic
+/// decimal separator `٫` into `.`, and the fraction slash `⁄` into `/`, so an
+/// answer typed on an Arabic keyboard is read like any other.
+pub fn western_digits(text: &str) -> String {
+    text.chars()
+        .map(|c| match c {
+            '\u{0660}'..='\u{0669}' => char::from(b'0' + (c as u32 - 0x0660) as u8),
+            '\u{06F0}'..='\u{06F9}' => char::from(b'0' + (c as u32 - 0x06F0) as u8),
+            '\u{066B}' => '.',
+            '\u{2044}' => '/',
+            other => other,
+        })
+        .collect()
+}
+
+/// Text for comparing words: single spaces, no final full stop, lower case.
+/// Arabic is also compared without diacritics or tatweel, and with the common
+/// spelling variants made equal (أ إ آ ٱ → ا, ة → ه, ى → ي).
 fn normalize_text(text: &str) -> String {
+    let text: String = text
+        .chars()
+        .filter(|c| !matches!(c, '\u{064B}'..='\u{065F}' | '\u{0670}' | '\u{0640}'))
+        .map(|c| match c {
+            'أ' | 'إ' | 'آ' | 'ٱ' => 'ا',
+            'ة' => 'ه',
+            'ى' => 'ي',
+            other => other,
+        })
+        .collect();
     text.split_whitespace()
         .collect::<Vec<_>>()
         .join(" ")
-        .trim_end_matches('.')
+        .trim_end_matches(['.', '\u{06D4}'])
         .to_lowercase()
 }
 
@@ -428,6 +457,36 @@ mod tests {
         assert_eq!(Fraction::parse("-3/4"), None);
         assert_eq!(Fraction::parse("3"), None);
         assert_eq!(Fraction::parse("999999/2"), None);
+    }
+
+    #[test]
+    fn arabic_input_is_read() {
+        let fraction = AnswerKey::Fraction {
+            value: "6/8".into(),
+            simplest: false,
+        };
+        assert_eq!(fraction.check("٦/٨").verdict, Verdict::Correct);
+        assert_eq!(fraction.check("۳/۵").verdict, Verdict::Incorrect);
+        let number = AnswerKey::Number {
+            value: 0.2,
+            tolerance: 0.0,
+            unit: Some("A".into()),
+        };
+        assert_eq!(number.check("٠٫٢").verdict, Verdict::Correct);
+        assert_eq!(number.check("0,2 A").verdict, Verdict::Correct);
+        let choice = AnswerKey::Choice {
+            options: vec!["a".into(), "b".into()],
+            correct: vec![2],
+        };
+        assert_eq!(choice.check("٢").verdict, Verdict::Correct);
+        let text = AnswerKey::Text {
+            accepted: vec!["دائرة مغلقة".into()],
+        };
+        for typed in ["دائرة مغلقة", "دائره مغلقه", "دَائِرَةٌ مُغْلَقَةٌ", "دائرة مغـلقة."]
+        {
+            assert_eq!(text.check(typed).verdict, Verdict::Correct, "{typed}");
+        }
+        assert_eq!(text.check("دائرة مفتوحة").verdict, Verdict::Incorrect);
     }
 
     #[test]

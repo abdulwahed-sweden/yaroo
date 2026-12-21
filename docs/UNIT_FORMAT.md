@@ -41,7 +41,7 @@ yaroo validate
 | :-- | :-- | :-- |
 | `id` | yes | Lower-case words joined by dots: `<subject>.<topic>.<concept>`. Allowed: `a-z`, `0-9`, `-`. |
 | `title` | yes | A short title for people. |
-| `version` | no | `1.0`, `1.1`, `2.0`, …: numbers joined by dots. Needed only to publish the unit with `yaroo edition publish`. See section 9. |
+| `version` | no | `1.0`, `1.1`, `2.0`, …: numbers joined by dots. Needed only to publish the unit with `yaroo edition publish`. See section 10. |
 | `subject` | yes | For example `math`, `science`, `swedish`. |
 | `language` | no (default `en`) | Language of the content: `en`, `sv`, `ar`, … Right-to-left languages are shown right to left, and read-aloud uses a voice for this language. |
 | `level` | no | Free text, for example `4-6` or `adult`. |
@@ -159,7 +159,46 @@ have several references, and several units may share one.
 - Curriculum references are copied from `yaroo curriculum show`, never typed.
 - After a published unit changes, its version is raised before it is shared.
 
-## 9. Versions and books
+## 9. Translations
+
+A lesson can be written in several languages. Each translation is its own
+unit file, and its id is the original id plus the language code:
+
+| Language | Id | File |
+| :-- | :-- | :-- |
+| English (the original) | `math.fractions.equivalent` | `units/math.fractions.equivalent.json` |
+| Arabic | `math.fractions.equivalent.ar` | `units/math.fractions.equivalent.ar.json` |
+| Swedish | `math.fractions.equivalent.sv` | `units/math.fractions.equivalent.sv.json` |
+
+Rules for a good translation:
+
+- Set `language` (`ar`, `sv`, …). Arabic is shown right to left and read aloud
+  with an Arabic voice.
+- Translate the words; keep what is checked the same: the same stages, the
+  same questions in the same order, the same correct choices, fractions and
+  numbers, the same criteria and misconception ids. For `text` answers,
+  list the accepted words of the new language.
+- Keep `curriculum_refs` exactly as they are: the code and the quoted official
+  text stay in the curriculum's own language (Swedish for Skolverket).
+- Point `prerequisites` at the translations in the same language, for example
+  `math.fractions.equivalent.ar`.
+- Translate every misconception, including the built-in fraction ones
+  (`additive`, `one-part-only`, `different-factors`,
+  `incomplete-simplification`, `inverted`), so that no English explanation
+  appears in the lesson.
+- Make one book per language, such as `math.fractions.ar`, and give learners
+  `yaroo next --book math.fractions.ar`.
+
+Progress is kept per unit, so each language version has its own state: a
+learner who understood the Arabic lesson is not marked in the Swedish one.
+A teacher can set the other with `yaroo progress set` if that fits.
+
+Learners may answer in their own script: Arabic-Indic digits (`٣/٤`, `٠٫٢`)
+are read as `3/4` and `0.2`, a decimal comma (`0,2`) is accepted, and Arabic
+words are compared without diacritics and with common spelling variants made
+equal (أ/إ/آ and ا, ة and ه, ى and ي).
+
+## 10. Versions and books
 
 **Version.** Add `"version": "1.0"` when a unit is ready to share, and run
 `yaroo edition publish <unit>`. The exact content is then frozen in

@@ -57,6 +57,11 @@ can open, copy and back up.
 
 ## 3. For learners
 
+The sample lessons come in English, Swedish and Arabic. The Swedish and Arabic
+ones end in `.sv` and `.ar`, for example `math.fractions.equivalent.ar`, and
+each language has its own book (`yaroo book list`). You can type answers with
+Arabic digits (`٣/٤`) or a decimal comma (`0,2`).
+
 **See the lessons:**
 
 ```bash
@@ -215,7 +220,7 @@ publish it anywhere.
 ## 6. Books, versions and the offline site
 
 **Books.** A book collects lessons in teaching order, in sections. It is one
-JSON file in `books/` (see [Unit format](UNIT_FORMAT.md), section 9):
+JSON file in `books/` (see [Unit format](UNIT_FORMAT.md), section 10):
 
 ```bash
 yaroo book list

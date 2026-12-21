@@ -60,3 +60,7 @@ the program for Windows, macOS and Linux, and attaches the archives,
 1. Copy a file from `units/`, rename it to `<new id>.json`.
 2. Follow [docs/UNIT_FORMAT.md](docs/UNIT_FORMAT.md).
 3. Run `cargo run -- validate` until it reports no errors and no warnings.
+
+To translate a lesson, follow section 9 of the unit format. Translations of
+the samples must keep the same questions and answers as the original;
+`tests/languages.rs` checks this.

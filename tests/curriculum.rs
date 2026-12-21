@@ -122,7 +122,7 @@ fn coverage_shows_covered_and_open_targets() {
     assert!(md.contains("| 4-6 | 1 of 3 |"));
     assert!(md.contains("| 7-9 | 0 of 1 |"));
     assert!(md.contains(
-        "  - `GRGRMAT01/4-6/taluppfattning-och-tals-anvandning/1` → `math.fractions.compare`, `math.fractions.equivalent`"
+        "  - `GRGRMAT01/4-6/taluppfattning-och-tals-anvandning/1` → `math.fractions.compare`, `math.fractions.compare.ar`, `math.fractions.compare.sv`, `math.fractions.equivalent`, `math.fractions.equivalent.ar`, `math.fractions.equivalent.sv`"
     ));
     assert!(md.contains("  - `GRGRMAT01/4-6/algebra/1` → no unit yet"));
 

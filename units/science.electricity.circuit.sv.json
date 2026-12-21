@@ -1,0 +1,124 @@
+{
+  "id": "science.electricity.circuit.sv",
+  "version": "1.0",
+  "title": "Ström, spänning och resistans",
+  "subject": "science",
+  "language": "sv",
+  "level": "7-9",
+  "estimated_minutes": 40,
+  "objective": "Förklara ström, spänning och resistans i en sluten krets med hjälp av en modell, och ange enheten för varje storhet.",
+  "success_criteria": [
+    { "id": "c1", "statement": "Förklarar de tre storheterna med en modell, till exempel en vattenmodell." },
+    { "id": "c2", "statement": "Anger rätt enhet för varje storhet." },
+    { "id": "c3", "statement": "Förklarar varför en krets måste vara sluten." }
+  ],
+  "curriculum_refs": [
+    {
+      "source": "skolverket",
+      "code": "GRGRFYS01/7-9/fysiken-i-naturen-och-samhallet/8",
+      "text": "Sambandet mellan elektricitet och magnetism samt mellan ström och spänning i elektriska kretsar. Hur kretsarna kan användas i elektrisk utrustning."
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "current-used-up",
+      "belief": "Strömmen förbrukas i lampan.",
+      "correction": "Strömmen är lika stor före och efter lampan. Det är energi som omvandlas i lampan, inte ström."
+    },
+    {
+      "id": "battery-stores-current",
+      "belief": "Ett batteri är fullt av ström.",
+      "correction": "Ett batteri ger en spänning som driver laddningar runt en sluten krets. Laddningarna finns redan i ledningarna."
+    }
+  ],
+  "stages": [
+    {
+      "kind": "intro",
+      "items": [
+        { "kind": "text", "body": "När du tänder en lampa händer något i hela kretsen på samma gång. I det här avsnittet lär du dig tre ord som beskriver det: **ström**, **spänning** och **resistans**." }
+      ]
+    },
+    {
+      "kind": "explanation",
+      "items": [
+        { "kind": "text", "body": "**Spänning** (volt, V) är det som driver laddningarna runt i kretsen; batteriet ger spänningen. **Ström** (ampere, A) är hur mycket laddning som passerar en punkt varje sekund. **Resistans** (ohm, Ω) beskriver hur mycket en komponent bromsar strömmen.\n\nEn **vattenmodell** kan hjälpa: spänningen är som trycket från en pump, strömmen är som vattenflödet och resistansen är som ett smalt rör. Alla modeller har begränsningar: i en riktig ledning finns laddningarna redan överallt och börjar röra sig samtidigt.\n\nStröm går bara i en **sluten krets**. Om kretsen bryts någonstans upphör strömmen överallt." },
+        { "kind": "key_point", "body": "Spänningen driver, strömmen flyter, resistansen bromsar." }
+      ]
+    },
+    {
+      "kind": "example",
+      "items": [
+        {
+          "kind": "example",
+          "problem": "En lampa är kopplad till ett batteri på 4,5 V. En sladd lossnar i ena änden av batteriet. Vad händer?",
+          "steps": [
+            "Kretsen är inte längre sluten.",
+            "Utan en sluten krets kan ingen ström gå.",
+            "Lampan får ingen energi."
+          ],
+          "answer": "Lampan slocknar direkt."
+        }
+      ]
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "kind": "question",
+          "prompt": "Vilken enhet används för spänning?",
+          "answer": { "kind": "choice", "options": ["ampere", "volt", "ohm"], "correct": [2] },
+          "hints": ["Batterier är märkta med den här enheten."],
+          "feedback": { "correct": "Spänning mäts i volt, V.", "incorrect": "Ampere är enheten för ström och ohm är enheten för resistans." }
+        },
+        {
+          "kind": "question",
+          "prompt": "Strömmen före en lampa är 0,2 A. Hur stor är strömmen efter lampan, i ampere?",
+          "answer": { "kind": "number", "value": 0.2, "unit": "A" },
+          "hints": ["Förbrukas laddningarna i lampan?"],
+          "feedback": { "correct": "Strömmen är lika stor före och efter lampan." },
+          "misconceptions": ["current-used-up"]
+        }
+      ]
+    },
+    {
+      "kind": "assessment",
+      "items": [
+        {
+          "kind": "question",
+          "prompt": "Vilken storhet mäts i ohm?",
+          "answer": { "kind": "choice", "options": ["Ström", "Spänning", "Resistans"], "correct": [3] },
+          "criteria": ["c2"]
+        },
+        {
+          "kind": "question",
+          "prompt": "Vilken sorts krets behövs för att ström ska gå? (två ord)",
+          "answer": {
+            "kind": "text",
+            "accepted": ["sluten krets", "en sluten krets", "sluten strömkrets", "en sluten strömkrets", "stängd krets", "en stängd krets"]
+          },
+          "criteria": ["c3"]
+        },
+        {
+          "kind": "question",
+          "prompt": "Använd en modell för att förklara vad ström, spänning och resistans är, och varför en krets måste vara sluten.",
+          "answer": {
+            "kind": "open",
+            "rubric": [
+              "Spänning som det som driver, ström som flödet och resistans som det som bromsar, med en namngiven modell.",
+              "En sluten krets behövs för att laddningarna ska kunna röra sig hela vägen runt."
+            ]
+          },
+          "criteria": ["c1", "c3"]
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "items": [
+        { "kind": "key_point", "body": "Spänningen (V) driver, strömmen (A) flyter och resistansen (Ω) bromsar." },
+        { "kind": "key_point", "body": "Strömmen förbrukas inte; energi omvandlas i komponenterna." },
+        { "kind": "key_point", "body": "Ingen sluten krets, ingen ström." }
+      ]
+    }
+  ]
+}

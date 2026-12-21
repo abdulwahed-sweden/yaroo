@@ -1,0 +1,10 @@
+{
+  "id": "math.fractions.ar",
+  "title": "الكسور",
+  "description": "من كسور تبدو مختلفة لكنها متساوية، إلى معرفة أيّ الكسرين أكبر.",
+  "language": "ar",
+  "sections": [
+    { "title": "قيم متساوية", "units": ["math.fractions.equivalent.ar"] },
+    { "title": "المقارنة", "units": ["math.fractions.compare.ar"] }
+  ]
+}

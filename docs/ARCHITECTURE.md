@@ -148,6 +148,9 @@ leaves half a file. All files are pretty-printed JSON that a person can read.
 - `tests/library.rs` covers books, `next --book`, the edition rules,
   fingerprints in sessions, and the site (every link resolves, nothing loads
   from the network).
+- `tests/languages.rs` checks that every translation of a sample teaches
+  and checks the same as the original, and runs Arabic and Swedish lessons
+  with Arabic digits and a decimal comma.
 - `tests/voice.rs` covers spoken answers (confirmed, corrected, failed),
   the tutor hearing speech, the real program with stand-in speak and listen
   commands, and the export page's accessibility markup.

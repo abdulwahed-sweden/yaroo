@@ -1,0 +1,154 @@
+{
+  "id": "math.fractions.equivalent.sv",
+  "version": "1.0",
+  "title": "Likvärdiga bråk",
+  "subject": "math",
+  "language": "sv",
+  "level": "4-6",
+  "estimated_minutes": 25,
+  "objective": "Hitta bråk som har samma värde genom att multiplicera eller dividera täljaren och nämnaren med samma tal.",
+  "success_criteria": [
+    { "id": "c1", "statement": "Förklarar varför värdet inte ändras när täljaren och nämnaren multipliceras med samma tal." },
+    { "id": "c2", "statement": "Hittar en saknad täljare eller nämnare i två likvärdiga bråk." },
+    { "id": "c3", "statement": "Skriver ett bråk i enklaste form." }
+  ],
+  "curriculum_refs": [
+    {
+      "source": "skolverket",
+      "code": "GRGRMAT01/4-6/taluppfattning-och-tals-anvandning/1",
+      "text": "Rationella tal, däribland negativa tal, och deras egenskaper samt hur talen kan delas upp och användas."
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "additive",
+      "belief": "Man får ett likvärdigt bråk genom att addera samma tal till täljaren och nämnaren.",
+      "correction": "Addition ändrar värdet: 1/2 är inte samma sak som 2/3. Multiplicera eller dividera i stället båda delarna med samma tal."
+    },
+    {
+      "id": "one-part-only",
+      "belief": "Om man bara ändrar nämnaren behåller bråket sitt värde.",
+      "correction": "Om du dubblar nämnaren måste du dubbla täljaren också. Annars blir bitarna mindre medan du har lika många."
+    },
+    {
+      "id": "different-factors",
+      "belief": "Man kan multiplicera täljaren med ett tal och nämnaren med ett annat.",
+      "correction": "Det ser ut som att täljaren och nämnaren multiplicerades med olika tal. Använd samma tal för båda."
+    },
+    {
+      "id": "incomplete-simplification",
+      "belief": "Det räcker alltid att förkorta en gång.",
+      "correction": "Fortsätt förkorta tills täljaren och nämnaren inte har någon gemensam faktor utom 1."
+    },
+    {
+      "id": "inverted",
+      "belief": "Det spelar ingen roll vilket tal som står överst.",
+      "correction": "Det ser ut som att täljaren och nämnaren bytte plats. Täljaren står överst och nämnaren underst."
+    }
+  ],
+  "stages": [
+    {
+      "kind": "intro",
+      "items": [
+        { "kind": "text", "body": "Dela en pizza i 2 lika stora bitar och ät 1. Dela sedan en annan pizza i 4 lika stora bitar och ät 2. Åt du mer pizza andra gången?\n\nNej! **1/2** och **2/4** är lika mycket. Bråk som visar lika mycket kallas **likvärdiga bråk**." }
+      ]
+    },
+    {
+      "kind": "explanation",
+      "items": [
+        { "kind": "text", "body": "**Nämnaren** (talet under strecket) visar hur många lika stora delar det hela är delat i. **Täljaren** (talet över strecket) visar hur många delar du har.\n\nOm du delar varje bit i 3 mindre bitar får du 3 gånger så många bitar, och du har också 3 gånger så många av dem. Därför kan du **multiplicera täljaren och nämnaren med samma tal** utan att värdet ändras. Det kallas att **förlänga** bråket.\n\nDet fungerar också baklänges: du kan **dividera täljaren och nämnaren med samma tal**. Det kallas att **förkorta**. När båda inte längre kan delas med samma heltal (utom 1) är bråket i **enklaste form**." },
+        { "kind": "key_point", "body": "Gör samma sak med täljaren och nämnaren: multiplicera båda, eller dividera båda, med samma tal." }
+      ]
+    },
+    {
+      "kind": "example",
+      "items": [
+        {
+          "kind": "example",
+          "problem": "Fyll i det som saknas: 2/3 = ?/12",
+          "steps": [
+            "Nämnaren gick från 3 till 12. Det är att multiplicera med 4.",
+            "Gör samma sak med täljaren: 2 · 4 = 8."
+          ],
+          "answer": "2/3 = 8/12"
+        },
+        {
+          "kind": "example",
+          "problem": "Skriv 12/18 i enklaste form.",
+          "steps": [
+            "Både 12 och 18 går att dela med 6.",
+            "12 / 6 = 2 och 18 / 6 = 3.",
+            "2 och 3 har ingen gemensam faktor utom 1, så vi slutar där."
+          ],
+          "answer": "12/18 = 2/3"
+        }
+      ]
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "kind": "question",
+          "prompt": "Vilket bråk är likvärdigt med 1/2?",
+          "answer": { "kind": "choice", "options": ["2/3", "3/6", "1/4"], "correct": [2] },
+          "hints": ["Multiplicera täljaren och nämnaren i 1/2 med 3."],
+          "feedback": { "correct": "1 · 3 = 3 och 2 · 3 = 6.", "incorrect": "Titta på varje alternativ: är täljaren precis hälften av nämnaren?" },
+          "misconceptions": ["additive"]
+        },
+        {
+          "kind": "question",
+          "prompt": "Fyll i det som saknas: 3/4 = ?/8. Skriv hela bråket.",
+          "answer": { "kind": "fraction", "value": "6/8" },
+          "hints": ["Vad ska du multiplicera 4 med för att få 8?", "Multiplicera täljaren med samma tal."],
+          "feedback": { "correct": "Nämnaren dubblades, så täljaren dubblas också." }
+        },
+        {
+          "kind": "question",
+          "prompt": "Skriv 6/9 i enklaste form.",
+          "answer": { "kind": "fraction", "value": "2/3", "simplest": true },
+          "hints": ["Vilket tal går att dela både 6 och 9 med?"]
+        }
+      ]
+    },
+    {
+      "kind": "assessment",
+      "items": [
+        {
+          "kind": "question",
+          "prompt": "Fyll i det som saknas: 2/5 = ?/15. Skriv hela bråket.",
+          "answer": { "kind": "fraction", "value": "6/15" },
+          "criteria": ["c2"]
+        },
+        {
+          "kind": "question",
+          "prompt": "Skriv 8/12 i enklaste form.",
+          "answer": { "kind": "fraction", "value": "2/3", "simplest": true },
+          "criteria": ["c3"]
+        },
+        {
+          "kind": "question",
+          "prompt": "Varför är 3/5 lika med 6/10? Välj den bästa förklaringen.",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              "För att 3 + 3 = 6 och 5 + 5 = 10.",
+              "För att täljaren och nämnaren båda multipliceras med 2, så bitarna blir hälften så stora men du har dubbelt så många.",
+              "För att 10 är större än 5."
+            ],
+            "correct": [2]
+          },
+          "criteria": ["c1"],
+          "misconceptions": ["additive"]
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "items": [
+        { "kind": "key_point", "body": "Likvärdiga bråk visar lika mycket." },
+        { "kind": "key_point", "body": "Multiplicera eller dividera täljaren och nämnaren med samma tal." },
+        { "kind": "key_point", "body": "Enklaste form: täljaren och nämnaren har ingen gemensam faktor utom 1." }
+      ]
+    }
+  ]
+}

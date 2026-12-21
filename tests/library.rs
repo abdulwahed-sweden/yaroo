@@ -233,7 +233,12 @@ fn site_is_linked_and_offline() {
 
     let page = |path: &str| &files.iter().find(|f| f.path == path).unwrap().content;
     let index = page("index.html");
-    assert!(index.contains("1 book · 3 units"), "{index}");
+    let summary = format!(
+        "{} books · {} units",
+        shelf.books.len(),
+        library.units.len()
+    );
+    assert!(index.contains(&summary), "{index}");
     assert!(index.contains("href=\"books/math.fractions.html\""));
     assert!(index.contains("href=\"units/science.electricity.circuit.html\""));
     let book = page("books/math.fractions.html");

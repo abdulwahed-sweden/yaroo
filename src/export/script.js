@@ -1,6 +1,19 @@
 // Yaroo offline answer checker. Mirrors the rules in src/answer.rs.
 (function () {
-  function norm(t) { return t.trim().split(/\s+/).join(" ").replace(/\.+$/, "").toLowerCase(); }
+  // Arabic-Indic digits, the Arabic decimal separator and the fraction slash
+  // become 0-9, "." and "/" (western_digits in answer.rs).
+  function digits(t) {
+    return t.replace(/[\u0660-\u0669]/g, function (c) { return String(c.charCodeAt(0) - 0x0660); })
+      .replace(/[\u06F0-\u06F9]/g, function (c) { return String(c.charCodeAt(0) - 0x06F0); })
+      .replace(/\u066B/g, ".").replace(/\u2044/g, "/");
+  }
+  // Words compared without Arabic diacritics or tatweel, with common Arabic
+  // spelling variants made equal (normalize_text in answer.rs).
+  function norm(t) {
+    return t.replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+      .replace(/[\u0623\u0625\u0622\u0671]/g, "\u0627").replace(/\u0629/g, "\u0647").replace(/\u0649/g, "\u064A")
+      .trim().split(/\s+/).join(" ").replace(/[.\u06D4]+$/, "").toLowerCase();
+  }
   function frac(t) {
     var m = /^\s*(\d+)\s*\/\s*(\d+)\s*$/.exec(t);
     return m && +m[2] > 0 ? [+m[1], +m[2]] : null;
@@ -15,7 +28,7 @@
       return picked.sort().join(",") === want ? "correct" : "incorrect";
     }
     var field = form.querySelector("[name=answer]");
-    var value = field ? field.value : "";
+    var value = field ? digits(field.value) : "";
     if (key.kind === "open") return "review";
     if (!value.trim()) return "unreadable";
     if (key.kind === "number") {

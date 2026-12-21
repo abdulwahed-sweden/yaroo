@@ -19,6 +19,7 @@ JSON files and Rust code.
 | **Version** | `Unit::version` | A unit's version number such as `1.0`, raised whenever published content changes. |
 | **Fingerprint** | `Unit::fingerprint` | A SHA-256 code computed from a unit's content. Equal content, equal fingerprint. |
 | **Edition** | `Edition` | One published version of a unit, frozen in `editions/<unit>/<version>.json`. Never changes. |
+| **Translation** | (a unit) | The same lesson in another language, with the id `<original id>.<language>`, for example `math.fractions.equivalent.ar`. Same questions and answers, own progress. |
 | **Book** | `Book` | Units collected in teaching order, in sections. One JSON file in `books/`. |
 | **Section** | `Section` | A titled part of a book with units in order. |
 | **Shelf** | `Shelf` | All books in the books folder. |

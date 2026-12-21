@@ -1,0 +1,126 @@
+{
+  "id": "math.fractions.compare.sv",
+  "version": "1.0",
+  "title": "Jämföra bråk",
+  "subject": "math",
+  "language": "sv",
+  "level": "4-6",
+  "estimated_minutes": 20,
+  "objective": "Avgöra vilket av två bråk som är störst genom att ge dem samma nämnare.",
+  "success_criteria": [
+    { "id": "c1", "statement": "Skriver om två bråk med gemensam nämnare." },
+    { "id": "c2", "statement": "Väljer det större bråket och förklarar varför." }
+  ],
+  "curriculum_refs": [
+    {
+      "source": "skolverket",
+      "code": "GRGRMAT01/4-6/taluppfattning-och-tals-anvandning/1",
+      "text": "Rationella tal, däribland negativa tal, och deras egenskaper samt hur talen kan delas upp och användas."
+    }
+  ],
+  "prerequisites": ["math.fractions.equivalent.sv"],
+  "misconceptions": [
+    {
+      "id": "bigger-denominator",
+      "belief": "En större nämnare betyder ett större bråk.",
+      "correction": "En större nämnare betyder att det hela är delat i fler bitar, så varje bit är mindre: 1/8 är mindre än 1/4."
+    },
+    {
+      "id": "additive",
+      "belief": "Man får ett likvärdigt bråk genom att addera samma tal till täljaren och nämnaren.",
+      "correction": "Addition ändrar värdet. Multiplicera täljaren och nämnaren med samma tal."
+    },
+    {
+      "id": "one-part-only",
+      "belief": "Det räcker att ändra nämnaren när man gör liknämnigt.",
+      "correction": "När du multiplicerar nämnaren med ett tal måste du multiplicera täljaren med samma tal."
+    },
+    {
+      "id": "different-factors",
+      "belief": "Man kan multiplicera täljaren med ett tal och nämnaren med ett annat.",
+      "correction": "Det ser ut som att täljaren och nämnaren multiplicerades med olika tal. Använd samma tal för båda."
+    },
+    {
+      "id": "inverted",
+      "belief": "Det spelar ingen roll vilket tal som står överst.",
+      "correction": "Det ser ut som att täljaren och nämnaren bytte plats. Täljaren står överst och nämnaren underst."
+    }
+  ],
+  "stages": [
+    {
+      "kind": "explanation",
+      "items": [
+        { "kind": "text", "body": "Det är lätt att jämföra bråk med **samma nämnare**: 5/8 är mer än 3/8, eftersom 5 bitar är mer än 3 lika stora bitar.\n\nNär nämnarna är olika gör du först bråken **liknämniga** med hjälp av **likvärdiga bråk**. Sedan jämför du täljarna." }
+      ]
+    },
+    {
+      "kind": "example",
+      "items": [
+        {
+          "kind": "example",
+          "problem": "Vilket är störst: 2/3 eller 3/4?",
+          "steps": [
+            "En gemensam nämnare för 3 och 4 är 12.",
+            "2/3 = 8/12 och 3/4 = 9/12.",
+            "9 bitar är mer än 8 lika stora bitar."
+          ],
+          "answer": "3/4 är störst."
+        }
+      ]
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "kind": "question",
+          "prompt": "Vilket är störst: 1/4 eller 1/8?",
+          "answer": { "kind": "choice", "options": ["1/4", "1/8", "De är lika stora"], "correct": [1] },
+          "hints": ["Tänk dig en tårta delad i 4 bitar och en annan delad i 8. Vilken bit är störst?"],
+          "misconceptions": ["bigger-denominator"]
+        },
+        {
+          "kind": "question",
+          "prompt": "Skriv 2/5 med nämnaren 10.",
+          "answer": { "kind": "fraction", "value": "4/10" },
+          "hints": ["5 · 2 = 10, så multiplicera täljaren med 2 också."]
+        }
+      ]
+    },
+    {
+      "kind": "assessment",
+      "items": [
+        {
+          "kind": "question",
+          "prompt": "Skriv 3/4 med nämnaren 20.",
+          "answer": { "kind": "fraction", "value": "15/20" },
+          "criteria": ["c1"]
+        },
+        {
+          "kind": "question",
+          "prompt": "Vilket är störst: 3/5 eller 2/3?",
+          "answer": { "kind": "choice", "options": ["3/5", "2/3", "De är lika stora"], "correct": [2] },
+          "criteria": ["c2"],
+          "feedback": { "correct": "3/5 = 9/15 och 2/3 = 10/15." }
+        },
+        {
+          "kind": "question",
+          "prompt": "Förklara med egna ord hur du vet vilket bråk som är störst: 5/6 eller 7/9.",
+          "answer": {
+            "kind": "open",
+            "rubric": [
+              "Använder en gemensam nämnare, till exempel 18: 5/6 = 15/18 och 7/9 = 14/18.",
+              "Drar slutsatsen att 5/6 är störst eftersom 15 bitar är mer än 14 lika stora bitar."
+            ]
+          },
+          "criteria": ["c1", "c2"]
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "items": [
+        { "kind": "key_point", "body": "Gör bråken liknämniga först, jämför sedan täljarna." }
+      ]
+    }
+  ]
+}
