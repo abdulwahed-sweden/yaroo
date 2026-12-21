@@ -10,11 +10,13 @@ parents and learners use one small program to:
 - **export** a lesson as one HTML page that works on any phone without internet;
 - **hand a lesson to any AI assistant** with a ready-made prompt;
 - **collect lessons into books** and publish the whole library as an offline
-  website.
+  website;
+- **chat with an optional AI tutor** that runs on your own computer.
 
 No account, no server, no database, no API key. Everything is plain files on
 your own computer. The internet is needed only to import an official
-curriculum, once.
+curriculum, once. The AI tutor is optional and uses a model on your own
+computer.
 
 ## Quick start
 
@@ -58,6 +60,9 @@ every command.
 | `yaroo edition publish <unit>` | Freeze the lesson's current version so it never changes |
 | `yaroo edition list [unit]` | List published versions |
 | `yaroo site` | Build the whole library as an offline website (a folder of HTML files) |
+| `yaroo tutor start <unit>` | Learn by chatting with an AI tutor on your own computer (optional) |
+| `yaroo tutor notes` | Read the tutor's notes for the teacher (never counted as evidence) |
+| `yaroo tutor check` | Check that the local AI server answers |
 | `yaroo review` | Read and judge written answers that wait for a teacher |
 | `yaroo group create <name>` | Create a group of learners, for example a class |
 | `yaroo group add <group> <learner>...` | Put learners in a group (`remove` takes them out) |
@@ -105,6 +110,23 @@ yaroo edition publish math.fractions.equivalent
 yaroo site -o site
 ```
 
+## Optional AI tutor
+
+If you run a language model on your own computer with a server that speaks the
+OpenAI-compatible API, such as [llama.cpp](https://github.com/ggml-org/llama.cpp)
+or [Ollama](https://ollama.com), a learner can chat with a tutor that knows
+the lesson:
+
+```bash
+llama-server -m model.gguf --port 8080        # or: ollama serve
+yaroo tutor start math.fractions.equivalent   # Ollama: add --url http://localhost:11434/v1
+```
+
+At the end the tutor writes a note for the teacher with a suggested state.
+The note **never changes progress**: only `yaroo learn` and the teacher do.
+Servers that are not on your computer are refused unless you add
+`--allow-remote`. The learner's name is never sent.
+
 ## Official curricula
 
 Yaroo can download the official Swedish curriculum from Skolverket's open API
@@ -133,7 +155,9 @@ yaroo coverage --subject GRGRMAT01 --span 4-6
 
 Learner data is kept in `yaroo-data/` on your own computer and is ignored by
 Git. Exported pages and the site record nothing. Lesson packs contain the lesson only,
-never learner data.
+never learner data. The AI tutor sends the lesson and what the learner types to
+the AI server you choose (normally on your own computer), never the learner's
+name or progress.
 
 ## License
 

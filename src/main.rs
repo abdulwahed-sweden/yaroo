@@ -4,6 +4,7 @@ use std::collections::BTreeMap;
 use std::io;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
+use std::time::Duration;
 
 use anyhow::{Context, Result, bail};
 use clap::{Parser, Subcommand};
@@ -16,6 +17,7 @@ use yaroo::progress::{
 };
 use yaroo::report::{Format, LearnerReport};
 use yaroo::store::Store;
+use yaroo::tutor::{self, Endpoint, TutorNote};
 use yaroo::unit::{Level, Library, validate};
 use yaroo::{clock, export, lesson, pack, report, review, site};
 
@@ -96,6 +98,9 @@ enum Command {
         #[arg(long, default_value = "Yaroo library")]
         title: String,
     },
+    /// Talk with an optional AI tutor on your own computer (llama.cpp, Ollama, …).
+    #[command(subcommand)]
+    Tutor(TutorCommand),
     /// Show a learner's progress, or set a state by hand.
     Progress {
         #[arg(long, short, global = true)]
@@ -173,6 +178,69 @@ enum BookCommand {
         #[arg(long, short)]
         learner: Option<String>,
     },
+}
+
+#[derive(Debug, Subcommand)]
+enum TutorCommand {
+    /// Learn a unit by chatting with the AI tutor. Its report is kept as a
+    /// note for the teacher and never changes progress.
+    Start {
+        unit: String,
+        #[arg(long, short)]
+        learner: Option<String>,
+        #[command(flatten)]
+        server: ServerArgs,
+    },
+    /// Check that the AI server answers, and list its models.
+    Check {
+        #[command(flatten)]
+        server: ServerArgs,
+    },
+    /// Read the tutor's notes: suggestions for the teacher, not evidence.
+    Notes {
+        #[arg(long, short, conflicts_with = "group")]
+        learner: Option<String>,
+        #[arg(long, short)]
+        group: Option<String>,
+        /// Also print each conversation.
+        #[arg(long)]
+        conversation: bool,
+    },
+}
+
+/// Where the AI server is. The key, if one is needed, is read only from the
+/// environment variable `YAROO_TUTOR_KEY` and never stored.
+#[derive(Debug, clap::Args)]
+struct ServerArgs {
+    /// Base address of an OpenAI-compatible server. Ollama: http://localhost:11434/v1
+    #[arg(long, env = "YAROO_TUTOR_URL", default_value = tutor::DEFAULT_URL)]
+    url: String,
+    /// Model name. Default: the server's first model.
+    #[arg(long, env = "YAROO_TUTOR_MODEL")]
+    model: Option<String>,
+    /// Allow a server that is not on this computer. The learner's messages
+    /// are then sent over the network.
+    #[arg(long)]
+    allow_remote: bool,
+    /// Seconds to wait for one answer.
+    #[arg(long, default_value_t = 300)]
+    timeout: u64,
+}
+
+impl ServerArgs {
+    fn endpoint(self) -> Result<Endpoint> {
+        let endpoint = Endpoint::new(&self.url)?
+            .with_model(self.model)
+            .with_key(std::env::var("YAROO_TUTOR_KEY").ok())
+            .with_timeout(Duration::from_secs(self.timeout.max(1)));
+        if !endpoint.is_local() && !self.allow_remote {
+            bail!(
+                "{} is not on this computer, so the learner's messages would leave it. If that is intended (for example a school server), add --allow-remote",
+                endpoint.url()
+            );
+        }
+        Ok(endpoint)
+    }
 }
 
 #[derive(Debug, Subcommand)]
@@ -616,6 +684,94 @@ fn run(cli: Cli) -> Result<ExitCode> {
                 index.display()
             );
         }
+        Command::Tutor(TutorCommand::Check { server }) => {
+            let endpoint = server.endpoint()?;
+            let models = endpoint.models()?;
+            println!("The AI server at {} answers.", endpoint.url());
+            if models.is_empty() {
+                println!("It offers no model yet; load one first.");
+            }
+            for model in &models {
+                println!("  model: {model}");
+            }
+            if !endpoint.is_local() {
+                println!("Note: this server is not on this computer.");
+            }
+        }
+        Command::Tutor(TutorCommand::Start {
+            unit,
+            learner,
+            server,
+        }) => {
+            let library = Library::load(&cli.units)?;
+            let unit = library.find(&unit)?;
+            let learner = store.learner(&pick_learner(&store, learner)?)?;
+            let mut endpoint = server.endpoint()?;
+            let model = endpoint.choose_model()?;
+            println!(
+                "Hello {}! Your tutor today is {model}.",
+                learner.display_name
+            );
+            println!(
+                "The tutor is a computer program and can be wrong. Do not share personal details."
+            );
+            println!(
+                "Type {} when you are done. The conversation is saved on this computer for your teacher.",
+                tutor::END_COMMAND
+            );
+            if !endpoint.is_local() {
+                println!("Your messages are sent to {}.", endpoint.url());
+            }
+            let started_at = clock::now();
+            let stdin = io::stdin();
+            let conversation =
+                tutor::run(unit, &mut endpoint, &mut stdin.lock(), &mut io::stdout())?;
+            if conversation.learner_messages() == 0 {
+                println!("Nothing was said, so nothing was saved.");
+                return Ok(ExitCode::SUCCESS);
+            }
+            let note = TutorNote {
+                learner: learner.id.clone(),
+                unit: unit.id.clone(),
+                unit_version: unit.version.clone(),
+                unit_fingerprint: unit.fingerprint(),
+                model,
+                started_at,
+                finished_at: clock::now(),
+                suggested_state: conversation
+                    .report
+                    .as_deref()
+                    .and_then(tutor::suggested_state),
+                messages: conversation.messages,
+                report: conversation.report,
+            };
+            store.record_tutor_note(&note)?;
+            println!(
+                "Saved a note for your teacher. Your progress has not changed: to record what you understood, run `yaroo learn {}`.",
+                unit.id
+            );
+        }
+        Command::Tutor(TutorCommand::Notes {
+            learner,
+            group,
+            conversation,
+        }) => {
+            let (_, learners) = select_learners(&store, learner, group)?;
+            let mut shown = 0;
+            for learner in &learners {
+                for note in store.tutor_notes(&learner.id)? {
+                    shown += 1;
+                    print_tutor_note(learner, &note, conversation);
+                }
+            }
+            if shown == 0 {
+                println!("No tutor notes yet. A learner makes one with: yaroo tutor start <unit>");
+            } else {
+                println!(
+                    "Tutor notes are suggestions, not evidence. If you agree, record a state with: yaroo progress set <unit> <state> -l <learner> --note \"...\""
+                );
+            }
+        }
         Command::Progress {
             learner,
             action: None,
@@ -651,6 +807,13 @@ fn run(cli: Cli) -> Result<ExitCode> {
             if waiting > 0 {
                 println!(
                     "\n{waiting} open answer(s) are waiting for review. Run: yaroo review --learner {}",
+                    learner.id
+                );
+            }
+            let notes = store.tutor_notes(&learner.id)?.len();
+            if notes > 0 {
+                println!(
+                    "\n{notes} tutor note(s), not counted as evidence. Read them with: yaroo tutor notes --learner {}",
                     learner.id
                 );
             }
@@ -838,6 +1001,40 @@ fn select_learners(
         return Ok((group.display_name, learners));
     }
     Ok(("All learners".to_owned(), store.learners()?))
+}
+
+fn print_tutor_note(learner: &Learner, note: &TutorNote, conversation: bool) {
+    let version = note
+        .unit_version
+        .as_deref()
+        .map(|v| format!(" v{v}"))
+        .unwrap_or_default();
+    println!(
+        "## {} · {}{version} · {} · {}",
+        learner.display_name,
+        note.unit,
+        note.finished_at.get(..10).unwrap_or(&note.finished_at),
+        note.model
+    );
+    if let Some(state) = note.suggested_state {
+        println!("Suggested state: {} (not applied)", state.name());
+    }
+    match &note.report {
+        Some(report) => println!("{}\n", report.trim()),
+        None => println!("(no report)\n"),
+    }
+    if conversation {
+        for message in &note.messages {
+            let who = match message.role {
+                tutor::Role::Assistant => "Tutor",
+                tutor::Role::User if message.content.starts_with("[Yaroo]") => continue,
+                tutor::Role::User => "Learner",
+                tutor::Role::System => continue,
+            };
+            println!("{who}: {}", message.content.trim());
+        }
+        println!();
+    }
 }
 
 /// Uses the given learner, or the only learner if there is exactly one.

@@ -6,6 +6,7 @@
 //!   progress/<learner>.json          the learner's state in each unit
 //!   sessions/<learner>/<time>-<unit>.json   one file per recorded session
 //!   groups/<group>.json              a named list of learner ids
+//!   tutor/<learner>/<time>-<unit>.json      one AI tutor note (never evidence)
 //! ```
 
 use std::fs;
@@ -21,6 +22,7 @@ use crate::progress::{
     AnswerRecord, Group, Learner, Override, Progress, Review, Session, Source, State,
     learner_id_from_name, state_from_evidence,
 };
+use crate::tutor::TutorNote;
 
 /// The data folder.
 #[derive(Debug, Clone)]
@@ -161,6 +163,35 @@ impl Store {
             .into_iter()
             .map(|path| read_json(&path).map(|session| (path, session)))
             .collect()
+    }
+
+    fn tutor_dir(&self, id: &str) -> PathBuf {
+        self.root.join("tutor").join(id)
+    }
+
+    /// Saves a tutor note. Progress is not touched: a note is never evidence.
+    pub fn record_tutor_note(&self, note: &TutorNote) -> Result<PathBuf> {
+        self.learner(&note.learner)?;
+        let stamp = note.finished_at.replace([':', '-'], "");
+        let path = self
+            .tutor_dir(&note.learner)
+            .join(format!("{stamp}-{}.json", note.unit));
+        write_json(&path, note)?;
+        Ok(path)
+    }
+
+    /// All tutor notes of a learner, oldest first.
+    pub fn tutor_notes(&self, learner: &str) -> Result<Vec<TutorNote>> {
+        let dir = self.tutor_dir(learner);
+        if !dir.is_dir() {
+            return Ok(Vec::new());
+        }
+        let mut paths: Vec<PathBuf> = fs::read_dir(&dir)?
+            .filter_map(|e| e.ok().map(|e| e.path()))
+            .filter(|p| p.extension().is_some_and(|e| e == "json"))
+            .collect();
+        paths.sort();
+        paths.iter().map(|path| read_json(path)).collect()
     }
 
     /// Open answers of a learner that no teacher has judged yet, oldest first.

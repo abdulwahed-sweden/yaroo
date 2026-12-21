@@ -55,7 +55,8 @@ Included:
 10. Sample lessons, tests and CI.
 
 Not included (on purpose, to stay simple): user accounts, a web server, a
-database, built-in AI calls and grading.
+database, built-in AI calls and grading. (0.5 added an optional tutor that
+calls a model the user runs; Yaroo itself still contains no AI.)
 
 ## 5b. Scope of version 0.2 — Teacher tools
 
@@ -90,6 +91,17 @@ curricula through the same file format.
 3. **Offline site** (`yaroo site`): all units and books as linked HTML pages
    that work without internet.
 
+## 5e. Scope of version 0.5 — Local AI tutor (optional)
+
+1. **Tutor chat** (`yaroo tutor start <unit>`): a conversation with a model on
+   any OpenAI-compatible server (llama.cpp, Ollama, …), taught with the unit's
+   lesson pack.
+2. **Tutor notes** (`yaroo tutor notes`): the chat and the tutor's report,
+   with a suggested state, kept in `yaroo-data/tutor/`. Never evidence.
+3. **Privacy guards**: local servers only unless `--allow-remote`; no learner
+   name or progress is sent; any key is read from the environment only.
+4. **Check** (`yaroo tutor check`): is the server reachable, which models.
+
 ## 6. Roadmap
 
 | Phase | Goal | Main items |
@@ -98,7 +110,7 @@ curricula through the same file format.
 | **0.2 — Teacher tools** ✅ | Help the adult in the room | Review queue for open answers, simple groups of learners, progress report export (Markdown / CSV) |
 | **0.3 — Curriculum links** ✅ | Connect lessons to official goals | Optional import of curriculum targets (first provider: Sweden's Skolverket open API), coverage report per subject |
 | **0.4 — Lesson library** ✅ | Share and reuse lessons | Books (ordered collections of units), versioned unit editions with checksums, library export as one offline HTML site |
-| **0.5 — Local AI tutor (optional)** | Talk to a tutor without the cloud | Optional connector to any OpenAI-compatible local endpoint (for example llama.cpp), AI reports kept separate from evidence |
+| **0.5 — Local AI tutor (optional)** ✅ | Talk to a tutor without the cloud | Optional connector to any OpenAI-compatible local endpoint (for example llama.cpp), AI reports kept separate from evidence |
 | **0.6 — Voice and accessibility** | Learn by listening and speaking | Read-aloud in exports, optional local speech-to-text and text-to-speech |
 
 Each phase must keep the principles in section 2. If a feature makes Yaroo

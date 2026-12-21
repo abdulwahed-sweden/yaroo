@@ -2,6 +2,25 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## 0.5.0 — 2026-12-21
+
+Optional local AI tutor.
+
+- `yaroo tutor start <unit>`: learn by chatting with a language model on any
+  OpenAI-compatible server (llama.cpp, Ollama, …), taught with the unit's
+  lesson pack. Type `/end` to finish.
+- At the end the tutor writes a report; it is saved with the conversation as
+  a tutor note in `yaroo-data/tutor/`, with the suggested state read from it.
+  Tutor notes never change progress.
+- `yaroo tutor notes [-l|-g] [--conversation]` reads the notes;
+  `yaroo progress` says when notes exist.
+- `yaroo tutor check` shows whether the server answers and its models.
+- Servers that are not on this computer are refused unless
+  `--allow-remote`. The learner's name and progress are never sent. An
+  optional key is read from `YAROO_TUTOR_KEY` only. Settings:
+  `--url`/`YAROO_TUTOR_URL`, `--model`/`YAROO_TUTOR_MODEL`, `--timeout`.
+- No new dependencies.
+
 ## 0.4.0 — 2026-12-21
 
 Lesson library.

@@ -29,7 +29,7 @@ yaroo --version
 | `books/` | Books: lessons collected in teaching order | `--books <folder>` or `YAROO_BOOKS` |
 | `editions/` | Published, frozen versions of lessons | `--editions <folder>` or `YAROO_EDITIONS` |
 | `curriculum/` | Imported official curricula | `--curriculum <folder>` or `YAROO_CURRICULUM` |
-| `yaroo-data/` | Learners, progress and recorded sessions | `--data <folder>` or `YAROO_DATA` |
+| `yaroo-data/` | Learners, progress, recorded sessions and tutor notes | `--data <folder>` or `YAROO_DATA` |
 
 All are relative to the folder you run Yaroo in. All files are plain text you
 can open, copy and back up.
@@ -235,7 +235,67 @@ nothing, so you can copy the folder to a USB stick, zip it, or put it on any
 simple web host. Each lesson page shows its version and fingerprint at the
 bottom.
 
-## 7. Learning without a computer
+## 7. The AI tutor (optional)
+
+Yaroo can let a learner chat with an AI tutor about one lesson. The AI runs
+on **your own computer**; Yaroo has no AI inside and needs no account or key.
+
+**1. Start an AI server.** Any server that speaks the OpenAI-compatible API
+works. Two common choices:
+
+| Server | Start it | Address for Yaroo |
+| :-- | :-- | :-- |
+| [llama.cpp](https://github.com/ggml-org/llama.cpp) | `llama-server -m model.gguf --port 8080` | `http://localhost:8080/v1` (the default) |
+| [Ollama](https://ollama.com) | `ollama serve`, then `ollama pull <model>` | `http://localhost:11434/v1` |
+
+**2. Check that Yaroo can reach it:**
+
+```bash
+yaroo tutor check                                    # llama.cpp on port 8080
+yaroo tutor check --url http://localhost:11434/v1    # Ollama
+```
+
+To avoid typing the address each time, set `YAROO_TUTOR_URL` (and
+`YAROO_TUTOR_MODEL` to choose a model; otherwise the server's first model is
+used).
+
+**3. Learn with the tutor:**
+
+```bash
+yaroo tutor start math.fractions.equivalent -l sara
+```
+
+The tutor greets the learner and teaches the lesson one step at a time. Type
+`/end` to finish. Small computers can be slow; `--timeout 600` waits longer.
+
+**4. Read the tutor's note.** At the end the tutor writes a short report for
+the teacher: what the learner showed for each success criterion, the
+misconceptions seen, and a suggested state.
+
+```bash
+yaroo tutor notes                    # every learner
+yaroo tutor notes -l sara            # one learner (or -g <group>)
+yaroo tutor notes --conversation     # also show the whole chat
+```
+
+**The note never changes progress.** A language model can be wrong, so its
+report is a suggestion. If you agree, record it yourself:
+
+```bash
+yaroo progress set math.fractions.equivalent needs_practice -l sara --note "Tutor chat, checked by me"
+```
+
+or let the learner show it with `yaroo learn`. `yaroo progress` reminds you
+when tutor notes are waiting.
+
+**Privacy.** The tutor receives the lesson and what the learner types, never
+the learner's name or progress. The conversation is saved only in
+`yaroo-data/tutor/`. A server that is not on this computer, for example a
+school server, is refused unless you add `--allow-remote`, so that messages
+never leave the computer by mistake. If such a server needs a key, put it in
+the `YAROO_TUTOR_KEY` environment variable; Yaroo never saves it.
+
+## 8. Learning without a computer
 
 **Offline page.** Make one HTML file and send it by message, e-mail or USB. It
 opens in any browser, also on a phone, with no internet. It checks answers but
@@ -255,7 +315,7 @@ yaroo pack math.fractions.equivalent -o lesson.md
 The report is a suggestion. If you agree with it, record it with
 `yaroo progress set`.
 
-## 8. How the next lesson is chosen
+## 9. How the next lesson is chosen
 
 1. First, a lesson marked `needs_practice` or `review_later`.
 2. Then, a lesson the learner is still `learning`.
@@ -263,7 +323,7 @@ The report is a suggestion. If you agree with it, record it with
 
 With `--book`, only that book's lessons are considered, in the book's order.
 
-## 9. How the state is decided after a lesson
+## 10. How the state is decided after a lesson
 
 | Assessment answers | New state |
 | :-- | :-- |
@@ -273,7 +333,7 @@ With `--book`, only that book's lessons are considered, in the book's order.
 
 Open answers count only after a teacher has reviewed them.
 
-## 10. Common messages
+## 11. Common messages
 
 | Message | What to do |
 | :-- | :-- |
@@ -288,3 +348,6 @@ Open answers count only after a teacher has reviewed them.
 | `... has no version` | Add `"version": "1.0"` to the unit file before publishing |
 | `version ... is already published with other content` | Raise the version in the unit file, then publish again |
 | `the content changed after version ... was published` | The same: raise the version, then `yaroo edition publish` |
+| `cannot reach the AI server at ...` | Start the AI server, or give its address with `--url` (see section 7) |
+| `... is not on this computer` | Use a local server, or add `--allow-remote` if you really mean that server |
+| `the AI server ... offers no model` | Load a model in the server, or name one with `--model` |

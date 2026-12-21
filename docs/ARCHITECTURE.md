@@ -2,10 +2,12 @@
 
 Yaroo is one Rust crate: a small library (`src/lib.rs`) and one command-line
 program (`src/main.rs`). It has six dependencies: `serde`, `serde_json`,
-`clap`, `anyhow`, `ureq` and `sha2` (for content fingerprints). There is no async runtime and no database. The
-only network code is one function, `curriculum::skolverket::get`, used by
-`yaroo curriculum subjects` and `yaroo curriculum import`; it uses the
-operating system's certificate store and the standard proxy variables.
+`clap`, `anyhow`, `ureq` and `sha2` (for content fingerprints). There is no async runtime and no database.
+Network code lives in two places only, both optional:
+`curriculum::skolverket::get` (for `yaroo curriculum subjects|import`) and
+`tutor::Endpoint` (for `yaroo tutor`, normally on the same computer). Both use
+the operating system's certificate store; the standard proxy variables are
+used except for servers on this computer, which are always reached directly.
 
 ## The learning loop
 
@@ -28,8 +30,9 @@ operating system's certificate store and the standard proxy variables.
 
 Side doors lead out of the library without touching progress:
 **export** (one offline HTML page), **site** (all units and books as linked
-offline pages), **pack** (prompt for an AI assistant) and **edition**
-(a frozen copy of a unit's version). **Books** only order units; `next --book`
+offline pages), **pack** (prompt for an AI assistant), **edition**
+(a frozen copy of a unit's version) and **tutor** (a chat with a local AI,
+which leaves a tutor note beside the evidence, never in it). **Books** only order units; `next --book`
 runs the same `suggest_next` rules over a book's units.
 
 ## Modules
@@ -41,13 +44,14 @@ runs the same `suggest_next` rules over a book's units.
 | `progress` | `Learner`, `Group`, `State`, `Session`, `Review`, `Progress`, `suggest_next`, `suggest_next_in` | `answer`, `unit` |
 | `book` | `Book`, `Section`, `Shelf`, book checks | `unit` |
 | `edition` | `Edition`, publishing rules, change checks | `unit`, `clock` |
-| `store` | The data folder (read and write JSON safely) | `progress`, `clock` |
+| `store` | The data folder (read and write JSON safely) | `progress`, `tutor`, `clock` |
 | `lesson` | Interactive terminal lesson, text outline | `unit`, `answer`, `progress` |
 | `review` | Interactive review of open answers | `store`, `unit`, `answer` |
 | `report` | Progress report as Markdown or CSV | `progress`, `unit` |
 | `pack` | Lesson pack (Markdown prompt) | `unit` |
 | `export` | Offline HTML page (style and script embedded) | `unit`, `answer` |
 | `site` | Offline website: index, book pages, unit pages | `export`, `book`, `unit` |
+| `tutor` | AI tutor conversation, `Endpoint` (OpenAI-compatible client), `TutorNote` | `pack`, `progress`, `unit` |
 | `curriculum` | Official curricula: model, Skolverket import, reference checks, coverage | `unit` |
 | `clock` | ISO 8601 timestamps without extra crates | — |
 | `main` | Command-line parsing and printing only | all |
@@ -69,6 +73,7 @@ yaroo-data/
   progress/sara.json                                  { units: { <unit id>: { state, source, updated_at, note, sessions } } }
   sessions/sara/20261220T140509Z-math.fractions.equivalent.json   { learner, unit, started_at, finished_at, evidence, state, unit_version, unit_fingerprint }
   groups/class-5a.json                                { id, display_name, members, created_at }
+  tutor/sara/20261221T101500Z-math.fractions.equivalent.json      { learner, unit, unit_version, unit_fingerprint, model, started_at, finished_at, messages, report, suggested_state }
 ```
 
 Curricula live in their own folder, beside the units:
@@ -114,7 +119,12 @@ leaves half a file. All files are pretty-printed JSON that a person can read.
 | A book only lists unit ids | A unit lives in one file and may be in many books; nothing is copied. |
 | The site is plain files with relative links | It opens from a USB stick or any static host, with no server and no tracking. |
 | Teacher override wins until the next session | Humans keep authority, and new evidence is still respected. |
-| No built-in AI | The core stays free, private and offline. The lesson pack works with any assistant. |
+| No built-in AI | The core stays free, private and offline. The lesson pack works with any assistant, and the tutor uses a model the user runs. |
+| The tutor speaks the OpenAI-compatible API | One small client works with llama.cpp, Ollama, LM Studio, vLLM and others; no provider-specific code. |
+| A tutor note is never evidence | A language model can be wrong; the teacher reads the note and decides. Notes live in `tutor/`, apart from sessions and progress. |
+| Remote AI servers need `--allow-remote` | A learner's messages must never leave the computer by mistake. |
+| The tutor gets no learner name or progress | It needs only the lesson and the conversation. |
+| The API key is read from the environment only | It is never written to disk or shown on the command line. |
 | Export records nothing | A file shared on a phone must not pretend to be evidence or collect data. |
 | Unknown JSON fields are rejected | Typos in lesson files are caught early by `yaroo validate`. |
 
@@ -128,6 +138,9 @@ leaves half a file. All files are pretty-printed JSON that a person can read.
 - `tests/library.rs` covers books, `next --book`, the edition rules,
   fingerprints in sessions, and the site (every link resolves, nothing loads
   from the network).
+- `tests/tutor.rs` covers the tutor conversation with a stand-in chat, the
+  HTTP client against a fake server on 127.0.0.1, and the real program
+  (notes saved, progress unchanged, remote servers refused). No model needed.
 - `tests/teacher_tools.rs` covers groups, the review queue (including the
   rules for when progress follows a review), reports and old data files.
 - The exported page's script mirrors `answer.rs`; keep the two in step when

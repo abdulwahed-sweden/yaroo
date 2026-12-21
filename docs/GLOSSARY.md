@@ -40,6 +40,9 @@ JSON files and Rust code.
 | **Report** | `report` module | A progress overview for a learner, a group or everyone, as Markdown or CSV. |
 | **Override** | `Override` | A state set by a teacher, with a note. Always wins over the automatic state until the next session. |
 | **Data folder** | `Store` | Where learners, sessions and progress are kept (default: `yaroo-data/`). |
+| **Tutor** | `tutor` module | The optional AI tutor: a language model on a server the user runs, taught with the unit's lesson pack. |
+| **AI server** | `Endpoint` | A server that speaks the OpenAI-compatible chat API, normally on the same computer (llama.cpp, Ollama). |
+| **Tutor note** | `TutorNote` | What a tutor conversation leaves for the teacher: the chat, the tutor's report and a suggested state. Never evidence. |
 | **Lesson pack** | `pack` module | A Markdown prompt that lets any AI assistant teach one unit. |
 | **Export** | `export` module | A single offline HTML file for one unit. |
 

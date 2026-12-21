@@ -18,6 +18,7 @@
 //! | [`export`] | Offline single-file HTML pages |
 //! | [`site`] | The whole library as an offline HTML site |
 //! | [`curriculum`] | Official curricula (Skolverket), reference checks and coverage |
+//! | [`tutor`] | The optional AI tutor on a local server, and its notes |
 //! | [`clock`] | Timestamps |
 //!
 //! The design is described in `docs/ARCHITECTURE.md`.
@@ -35,4 +36,5 @@ pub mod report;
 pub mod review;
 pub mod site;
 pub mod store;
+pub mod tutor;
 pub mod unit;

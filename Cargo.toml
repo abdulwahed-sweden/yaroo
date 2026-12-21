@@ -1,6 +1,6 @@
 [package]
 name = "yaroo"
-version = "0.4.0"
+version = "0.5.0"
 edition = "2024"
 rust-version = "1.85"
 description = "A simple, offline-first learning tool: write a lesson once, learn it anywhere, remember what was understood."
