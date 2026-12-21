@@ -189,6 +189,13 @@ Rules for a good translation:
 - Make one book per language, such as `math.fractions.ar`, and give learners
   `yaroo next --book math.fractions.ar`.
 
+You do not translate the interface: the words around the lesson ("Goal",
+"Check", "Read aloud", the stage names, feedback) follow `language`
+automatically for English, Swedish and Arabic. Other languages get English
+words around the lesson; to add a language, copy the `EN` table in
+`src/phrases.rs`, translate it and add it to `ALL` (the compiler lists any
+phrase you missed).
+
 Progress is kept per unit, so each language version has its own state: a
 learner who understood the Arabic lesson is not marked in the Swedish one.
 A teacher can set the other with `yaroo progress set` if that fits.

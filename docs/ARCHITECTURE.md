@@ -44,19 +44,20 @@ runs the same `suggest_next` rules over a book's units.
 | Module | Responsibility | Depends on |
 | :-- | :-- | :-- |
 | `unit` | Lesson format, `Library`, `validate` | `answer` |
-| `answer` | `AnswerKey`, checking, `Verdict`, fraction diagnosis | — |
-| `progress` | `Learner`, `Group`, `State`, `Session`, `Review`, `Progress`, `suggest_next`, `suggest_next_in` | `answer`, `unit` |
+| `answer` | `AnswerKey`, checking, `Verdict`, fraction diagnosis | `phrases` |
+| `progress` | `Learner`, `Group`, `State`, `Session`, `Review`, `Progress`, `suggest_next`, `suggest_next_in` | `answer`, `phrases`, `unit` |
 | `book` | `Book`, `Section`, `Shelf`, book checks | `unit` |
 | `edition` | `Edition`, publishing rules, change checks | `unit`, `clock` |
 | `store` | The data folder (read and write JSON safely) | `progress`, `tutor`, `clock` |
-| `lesson` | Interactive terminal lesson, text outline | `unit`, `answer`, `progress`, `voice` |
+| `phrases` | The learner's interface words, one table per language (`EN`, `SV`, `AR`) | `unit`, `progress` (names only) |
+| `lesson` | Interactive terminal lesson, text outline | `unit`, `answer`, `phrases`, `progress`, `voice` |
 | `review` | Interactive review of open answers | `store`, `unit`, `answer` |
 | `report` | Progress report as Markdown or CSV | `progress`, `unit` |
 | `pack` | Lesson pack (Markdown prompt) | `unit` |
-| `export` | Offline HTML page (style and script embedded) | `unit`, `answer` |
-| `site` | Offline website: index, book pages, unit pages | `export`, `book`, `unit` |
-| `tutor` | AI tutor conversation, `Endpoint` (OpenAI-compatible client), `TutorNote` | `pack`, `progress`, `unit`, `voice` |
-| `voice` | `Speaker`, `Listener`, `Narrator`, spoken-answer confirmation | — |
+| `export` | Offline HTML page (style and script embedded) | `unit`, `answer`, `phrases` |
+| `site` | Offline website: index, book pages, unit pages | `export`, `book`, `phrases`, `unit` |
+| `tutor` | AI tutor conversation, `Endpoint` (OpenAI-compatible client), `TutorNote` | `pack`, `phrases`, `progress`, `unit`, `voice` |
+| `voice` | `Speaker`, `Listener`, `Narrator`, spoken-answer confirmation | `phrases` |
 | `curriculum` | Official curricula: model, Skolverket import, reference checks, coverage | `unit` |
 | `clock` | ISO 8601 timestamps without extra crates | — |
 | `main` | Command-line parsing and printing only | all |
@@ -127,6 +128,7 @@ leaves half a file. All files are pretty-printed JSON that a person can read.
 | No built-in AI | The core stays free, private and offline. The lesson pack works with any assistant, and the tutor uses a model the user runs. |
 | The tutor speaks the OpenAI-compatible API | One small client works with llama.cpp, Ollama, LM Studio, vLLM and others; no provider-specific code. |
 | A tutor note is never evidence | A language model can be wrong; the teacher reads the note and decides. Notes live in `tutor/`, apart from sessions and progress. |
+| Interface words follow the lesson's language | A learner sees one language from start to end. The words are Rust tables with the same fields, so a missing phrase is a compile error, not an English word on an Arabic page. Teacher tools stay English: one language to maintain for them. |
 | Voice uses programs the user installs | No speech engine or model in Yaroo: it stays small, and any language or voice the user has works. |
 | Text goes to the speak command on standard input | Lesson text can never change the command line. |
 | Speaking happens at each flush | The lesson already flushes just before it waits for the learner, so it needs no voice code of its own. |
@@ -150,7 +152,9 @@ leaves half a file. All files are pretty-printed JSON that a person can read.
   from the network).
 - `tests/languages.rs` checks that every translation of a sample teaches
   and checks the same as the original, and runs Arabic and Swedish lessons
-  with Arabic digits and a decimal comma.
+  with Arabic digits and a decimal comma. It also checks that the terminal,
+  the pages, the site and the tutor chat use the lesson's own words, with
+  English for other languages.
 - `tests/voice.rs` covers spoken answers (confirmed, corrected, failed),
   the tutor hearing speech, the real program with stand-in speak and listen
   commands, and the export page's accessibility markup.

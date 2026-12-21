@@ -11,6 +11,7 @@
 //! | [`answer`] | Answer keys, checking and fraction diagnosis |
 //! | [`progress`] | Learners, groups, states, sessions and next-step suggestions |
 //! | [`store`] | The data folder of plain JSON files |
+//! | [`phrases`] | The words of the learner's interface in each language |
 //! | [`lesson`] | The interactive terminal lesson |
 //! | [`review`] | The teacher's review of open answers |
 //! | [`report`] | Progress reports as Markdown or CSV |
@@ -32,6 +33,7 @@ pub mod edition;
 pub mod export;
 pub mod lesson;
 pub mod pack;
+pub mod phrases;
 pub mod progress;
 pub mod report;
 pub mod review;

@@ -12,13 +12,14 @@ use clap::{Parser, Subcommand};
 use yaroo::book::{self, Shelf};
 use yaroo::curriculum::{self, Curriculum, CurriculumSet, skolverket};
 use yaroo::edition::{Editions, Published};
+use yaroo::phrases::{Phrases, fill};
 use yaroo::progress::{
     Learner, Override, Session, State, state_from_evidence, suggest_next, suggest_next_in,
 };
 use yaroo::report::{Format, LearnerReport};
 use yaroo::store::Store;
 use yaroo::tutor::{self, Endpoint, TutorNote};
-use yaroo::unit::{Level, Library, validate};
+use yaroo::unit::{Level, Library, Unit, validate};
 use yaroo::voice::{self, Listen, Listener, Narrator, NoListening, Speaker};
 use yaroo::{clock, export, lesson, pack, report, review, site};
 
@@ -100,6 +101,10 @@ enum Command {
         /// Title of the front page.
         #[arg(long, default_value = "Yaroo library")]
         title: String,
+        /// Language of the front page's words, for example sv or ar. Every
+        /// unit and book page uses its own language.
+        #[arg(long, default_value = "en")]
+        language: String,
     },
     /// Talk with an optional AI tutor on your own computer (llama.cpp, Ollama, …).
     #[command(subcommand)]
@@ -584,6 +589,7 @@ fn run(cli: Cli) -> Result<ExitCode> {
             let unit = library.find(&unit)?;
             let learner = store.learner(&pick_learner(&store, learner)?)?;
             let progress = store.progress(&learner.id)?;
+            let say = Phrases::for_language(&unit.language);
             let mut out = Narrator::new(io::stdout(), voice.speaker(&unit.language)?);
             let mut listener = voice.listener(&unit.language)?;
             let mut no_listening = NoListening;
@@ -596,12 +602,10 @@ fn run(cli: Cli) -> Result<ExitCode> {
                 .iter()
                 .filter(|p| progress.state(p) != State::Understood)
             {
-                writeln!(
-                    out,
-                    "Note: this unit builds on `{missing}`, which is not marked as understood yet."
-                )?;
+                let name = library.get(missing).map_or(missing.as_str(), |u| &u.title);
+                writeln!(out, "{}", fill(say.builds_on, &[&name]))?;
             }
-            writeln!(out, "Hello {}!", learner.display_name)?;
+            writeln!(out, "{}", fill(say.hello, &[&learner.display_name]))?;
             let started_at = clock::now();
             let stdin = io::stdin();
             let evidence = lesson::run_with_listener(unit, &mut stdin.lock(), &mut out, listen)?;
@@ -616,9 +620,19 @@ fn run(cli: Cli) -> Result<ExitCode> {
                 unit_fingerprint: Some(unit.fingerprint()),
             };
             store.record_session(&session)?;
-            writeln!(out, "Your state in this unit is now: {}.", session.state)?;
-            if let Some(next) = suggest_next(&library, &store.progress(&learner.id)?) {
-                writeln!(out, "Next suggestion: {} ({}).", next.unit.id, next.reason)?;
+            writeln!(out, "{}", fill(say.state_now, &[&say.state(session.state)]))?;
+            // Suggest a unit in the same language first.
+            let progress = store.progress(&learner.id)?;
+            let same_language: Vec<&Unit> = library
+                .units
+                .iter()
+                .filter(|u| u.language == unit.language)
+                .collect();
+            let next = suggest_next_in(&same_language, &progress)
+                .or_else(|| suggest_next(&library, &progress));
+            if let Some(next) = next {
+                let what = format!("{} [{}]", next.unit.title, next.unit.id);
+                writeln!(out, "{}", fill(say.next, &[&what, &next.why.text(say)]))?;
             }
             out.flush()?;
         }
@@ -637,7 +651,7 @@ fn run(cli: Cli) -> Result<ExitCode> {
                         "Next for {}: {} — {}",
                         learner.display_name, next.unit.id, next.unit.title
                     );
-                    println!("Why: {}.", next.reason);
+                    println!("Why: {}.", next.reason());
                     println!(
                         "Start with: yaroo learn {} --learner {}",
                         next.unit.id, learner.id
@@ -761,10 +775,14 @@ fn run(cli: Cli) -> Result<ExitCode> {
                 );
             }
         }
-        Command::Site { output, title } => {
+        Command::Site {
+            output,
+            title,
+            language,
+        } => {
             let library = Library::load(&cli.units)?;
             let shelf = Shelf::load(&cli.books)?;
-            let files = site::build(&title, &library, &shelf);
+            let files = site::build_in(&language, &title, &library, &shelf);
             let index = site::write(&output, &files)?;
             println!(
                 "Wrote {} page(s) to {}. Open {} in any browser; the folder works offline and can be copied or zipped.",
@@ -829,6 +847,7 @@ fn run(cli: Cli) -> Result<ExitCode> {
             let unit = library.find(&unit)?;
             let learner = store.learner(&pick_learner(&store, learner)?)?;
             let mut endpoint = server.endpoint()?;
+            let say = Phrases::for_language(&unit.language);
             let mut out = Narrator::new(io::stdout(), voice.speaker(&unit.language)?);
             let mut listener = voice.listener(&unit.language)?;
             let mut no_listening = NoListening;
@@ -839,33 +858,23 @@ fn run(cli: Cli) -> Result<ExitCode> {
             let model = endpoint.choose_model()?;
             writeln!(
                 out,
-                "Hello {}! Your tutor today is {model}.",
-                learner.display_name
+                "{}",
+                fill(say.tutor_today, &[&learner.display_name, &model])
             )?;
-            writeln!(
-                out,
-                "The tutor is a computer program and can be wrong. Do not share personal details."
-            )?;
-            writeln!(
-                out,
-                "Type {} when you are done. The conversation is saved on this computer for your teacher.",
-                tutor::END_COMMAND
-            )?;
+            writeln!(out, "{}", say.tutor_can_be_wrong)?;
+            writeln!(out, "{}", fill(say.tutor_done, &[&tutor::END_COMMAND]))?;
             if listen.available() {
-                writeln!(
-                    out,
-                    "To speak instead of typing, press Enter on an empty line."
-                )?;
+                writeln!(out, "{}", say.tutor_speak)?;
             }
             if !endpoint.is_local() {
-                writeln!(out, "Your messages are sent to {}.", endpoint.url())?;
+                writeln!(out, "{}", fill(say.sent_to, &[&endpoint.url()]))?;
             }
             let started_at = clock::now();
             let stdin = io::stdin();
             let conversation =
                 tutor::run_with_listener(unit, &mut endpoint, &mut stdin.lock(), &mut out, listen)?;
             if conversation.learner_messages() == 0 {
-                writeln!(out, "Nothing was said, so nothing was saved.")?;
+                writeln!(out, "{}", say.nothing_said)?;
                 out.flush()?;
                 return Ok(ExitCode::SUCCESS);
             }
@@ -885,11 +894,8 @@ fn run(cli: Cli) -> Result<ExitCode> {
                 report: conversation.report,
             };
             store.record_tutor_note(&note)?;
-            writeln!(
-                out,
-                "Saved a note for your teacher. Your progress has not changed: to record what you understood, run `yaroo learn {}`.",
-                unit.id
-            )?;
+            let command = format!("`yaroo learn {}`", unit.id);
+            writeln!(out, "{}", fill(say.note_saved, &[&command]))?;
             out.flush()?;
         }
         Command::Tutor(TutorCommand::Notes {

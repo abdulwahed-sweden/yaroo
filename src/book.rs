@@ -67,8 +67,7 @@ impl Book {
 
     /// Whether the book's titles are written right to left.
     pub fn is_right_to_left(&self) -> bool {
-        let primary = self.language.split('-').next().unwrap_or_default();
-        matches!(primary, "ar" | "he" | "fa" | "ur" | "ps" | "ckb" | "yi")
+        crate::unit::is_right_to_left_language(&self.language)
     }
 }
 

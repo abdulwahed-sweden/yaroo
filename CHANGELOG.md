@@ -4,7 +4,21 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 
 ## Unreleased
 
-Lessons in Swedish and Arabic.
+Lessons in Swedish and Arabic, and an interface that speaks the lesson's
+language.
+
+- The words around a lesson ("Goal", "Correct!", "Hint", "Read aloud", the
+  names of the stages and states, the tutor chat labels, the page footer)
+  now follow the lesson's language: English, Swedish and Arabic, with
+  English for any other language. All the words live in the new `phrases`
+  module, one table per language. Teacher tools stay in English.
+- Learners can skip a question with the word of their language (`hoppa`,
+  `تخطي`); `skip` still works everywhere. Choices can be separated with the
+  Arabic comma (`١، ٣`).
+- After a lesson, the next suggestion is a lesson in the same language when
+  there is one.
+- `yaroo site --language sv` writes the front page of the site in Swedish
+  (or `ar`, right to left). Unit and book pages use their own language.
 
 - The three sample lessons now also come in Swedish (`….sv`) and Arabic
   (`….ar`), linked to the same Skolverket goals, with a book per language:

@@ -8,6 +8,9 @@
 //!   units/<unit id>.html    the same page as `yaroo export`, with a link back
 //! ```
 //!
+//! Unit and book pages use the words of their own language (see
+//! [`crate::phrases`]); the front page uses the language chosen for the site.
+//!
 //! Every page carries its own styles, so the folder works from a USB stick,
 //! a zip file or any simple web host, without internet.
 
@@ -20,6 +23,7 @@ use anyhow::{Context, Result};
 
 use crate::book::{Book, Shelf};
 use crate::export::{self, STYLE, attr, inline, text};
+use crate::phrases::{Phrases, fill};
 use crate::unit::Library;
 
 /// One file of the site: a path relative to the site folder and its content.
@@ -29,11 +33,16 @@ pub struct SiteFile {
     pub content: String,
 }
 
-/// Builds every page of the site.
+/// Builds every page of the site, with an English front page.
 pub fn build(title: &str, library: &Library, shelf: &Shelf) -> Vec<SiteFile> {
+    build_in("en", title, library, shelf)
+}
+
+/// Builds every page of the site, with the front page in `language`.
+pub fn build_in(language: &str, title: &str, library: &Library, shelf: &Shelf) -> Vec<SiteFile> {
     let mut files = vec![SiteFile {
         path: "index.html".to_owned(),
-        content: index_page(title, library, shelf),
+        content: index_page(language, title, library, shelf),
     }];
     for book in &shelf.books {
         files.push(SiteFile {
@@ -44,7 +53,13 @@ pub fn build(title: &str, library: &Library, shelf: &Shelf) -> Vec<SiteFile> {
     for unit in &library.units {
         files.push(SiteFile {
             path: format!("units/{}.html", unit.id),
-            content: export::build_with_link(unit, Some(("../index.html", "← Library"))),
+            content: export::build_with_link(
+                unit,
+                Some((
+                    "../index.html",
+                    Phrases::for_language(&unit.language).back_to_library,
+                )),
+            ),
         });
     }
     files
@@ -83,27 +98,30 @@ fn page_start(html: &mut String, title: &str, language: &str, rtl: bool) -> std:
     writeln!(html, "<style>{STYLE}</style>\n</head>\n<body>\n<main>")
 }
 
-fn page_end(html: &mut String) -> std::fmt::Result {
-    writeln!(html, "<footer>Made with Yaroo · works offline</footer>")?;
+fn page_end(html: &mut String, say: &Phrases) -> std::fmt::Result {
+    writeln!(html, "<footer>{}</footer>", text(say.site_footer))?;
     writeln!(html, "</main>\n</body>\n</html>")
 }
 
-fn index_page(title: &str, library: &Library, shelf: &Shelf) -> String {
+fn index_page(language: &str, title: &str, library: &Library, shelf: &Shelf) -> String {
+    let say = Phrases::for_language(language);
+    let rtl = crate::unit::is_right_to_left_language(language);
     let mut html = String::new();
     let _ = (|| -> std::fmt::Result {
-        page_start(&mut html, title, "en", false)?;
+        page_start(&mut html, title, language, rtl)?;
         writeln!(html, "<header><h1>{}</h1>", text(title))?;
         writeln!(
             html,
             "<p class=\"summary\">{} · {}</p></header>",
-            count(shelf.books.len(), "book", "books"),
-            count(library.units.len(), "unit", "units")
+            say.books_count(shelf.books.len()),
+            say.units(library.units.len())
         )?;
 
         if !shelf.books.is_empty() {
             writeln!(
                 html,
-                "<section class=\"stage\"><h2>Books</h2><ul class=\"list\">"
+                "<section class=\"stage\"><h2>{}</h2><ul class=\"list\">",
+                text(say.books)
             )?;
             for book in &shelf.books {
                 writeln!(
@@ -115,7 +133,7 @@ fn index_page(title: &str, library: &Library, shelf: &Shelf) -> String {
                         .as_deref()
                         .map(|d| format!("{} · ", inline(d)))
                         .unwrap_or_default(),
-                    count(book.units(library).len(), "unit", "units")
+                    say.units(book.units(library).len())
                 )?;
             }
             writeln!(html, "</ul></section>")?;
@@ -132,15 +150,15 @@ fn index_page(title: &str, library: &Library, shelf: &Shelf) -> String {
             writeln!(
                 html,
                 "<section class=\"stage\"><h2>{}</h2><ul class=\"list\">",
-                text(&capitalize(subject))
+                text(&say.subject(subject))
             )?;
             for unit in units {
                 let mut note = Vec::new();
                 if let Some(level) = &unit.level {
-                    note.push(format!("Level {}", text(level)));
+                    note.push(fill(say.level, &[&text(level)]));
                 }
                 if let Some(version) = &unit.version {
-                    note.push(format!("Version {}", text(version)));
+                    note.push(fill(say.version, &[&text(version)]));
                 }
                 note.push(inline(&unit.objective));
                 writeln!(
@@ -153,12 +171,13 @@ fn index_page(title: &str, library: &Library, shelf: &Shelf) -> String {
             }
             writeln!(html, "</ul></section>")?;
         }
-        page_end(&mut html)
+        page_end(&mut html, say)
     })();
     html
 }
 
 fn book_page(book: &Book, library: &Library) -> String {
+    let say = Phrases::for_language(&book.language);
     let mut html = String::new();
     let _ = (|| -> std::fmt::Result {
         page_start(
@@ -167,7 +186,11 @@ fn book_page(book: &Book, library: &Library) -> String {
             &book.language,
             book.is_right_to_left(),
         )?;
-        writeln!(html, "<nav><a href=\"../index.html\">← Library</a></nav>")?;
+        writeln!(
+            html,
+            "<nav><a href=\"../index.html\">{}</a></nav>",
+            text(say.back_to_library)
+        )?;
         writeln!(html, "<header><h1>{}</h1>", text(&book.title))?;
         if let Some(description) = &book.description {
             writeln!(html, "<p class=\"objective\">{}</p>", inline(description))?;
@@ -195,20 +218,7 @@ fn book_page(book: &Book, library: &Library) -> String {
             }
             writeln!(html, "</ul></section>")?;
         }
-        page_end(&mut html)
+        page_end(&mut html, say)
     })();
     html
-}
-
-fn capitalize(word: &str) -> String {
-    let mut chars = word.chars();
-    match chars.next() {
-        Some(first) => first.to_uppercase().chain(chars).collect(),
-        None => String::new(),
-    }
-}
-
-/// "1 unit", "3 units".
-fn count(n: usize, one: &str, many: &str) -> String {
-    format!("{n} {}", if n == 1 { one } else { many })
 }

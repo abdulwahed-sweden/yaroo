@@ -100,14 +100,7 @@ pub enum StageKind {
 
 impl StageKind {
     pub fn label(self) -> &'static str {
-        match self {
-            Self::Intro => "Introduction",
-            Self::Explanation => "Explanation",
-            Self::Example => "Example",
-            Self::Practice => "Practice",
-            Self::Assessment => "Check your understanding",
-            Self::Summary => "Summary",
-        }
+        crate::phrases::EN.stage(self)
     }
 }
 
@@ -210,9 +203,14 @@ impl Unit {
 
     /// Whether the content is written right to left.
     pub fn is_right_to_left(&self) -> bool {
-        let primary = self.language.split('-').next().unwrap_or_default();
-        matches!(primary, "ar" | "he" | "fa" | "ur" | "ps" | "ckb" | "yi")
+        is_right_to_left_language(&self.language)
     }
+}
+
+/// Whether a language, such as `ar` or `fa-IR`, is written right to left.
+pub fn is_right_to_left_language(tag: &str) -> bool {
+    let primary = tag.split(['-', '_']).next().unwrap_or_default();
+    matches!(primary, "ar" | "he" | "fa" | "ur" | "ps" | "ckb" | "yi")
 }
 
 /// A folder of unit files, sorted by id.

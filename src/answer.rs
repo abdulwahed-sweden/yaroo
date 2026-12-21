@@ -9,6 +9,8 @@ use std::fmt;
 
 use serde::{Deserialize, Serialize};
 
+use crate::phrases::{EN, Phrases};
+
 /// How a question is checked.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
@@ -130,14 +132,19 @@ impl AnswerKey {
         }
     }
 
-    /// The expected answer, written for a person.
+    /// The expected answer, written for a person, in English.
     pub fn describe(&self) -> String {
+        self.describe_in(&EN)
+    }
+
+    /// The expected answer in the words of `phrases`.
+    pub fn describe_in(&self, phrases: &Phrases) -> String {
         match self {
             Self::Choice { options, correct } => correct
                 .iter()
                 .filter_map(|&i| options.get(i.wrapping_sub(1)).map(|o| format!("{i}. {o}")))
                 .collect::<Vec<_>>()
-                .join(" and "),
+                .join(phrases.and),
             Self::Number {
                 value,
                 tolerance,
@@ -156,26 +163,30 @@ impl AnswerKey {
             Self::Text { accepted } => accepted.join(" / "),
             Self::Fraction { value, simplest } => {
                 if *simplest {
-                    format!("{value} (in simplest form)")
+                    format!("{value} {}", phrases.in_simplest_form)
                 } else {
-                    format!("{value} (or an equivalent fraction)")
+                    format!("{value} {}", phrases.or_equivalent)
                 }
             }
-            Self::Open { rubric } => format!("A good answer: {}", rubric.join(" ")),
+            Self::Open { rubric } => format!("{} {}", phrases.good_answer, rubric.join(" ")),
         }
     }
 
-    /// A short instruction telling the learner how to type the answer.
+    /// A short instruction telling the learner how to type the answer, in
+    /// English.
     pub fn how_to_answer(&self) -> &'static str {
+        self.how_to_answer_in(&EN)
+    }
+
+    /// [`how_to_answer`](Self::how_to_answer) in the words of `phrases`.
+    pub fn how_to_answer_in(&self, phrases: &Phrases) -> &'static str {
         match self {
-            Self::Choice { correct, .. } if correct.len() > 1 => {
-                "Type the numbers of all correct options, for example 1,3"
-            }
-            Self::Choice { .. } => "Type the number of your choice",
-            Self::Number { .. } => "Type a number",
-            Self::Text { .. } => "Type a short answer",
-            Self::Fraction { .. } => "Type a fraction like 3/4",
-            Self::Open { .. } => "Write your answer in your own words",
+            Self::Choice { correct, .. } if correct.len() > 1 => phrases.choose_many,
+            Self::Choice { .. } => phrases.choose_one,
+            Self::Number { .. } => phrases.type_number,
+            Self::Text { .. } => phrases.type_short,
+            Self::Fraction { .. } => phrases.type_fraction,
+            Self::Open { .. } => phrases.write_own,
         }
     }
 }
@@ -183,7 +194,7 @@ impl AnswerKey {
 /// Reads `2`, `b`, `1,3` or `a c` as 1-based option numbers.
 fn parse_choices(answer: &str, count: usize) -> Option<Vec<usize>> {
     let parts: Vec<&str> = answer
-        .split(|c: char| c == ',' || c.is_whitespace())
+        .split(|c: char| c == ',' || c == '\u{060C}' || c.is_whitespace())
         .filter(|p| !p.is_empty())
         .collect();
     if parts.is_empty() {
@@ -336,22 +347,22 @@ pub mod fraction_misconception {
     /// Swapped top and bottom.
     pub const INVERTED: &str = "inverted";
 
-    /// A general explanation, used when the unit has no text of its own.
+    use crate::phrases::{EN, Phrases};
+
+    /// A general explanation in English, used when the unit has no text of
+    /// its own.
     pub fn explain(id: &str) -> Option<&'static str> {
+        explain_in(id, &EN)
+    }
+
+    /// [`explain`] in the words of `phrases`.
+    pub fn explain_in(id: &str, phrases: &Phrases) -> Option<&'static str> {
         Some(match id {
-            ADDITIVE => {
-                "It looks like the same number was added to the top and the bottom. Equivalent fractions come from multiplying (or dividing) both parts by the same number."
-            }
-            ONE_PART_ONLY => {
-                "It looks like only one part of the fraction was changed. To keep the value, change the top and the bottom together."
-            }
-            DIFFERENT_FACTORS => {
-                "It looks like the top and the bottom were multiplied by different numbers. Use the same number for both."
-            }
-            INCOMPLETE_SIMPLIFICATION => {
-                "The value is right, but the fraction can be simplified further. Divide top and bottom by their greatest common factor."
-            }
-            INVERTED => "It looks like the top and the bottom were swapped.",
+            ADDITIVE => phrases.additive,
+            ONE_PART_ONLY => phrases.one_part_only,
+            DIFFERENT_FACTORS => phrases.different_factors,
+            INCOMPLETE_SIMPLIFICATION => phrases.incomplete_simplification,
+            INVERTED => phrases.inverted,
             _ => return None,
         })
     }
@@ -467,6 +478,11 @@ mod tests {
         };
         assert_eq!(fraction.check("٦/٨").verdict, Verdict::Correct);
         assert_eq!(fraction.check("۳/۵").verdict, Verdict::Incorrect);
+        let choice = AnswerKey::Choice {
+            options: vec!["a".into(), "b".into(), "c".into()],
+            correct: vec![1, 3],
+        };
+        assert_eq!(choice.check("١، ٣").verdict, Verdict::Correct);
         let number = AnswerKey::Number {
             value: 0.2,
             tolerance: 0.0,

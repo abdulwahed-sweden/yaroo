@@ -19,6 +19,7 @@ use anyhow::{Context, Result, bail};
 use serde::{Deserialize, Serialize};
 
 use crate::pack;
+use crate::phrases::{Phrases, fill};
 use crate::progress::State;
 use crate::unit::Unit;
 use crate::voice::{self, Listen, NoListening};
@@ -132,6 +133,7 @@ where
     R: BufRead,
     W: Write,
 {
+    let say = Phrases::for_language(&unit.language);
     let system = Message::new(Role::System, system_prompt(unit));
     let ask = |chat: &mut C, messages: &[Message]| -> Result<String> {
         let mut all = Vec::with_capacity(messages.len() + 1);
@@ -142,11 +144,11 @@ where
 
     let mut messages = vec![Message::new(Role::User, START_MESSAGE)];
     let opening = ask(chat, &messages)?;
-    writeln!(output, "\nTutor: {opening}\n")?;
+    writeln!(output, "\n{}: {opening}\n", say.tutor)?;
     messages.push(Message::new(Role::Assistant, opening));
 
     loop {
-        write!(output, "You: ")?;
+        write!(output, "{}: ", say.you)?;
         output.flush()?;
         let mut line = String::new();
         if input.read_line(&mut line)? == 0 {
@@ -158,7 +160,7 @@ where
             if !listener.available() {
                 continue;
             }
-            match voice::hear(listener, input, output)? {
+            match voice::hear(say, listener, input, output)? {
                 Some(heard) => line = heard,
                 None => continue,
             }
@@ -169,14 +171,16 @@ where
         messages.push(Message::new(Role::User, line));
         match ask(chat, &messages) {
             Ok(reply) => {
-                writeln!(output, "\nTutor: {reply}\n")?;
+                writeln!(output, "\n{}: {reply}\n", say.tutor)?;
                 messages.push(Message::new(Role::Assistant, reply));
             }
             Err(error) => {
                 messages.pop();
                 writeln!(
                     output,
-                    "\nThe tutor did not answer: {error:#}\nType your message again, or {END_COMMAND} to finish.\n"
+                    "\n{} {error:#}\n{}\n",
+                    say.tutor_no_answer,
+                    fill(say.type_again, &[&END_COMMAND])
                 )?;
             }
         }
@@ -189,10 +193,7 @@ where
     if conversation.learner_messages() == 0 {
         return Ok(conversation);
     }
-    writeln!(
-        output,
-        "\nThank you! The tutor is writing a note for your teacher…"
-    )?;
+    writeln!(output, "\n{}", say.writing_note)?;
     output.flush()?;
     let mut with_request = conversation.messages.clone();
     with_request.push(Message::new(Role::User, REPORT_MESSAGE));

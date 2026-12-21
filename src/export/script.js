@@ -1,5 +1,9 @@
 // Yaroo offline answer checker. Mirrors the rules in src/answer.rs.
 (function () {
+  // The interface words, in the page's language (see src/phrases.rs).
+  var words = document.getElementById("yaroo-words");
+  var W = words ? JSON.parse(words.textContent) : {};
+  function say(key, english) { return W[key] || english; }
   // Arabic-Indic digits, the Arabic decimal separator and the fraction slash
   // become 0-9, "." and "/" (western_digits in answer.rs).
   function digits(t) {
@@ -64,7 +68,7 @@
     var stop = function () {
       synth.cancel();
       if (speaking) {
-        speaking.textContent = "Read aloud";
+        speaking.textContent = say("readAloud", "Read aloud");
         speaking.setAttribute("aria-pressed", "false");
         speaking = null;
       }
@@ -85,7 +89,7 @@
         sentences = sentences.map(function (t) { return t.trim(); }).filter(Boolean);
         if (!sentences.length) return;
         speaking = button;
-        button.textContent = "Stop";
+        button.textContent = say("stop", "Stop");
         button.setAttribute("aria-pressed", "true");
         sentences.forEach(function (sentence, i) {
           var u = new SpeechSynthesisUtterance(sentence);
@@ -101,7 +105,7 @@
     var out = form.querySelector(".feedback");
     var hintsShown = 0, tries = 0;
     function showHint() {
-      if (hintsShown < q.hints.length) out.appendChild(line("", "Hint: " + q.hints[hintsShown++]));
+      if (hintsShown < q.hints.length) out.appendChild(line("", say("hint", "Hint") + ": " + q.hints[hintsShown++]));
     }
     var hintButton = form.querySelector("button.hint");
     if (hintButton) hintButton.addEventListener("click", showHint);
@@ -109,18 +113,18 @@
       event.preventDefault();
       var verdict = check(q.answer, form);
       out.textContent = "";
-      if (verdict === "unreadable") { out.appendChild(line("bad", "Please answer first.")); return; }
+      if (verdict === "unreadable") { out.appendChild(line("bad", say("pleaseAnswer", "Please answer first."))); return; }
       tries++;
       if (verdict === "review") {
-        out.appendChild(line("good", "Thank you. Compare your answer with this:"));
+        out.appendChild(line("good", say("compare", "Thank you. Compare your answer with this:")));
         out.appendChild(line("", q.expected));
       } else if (verdict === "correct") {
-        out.appendChild(line("good", "Correct! " + (q.correct || "")));
+        out.appendChild(line("good", say("correct", "Correct!") + " " + (q.correct || "")));
       } else {
-        out.appendChild(line("bad", "Not quite. " + (q.incorrect || "")));
-        q.corrections.forEach(function (c) { out.appendChild(line("", "Remember: " + c)); });
+        out.appendChild(line("bad", say("notQuite", "Not quite.") + " " + (q.incorrect || "")));
+        q.corrections.forEach(function (c) { out.appendChild(line("", say("remember", "Remember:") + " " + c)); });
         if (q.assessment || tries >= Math.max(q.hints.length + 1, 2)) {
-          out.appendChild(line("", "The answer is: " + q.expected));
+          out.appendChild(line("", say("theAnswerIs", "The answer is:") + " " + q.expected));
         } else {
           showHint();
         }

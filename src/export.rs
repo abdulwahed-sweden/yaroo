@@ -8,6 +8,9 @@
 //! The page checks answers so the learner gets feedback, but it records
 //! nothing: progress is kept only by `yaroo learn` or a teacher.
 //!
+//! The words around the lesson ("Goal", "Check", "Read aloud", …) follow the
+//! unit's language; see [`crate::phrases`].
+//!
 //! Accessibility: every part has a "Read aloud" button that uses the
 //! browser's own speech (offline on most devices; the button stays hidden
 //! where there is none), every answer field is named by its question for
@@ -16,6 +19,7 @@
 use std::fmt::Write;
 
 use crate::answer::AnswerKey;
+use crate::phrases::{Phrases, fill};
 use crate::unit::{Item, Question, StageKind, Unit};
 
 pub(crate) const STYLE: &str = include_str!("export/style.css");
@@ -36,6 +40,8 @@ pub fn build_with_link(unit: &Unit, link: Option<(&str, &str)>) -> String {
 }
 
 fn write_page(unit: &Unit, link: Option<(&str, &str)>, html: &mut String) -> std::fmt::Result {
+    let say = Phrases::for_language(&unit.language);
+    let speak = speak_button(say);
     let dir = if unit.is_right_to_left() {
         "rtl"
     } else {
@@ -72,7 +78,7 @@ fn write_page(unit: &Unit, link: Option<(&str, &str)>, html: &mut String) -> std
     writeln!(
         html,
         "<p class=\"meta\">{}{}</p>",
-        text(&unit.subject),
+        text(&say.subject(&unit.subject)),
         unit.level
             .as_deref()
             .map(|l| format!(" · {}", text(l)))
@@ -80,12 +86,13 @@ fn write_page(unit: &Unit, link: Option<(&str, &str)>, html: &mut String) -> std
     )?;
     writeln!(
         html,
-        "<div class=\"part-head\"><h1>{}</h1>{SPEAK_BUTTON}</div>",
+        "<div class=\"part-head\"><h1>{}</h1>{speak}</div>",
         text(&unit.title)
     )?;
     writeln!(
         html,
-        "<p class=\"objective\"><strong>Goal:</strong> {}</p>",
+        "<p class=\"objective\"><strong>{}:</strong> {}</p>",
+        text(say.goal),
         inline(&unit.objective)
     )?;
     writeln!(html, "<ul class=\"criteria\">")?;
@@ -103,8 +110,8 @@ fn write_page(unit: &Unit, link: Option<(&str, &str)>, html: &mut String) -> std
         )?;
         writeln!(
             html,
-            "<div class=\"part-head\"><h2>{}</h2>{SPEAK_BUTTON}</div>",
-            stage.kind.label()
+            "<div class=\"part-head\"><h2>{}</h2>{speak}</div>",
+            text(say.stage(stage.kind))
         )?;
         for item in &stage.items {
             match item {
@@ -119,7 +126,8 @@ fn write_page(unit: &Unit, link: Option<(&str, &str)>, html: &mut String) -> std
                 } => {
                     writeln!(
                         html,
-                        "<div class=\"example\"><p><strong>Problem:</strong> {}</p><ol>",
+                        "<div class=\"example\"><p><strong>{}:</strong> {}</p><ol>",
+                        text(say.problem),
                         inline(problem)
                     )?;
                     for step in steps {
@@ -127,13 +135,14 @@ fn write_page(unit: &Unit, link: Option<(&str, &str)>, html: &mut String) -> std
                     }
                     writeln!(
                         html,
-                        "</ol><p><strong>Answer:</strong> {}</p></div>",
+                        "</ol><p><strong>{}:</strong> {}</p></div>",
+                        text(say.answer),
                         inline(answer)
                     )?;
                 }
                 Item::Question(q) => {
                     number += 1;
-                    write_question(q, unit, stage.kind, number, html)?
+                    write_question(q, unit, say, stage.kind, number, html)?
                 }
             }
         }
@@ -142,20 +151,49 @@ fn write_page(unit: &Unit, link: Option<(&str, &str)>, html: &mut String) -> std
 
     writeln!(
         html,
-        "<footer>{}Made with Yaroo · works offline · nothing you type leaves this page</footer>",
-        edition_line(unit)
+        "<footer>{}{}</footer>",
+        edition_line(unit, say),
+        text(say.page_footer)
     )?;
-    writeln!(html, "</main>\n<script>{SCRIPT}</script>\n</body>\n</html>")?;
+    writeln!(
+        html,
+        "</main>\n<script type=\"application/json\" id=\"yaroo-words\">{}</script>",
+        words(say)
+    )?;
+    writeln!(html, "<script>{SCRIPT}</script>\n</body>\n</html>")?;
     Ok(())
 }
 
 /// Hidden until the script finds speech in the browser.
-const SPEAK_BUTTON: &str =
-    "<button type=\"button\" class=\"speak\" aria-pressed=\"false\" hidden>Read aloud</button>";
+fn speak_button(say: &Phrases) -> String {
+    format!(
+        "<button type=\"button\" class=\"speak\" aria-pressed=\"false\" hidden>{}</button>",
+        text(say.read_aloud)
+    )
+}
+
+/// The words the page's script shows, as JSON that is safe inside a
+/// `<script>` element.
+fn words(say: &Phrases) -> String {
+    serde_json::json!({
+        "readAloud": say.read_aloud,
+        "stop": say.stop,
+        "hint": say.hint,
+        "pleaseAnswer": say.please_answer,
+        "compare": say.compare,
+        "correct": say.correct,
+        "notQuite": say.not_quite,
+        "remember": say.remember,
+        "theAnswerIs": say.the_answer_is,
+    })
+    .to_string()
+    .replace('<', "\\u003c")
+}
 
 fn write_question(
     q: &Question,
     unit: &Unit,
+    say: &Phrases,
     stage: StageKind,
     number: usize,
     html: &mut String,
@@ -168,7 +206,7 @@ fn write_question(
         .collect();
     let data = serde_json::json!({
         "answer": q.answer,
-        "expected": q.answer.describe(),
+        "expected": q.answer.describe_in(say),
         "hints": q.hints,
         "correct": q.feedback.correct,
         "incorrect": q.feedback.incorrect,
@@ -211,15 +249,20 @@ fn write_question(
         other => writeln!(
             html,
             "<input name=\"answer\" autocomplete=\"off\" aria-labelledby=\"{id}\" placeholder=\"{}\">",
-            attr(other.how_to_answer())
+            attr(other.how_to_answer_in(say))
         )?,
     }
     writeln!(
         html,
-        "<div class=\"actions\"><button type=\"submit\">Check</button>"
+        "<div class=\"actions\"><button type=\"submit\">{}</button>",
+        text(say.check)
     )?;
     if !q.hints.is_empty() && stage != StageKind::Assessment {
-        writeln!(html, "<button type=\"button\" class=\"hint\">Hint</button>")?;
+        writeln!(
+            html,
+            "<button type=\"button\" class=\"hint\">{}</button>",
+            text(say.hint)
+        )?;
     }
     writeln!(
         html,
@@ -227,14 +270,15 @@ fn write_question(
     )
 }
 
-/// "Version 1.0 · fingerprint 1a2b3c4d5e6f · " for the footer.
-fn edition_line(unit: &Unit) -> String {
+/// "Version 1.0 · fingerprint 1a2b3c4d5e6f" and a line break, for the footer.
+fn edition_line(unit: &Unit, say: &Phrases) -> String {
     let fingerprint = unit.fingerprint();
     let short = fingerprint.get(..12).unwrap_or(&fingerprint);
-    match &unit.version {
-        Some(v) => format!("Version {} · fingerprint {short}<br>", text(v)),
-        None => format!("Fingerprint {short}<br>"),
-    }
+    let line = match &unit.version {
+        Some(v) => fill(say.edition, &[&text(v), &short]),
+        None => fill(say.fingerprint, &[&short]),
+    };
+    format!("{line}<br>")
 }
 
 /// Escapes text for HTML content.

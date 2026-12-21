@@ -62,6 +62,12 @@ ones end in `.sv` and `.ar`, for example `math.fractions.equivalent.ar`, and
 each language has its own book (`yaroo book list`). You can type answers with
 Arabic digits (`٣/٤`) or a decimal comma (`0,2`).
 
+Everything around the lesson speaks its language as well: headings, buttons,
+feedback and the tutor chat are in Swedish for a Swedish lesson and in Arabic
+for an Arabic one. To skip a question, type `hoppa` (Swedish), `تخطي`
+(Arabic) or `skip` (always works). Lessons in other languages get these words
+in English.
+
 **See the lessons:**
 
 ```bash
@@ -254,6 +260,7 @@ learner saw.
 ```bash
 yaroo site                          # writes the folder site/
 yaroo site -o class-4b --title "Class 4B"
+yaroo site --language ar --title "مكتبة الصف"   # front page in Arabic
 ```
 
 Open `site/index.html` in any browser. The pages need no internet and record

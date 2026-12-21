@@ -9,6 +9,7 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 
 use crate::answer::Verdict;
+use crate::phrases::{EN, Phrases, fill};
 use crate::unit::{Library, Unit};
 
 /// A person who learns. Only a display name and an id are stored.
@@ -79,13 +80,7 @@ impl State {
 
     /// A friendly label for people.
     pub fn label(self) -> &'static str {
-        match self {
-            Self::NotStarted => "Not started",
-            Self::Learning => "Learning",
-            Self::NeedsPractice => "Needs practice",
-            Self::Understood => "Understood",
-            Self::ReviewLater => "Review later",
-        }
+        crate::phrases::EN.state(self)
     }
 
     pub fn parse(text: &str) -> Option<Self> {
@@ -260,11 +255,45 @@ impl Progress {
     }
 }
 
-/// A suggestion for what to learn next, with the reason in plain words.
+/// A suggestion for what to learn next, and why.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Suggestion<'a> {
     pub unit: &'a Unit,
-    pub reason: String,
+    pub why: Why,
+}
+
+/// Why a unit is suggested.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Why {
+    /// It is marked `needs_practice` or `review_later`.
+    Marked(State),
+    /// The learner is still `learning` it.
+    Started,
+    /// Not started, and it builds on nothing.
+    GoodStart,
+    /// Not started, and everything it builds on is understood.
+    Ready,
+}
+
+impl Why {
+    /// The reason in the words of `phrases`.
+    pub fn text(self, phrases: &Phrases) -> String {
+        match self {
+            Self::Marked(state) => {
+                fill(phrases.why_marked, &[&phrases.state(state).to_lowercase()])
+            }
+            Self::Started => phrases.why_started.to_owned(),
+            Self::GoodStart => phrases.why_start.to_owned(),
+            Self::Ready => phrases.why_ready.to_owned(),
+        }
+    }
+}
+
+impl Suggestion<'_> {
+    /// The reason in plain English words.
+    pub fn reason(&self) -> String {
+        self.why.text(&EN)
+    }
 }
 
 /// Suggests what to learn next, in this order:
@@ -289,13 +318,13 @@ pub fn suggest_next_in<'a>(units: &[&'a Unit], progress: &Progress) -> Option<Su
         let state = progress.state(&unit.id);
         return Some(Suggestion {
             unit,
-            reason: format!("it is marked \"{}\"", state.label().to_lowercase()),
+            why: Why::Marked(state),
         });
     }
     if let Some(unit) = with_state(&[State::Learning]) {
         return Some(Suggestion {
             unit,
-            reason: "you have started it but not shown understanding yet".to_owned(),
+            why: Why::Started,
         });
     }
     units
@@ -309,10 +338,10 @@ pub fn suggest_next_in<'a>(units: &[&'a Unit], progress: &Progress) -> Option<Su
         })
         .map(|unit| Suggestion {
             unit,
-            reason: if unit.prerequisites.is_empty() {
-                "it is a good place to start".to_owned()
+            why: if unit.prerequisites.is_empty() {
+                Why::GoodStart
             } else {
-                "you understand everything it builds on".to_owned()
+                Why::Ready
             },
         })
 }

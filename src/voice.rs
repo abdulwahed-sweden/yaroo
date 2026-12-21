@@ -20,6 +20,8 @@ use std::process::{Command, Stdio};
 
 use anyhow::{Context, Result, bail};
 
+use crate::phrases::{self, Phrases};
+
 /// Something that hears one answer.
 pub trait Listen {
     /// Records one answer and returns the words that were heard.
@@ -180,32 +182,35 @@ impl<W: Write> Write for Narrator<W> {
 /// Asks for a spoken answer, shows what was heard and lets the learner
 /// accept it with Enter or type something else. Returns `None` when nothing
 /// usable was heard; the learner is then asked again as usual.
-pub fn hear<L, R, W>(listener: &mut L, input: &mut R, out: &mut W) -> Result<Option<String>>
+pub fn hear<L, R, W>(
+    say: &Phrases,
+    listener: &mut L,
+    input: &mut R,
+    out: &mut W,
+) -> Result<Option<String>>
 where
     L: Listen + ?Sized,
     R: BufRead,
     W: Write,
 {
-    writeln!(out, "Listening… speak now.")?;
+    writeln!(out, "{}", say.listening)?;
     out.flush()?;
     let heard = match listener.listen() {
         Ok(heard) => clean_heard(&heard),
         Err(error) => {
             writeln!(
                 out,
-                "I could not listen: {error:#}\nPlease type your answer instead."
+                "{} {error:#}\n{}",
+                say.could_not_listen, say.type_instead
             )?;
             return Ok(None);
         }
     };
     if heard.is_empty() {
-        writeln!(out, "I heard nothing. Press Enter to try again, or type.")?;
+        writeln!(out, "{}", say.heard_nothing)?;
         return Ok(None);
     }
-    write!(
-        out,
-        "I heard: {heard}\nPress Enter to use this, or type your answer > "
-    )?;
+    write!(out, "{} {heard}\n{}", say.heard, say.use_or_type)?;
     out.flush()?;
     let mut line = String::new();
     if input.read_line(&mut line)? == 0 {
@@ -222,7 +227,8 @@ where
 /// Text as it should be said: without the decoration that helps on screen,
 /// such as `=====` lines, `---` around headings, bullets, `>` prompts,
 /// backticks, Markdown `**bold**` and `#` headings (which AI tutors often
-/// write), and the `Tutor:` / `You:` labels of the tutor chat.
+/// write), and the `Tutor:` / `You:` labels of the tutor chat in every
+/// interface language.
 pub fn speakable(text: &str) -> String {
     let mut lines = Vec::new();
     for line in text.lines() {
@@ -236,8 +242,12 @@ pub fn speakable(text: &str) -> String {
             .or_else(|| line.strip_prefix("- "))
             .unwrap_or(line);
         line = line.strip_suffix('>').unwrap_or(line).trim_end();
-        for label in ["Tutor:", "You:"] {
-            line = line.strip_prefix(label).unwrap_or(line).trim_start();
+        for phrases in phrases::ALL {
+            for label in [phrases.tutor, phrases.you] {
+                if let Some(rest) = line.strip_prefix(label).and_then(|r| r.strip_prefix(':')) {
+                    line = rest.trim_start();
+                }
+            }
         }
         let line = line.trim_start_matches('#').replace("**", "");
         let line: String = line.chars().filter(|c| !"`[]".contains(*c)).collect();

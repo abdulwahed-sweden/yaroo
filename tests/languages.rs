@@ -7,9 +7,13 @@ use std::path::Path;
 
 use yaroo::answer::{AnswerKey, Verdict};
 use yaroo::book::Shelf;
+use yaroo::export;
 use yaroo::lesson;
 use yaroo::progress::{State, state_from_evidence};
+use yaroo::site;
+use yaroo::tutor::{self, Chat, Message};
 use yaroo::unit::{Item, Library, Unit};
+use yaroo::voice;
 
 fn library() -> Library {
     Library::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("units")).unwrap()
@@ -138,6 +142,14 @@ fn an_arabic_lesson_answered_with_arabic_digits() {
     );
     // The mistake is explained in Arabic, from the lesson itself.
     assert!(text.contains("تابع القسمة حتى لا يبقى عامل مشترك"), "{text}");
+    // The words around the lesson are Arabic too.
+    for words in ["الهدف:", "تحقق من فهمك", "صحيح!", "اكتب كسراً مثل 3/4 > "]
+    {
+        assert!(text.contains(words), "missing {words}: {text}");
+    }
+    for english in ["Goal:", "Correct!", "Type a", "Check your understanding"] {
+        assert!(!text.contains(english), "English {english}: {text}");
+    }
     assert_eq!(state_from_evidence(&evidence), State::NeedsPractice);
 }
 
@@ -150,4 +162,146 @@ fn a_swedish_lesson_answered_with_a_decimal_comma() {
     assert_eq!(evidence[0].verdict, Verdict::Correct);
     assert_eq!(evidence[1].verdict, Verdict::Correct);
     assert_eq!(evidence[2].verdict, Verdict::NeedsReview);
+}
+
+#[test]
+fn a_swedish_lesson_speaks_swedish_and_skips_with_hoppa() {
+    let library = library();
+    let unit = library.get("math.fractions.equivalent.sv").unwrap();
+    let script = "\n\n\nhoppa\n5/8\n6/8\nskip\n6/15\n2/3\n2\n";
+    let mut output = Vec::new();
+    let evidence = lesson::run(unit, &mut Cursor::new(script), &mut output).unwrap();
+    let text = String::from_utf8(output).unwrap();
+    assert_eq!(evidence.len(), 3);
+    for words in [
+        "Mål:",
+        "Du ska visa att du:",
+        "(Skriv `hoppa` för att hoppa över en fråga.)",
+        "--- Övning ---",
+        "Överhoppad. Svaret är: 2. 3/6",
+        "Inte riktigt.",
+        "Rätt!",
+        "Skriv ett bråk, till exempel 3/4 > ",
+        "--- Kontrollera din förståelse ---",
+    ] {
+        assert!(text.contains(words), "missing {words}: {text}");
+    }
+    assert!(!text.contains("Goal:"), "{text}");
+}
+
+#[test]
+fn offline_pages_use_the_lesson_language() {
+    let library = library();
+    let arabic = export::build(library.get("math.fractions.equivalent.ar").unwrap());
+    for words in [
+        "<html lang=\"ar\" dir=\"rtl\">",
+        "<strong>الهدف:</strong>",
+        "hidden>اقرأ بصوت عالٍ</button>",
+        "<h2>تحقق من فهمك</h2>",
+        "<button type=\"submit\">تحقّق</button>",
+        "الرياضيات",
+        "الإصدار 1.0 · البصمة ",
+        "id=\"yaroo-words\"",
+        "\"pleaseAnswer\":\"من فضلك أجب أولاً.\"",
+        "(أو كسر مكافئ له)",
+    ] {
+        assert!(arabic.contains(words), "missing {words}");
+    }
+    for english in [
+        ">Read aloud<",
+        ">Check<",
+        "Goal:",
+        "Made with",
+        "or an equivalent",
+    ] {
+        assert!(!arabic.contains(english), "English {english}");
+    }
+
+    let swedish = export::build(library.get("science.electricity.circuit.sv").unwrap());
+    for words in [
+        ">Läs upp<",
+        ">Kontrollera<",
+        "<strong>Mål:</strong>",
+        "Naturvetenskap",
+    ] {
+        assert!(swedish.contains(words), "missing {words}");
+    }
+
+    let english = export::build(library.get("math.fractions.equivalent").unwrap());
+    assert!(english.contains("hidden>Read aloud</button>"));
+    assert!(english.contains("<strong>Goal:</strong>"));
+}
+
+#[test]
+fn a_language_without_its_own_words_gets_english() {
+    let library = library();
+    let mut unit = library.get("math.fractions.equivalent").unwrap().clone();
+    unit.language = "fi".to_owned();
+    let page = export::build(&unit);
+    assert!(page.contains("<html lang=\"fi\" dir=\"ltr\">"));
+    assert!(page.contains("<strong>Goal:</strong>"));
+    let mut output = Vec::new();
+    lesson::run(
+        &unit,
+        &mut Cursor::new("\n\n\n2\n6/8\n2/3\n6/15\n2/3\n2\n"),
+        &mut output,
+    )
+    .unwrap();
+    assert!(String::from_utf8(output).unwrap().contains("Correct!"));
+}
+
+#[test]
+fn the_site_links_back_in_each_language() {
+    let library = library();
+    let shelf = Shelf::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("books")).unwrap();
+    let files = site::build_in("ar", "مكتبة", &library, &shelf);
+    let page = |path: &str| {
+        &files
+            .iter()
+            .find(|f| f.path == path)
+            .unwrap_or_else(|| panic!("no {path}"))
+            .content
+    };
+    let index = page("index.html");
+    assert!(index.contains("<html lang=\"ar\" dir=\"rtl\">"));
+    assert!(index.contains("<h2>الكتب</h2>"));
+    assert!(index.contains("الرياضيات"));
+    assert!(page("units/math.fractions.equivalent.ar.html").contains(">→ المكتبة</a>"));
+    assert!(page("units/math.fractions.equivalent.sv.html").contains(">← Bibliotek</a>"));
+    assert!(page("units/math.fractions.equivalent.html").contains(">← Library</a>"));
+    assert!(page("books/math.fractions.sv.html").contains(">← Bibliotek</a>"));
+    assert!(page("books/math.fractions.sv.html").contains("Gjord med Yaroo"));
+}
+
+/// A tutor that always says the same thing.
+struct Parrot;
+
+impl Chat for Parrot {
+    fn reply(&mut self, _messages: &[Message]) -> anyhow::Result<String> {
+        Ok("أحسنت.".to_owned())
+    }
+}
+
+#[test]
+fn the_tutor_chat_is_labelled_in_the_lesson_language() {
+    let library = library();
+    let unit = library.get("math.fractions.equivalent.ar").unwrap();
+    let mut output = Vec::new();
+    tutor::run(
+        unit,
+        &mut Parrot,
+        &mut Cursor::new("مرحباً\n/end\n"),
+        &mut output,
+    )
+    .unwrap();
+    let text = String::from_utf8(output).unwrap();
+    assert!(text.contains("المرشد: أحسنت."), "{text}");
+    assert!(text.contains("أنت: "), "{text}");
+    assert!(text.contains("المرشد يكتب ملاحظة لمعلمك"), "{text}");
+    // Read aloud without the labels.
+    assert_eq!(
+        voice::speakable("المرشد: أحسنت.\nأنت: شكراً"),
+        "أحسنت.\nشكراً"
+    );
+    assert_eq!(voice::speakable("Handledaren: Bra!"), "Bra!");
 }
