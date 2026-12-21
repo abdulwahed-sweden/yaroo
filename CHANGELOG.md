@@ -2,7 +2,7 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
-## Unreleased
+## 1.1.0 — 2026-12-21
 
 Lessons in Swedish and Arabic, and an interface that speaks the lesson's
 language.
@@ -29,6 +29,12 @@ language.
   made equal.
 - How to translate a lesson: `docs/UNIT_FORMAT.md`, section 9.
 - `tests/languages.rs` keeps every translation in step with its original.
+
+Files, commands and the meaning of evidence are unchanged (see the stability
+promise in `docs/PLAN.md`, section 8). For people who use Yaroo as a Rust
+library: `Suggestion::reason` is now a method, with the reason itself in
+the new field `why`, and `voice::hear` takes the interface words as its
+first argument.
 
 ## 1.0.0 — 2026-12-21
 

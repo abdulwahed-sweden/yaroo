@@ -125,6 +125,7 @@ curricula through the same file format.
 | **0.5 — Local AI tutor (optional)** ✅ | Talk to a tutor without the cloud | Optional connector to any OpenAI-compatible local endpoint (for example llama.cpp), AI reports kept separate from evidence |
 | **0.6 — Voice and accessibility** ✅ | Learn by listening and speaking | Read-aloud in exports, optional local speech-to-text and text-to-speech |
 | **1.0 — Stable release** ✅ | Easy to get, safe to rely on | Ready-made programs for Windows, macOS and Linux (also Raspberry Pi), tests on all three systems and on the oldest supported Rust, the stability promise in section 8 |
+| **1.1 — Own language** ✅ | Learn in Swedish or Arabic from start to end | The sample lessons and books in Swedish and Arabic, answers in Arabic digits, the interface words in the lesson's language |
 
 Ideas after 1.0 come from the people who use Yaroo. Each one must still pass
 the principles in section 2.
