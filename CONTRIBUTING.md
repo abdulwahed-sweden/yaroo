@@ -39,16 +39,21 @@ cargo run -- validate
    text becomes the release notes.
 3. Keep the [stability promise](docs/PLAN.md#8-stability-promise-from-10):
    anything that breaks it needs a new major version.
-4. Commit, wait for CI to pass on `main`, then tag and push:
+4. Commit, wait for CI to pass on `main`, then start the release in one of
+   two ways:
+   - push a tag:
 
-```bash
-git tag -a v<version> -m "Yaroo <version>"
-git push origin v<version>
-```
+     ```bash
+     git tag -a v<version> -m "Yaroo <version>"
+     git push origin v<version>
+     ```
 
-The release workflow (`.github/workflows/release.yml`) tests and builds the
-program for Windows, macOS and Linux, and publishes the archives with
-`SHA256SUMS.txt` as a GitHub release.
+   - or, on GitHub's website: **Releases → Draft a new release**, type the new
+     tag `v<version>`, target `main`, and press **Publish release**.
+
+The release workflow (`.github/workflows/release.yml`) then tests and builds
+the program for Windows, macOS and Linux, and attaches the archives,
+`SHA256SUMS.txt` and the changelog text to the release (about 10 minutes).
 
 ## Adding a lesson
 

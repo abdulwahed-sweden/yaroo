@@ -1,13 +1,23 @@
-# Builds ready-to-run Yaroo for Linux, macOS and Windows and publishes them
-# as a GitHub release when a version tag such as v1.0.0 is pushed.
+# Builds ready-to-run Yaroo for Linux, macOS and Windows and attaches them
+# to a GitHub release. Start it either way:
+# - push a version tag such as v1.0.0, and the release is created; or
+# - publish a release with a new v* tag on GitHub's website, and the builds,
+#   checksums and notes are added to it.
 name: Release
 
 on:
   push:
     tags: ["v*"]
+  release:
+    types: [published]
 
 permissions:
   contents: read
+
+# One run per version at a time, if both events fire.
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -98,7 +108,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/* \
-            --title "Yaroo ${GITHUB_REF_NAME#v}" \
-            --notes-file notes.md \
-            --verify-tag
+          set -euo pipefail
+          title="Yaroo ${GITHUB_REF_NAME#v}"
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+            gh release edit "$GITHUB_REF_NAME" --title "$title" --notes-file notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" dist/* --title "$title" --notes-file notes.md --verify-tag
+          fi
