@@ -178,6 +178,9 @@ fn words(say: &Phrases) -> String {
     serde_json::json!({
         "readAloud": say.read_aloud,
         "stop": say.stop,
+        "over": say.over,
+        "minus": say.minus,
+        "negative": say.negative,
         "hint": say.hint,
         "pleaseAnswer": say.please_answer,
         "compare": say.compare,

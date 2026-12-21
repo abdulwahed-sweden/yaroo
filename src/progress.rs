@@ -12,12 +12,17 @@ use crate::answer::Verdict;
 use crate::phrases::{EN, Phrases, fill};
 use crate::unit::{Library, Unit};
 
-/// A person who learns. Only a display name and an id are stored.
+/// A person who learns. Only a display name, an id and, if chosen, the
+/// language of the lessons are stored.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Learner {
     pub id: String,
     pub display_name: String,
     pub created_at: String,
+    /// The language this learner learns in, such as `sv`. Suggestions then
+    /// come only from lessons in this language. `None`: any language.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub language: Option<String>,
 }
 
 /// A named list of learners, for example a class. A learner can be in

@@ -72,6 +72,7 @@ in English.
 
 ```bash
 yaroo units
+yaroo units --language sv     # only the Swedish lessons
 ```
 
 **Ask what to do next:**
@@ -112,6 +113,17 @@ yaroo learner add "Sara"
 yaroo learner add "سارة" --id sara-a
 yaroo learner list
 ```
+
+**Choose the learner's language.** A learner who learns in Swedish should
+only be offered Swedish lessons. Give the language when adding, or later:
+
+```bash
+yaroo learner add "Omar" --language sv
+yaroo learner language sara-a sv     # or `any` for every language
+```
+
+Then `yaroo next` and the suggestion after each lesson come only from lessons
+in that language. A book (`yaroo next --book …`) is followed as it is.
 
 With more than one learner, add `--learner <id>` to `learn`, `next` and
 `progress`.
@@ -260,8 +272,14 @@ learner saw.
 ```bash
 yaroo site                          # writes the folder site/
 yaroo site -o class-4b --title "Class 4B"
+yaroo site --only sv --title "Bibliotek"      # Swedish lessons only
 yaroo site --language ar --title "مكتبة الصف"   # front page in Arabic
 ```
+
+Languages are kept apart. When the library has several languages, the front
+page only asks for the language; each language then has its own page with
+only its own books and lessons, and every lesson links back to it. With
+`--only`, the site has one language and nothing else.
 
 Open `site/index.html` in any browser. The pages need no internet and record
 nothing, so you can copy the folder to a USB stick, zip it, or put it on any
@@ -337,6 +355,18 @@ the phone or computer, works offline on most devices, and reads in the
 lesson's language when the device has a voice for it. Press it again to stop.
 If a browser has no speech, the button is not shown.
 
+The page picks the most natural voice the device has for the lesson's
+language, and says fractions and minus signs as words ("3 delat med 4",
+"minus 5"). If the voice still sounds like a robot, the device only has a
+simple voice installed. A better one is free:
+
+| Device | Where to get a natural voice |
+| :-- | :-- |
+| Windows | Use the **Edge** browser: it has "Natural" voices for Swedish, Arabic and English. Or Settings → Time & language → Speech → Add voices. |
+| iPhone, iPad, Mac | Settings → Accessibility → Spoken Content (Mac: Read & Speak) → Voices → choose the language and download an "Enhanced" or "Premium" voice. |
+| Android | Settings → Accessibility → Text-to-speech → Google speech services → install the voice data for the language. |
+| Chrome on any computer | Has "Google" voices for many languages (for example "Google svenska") when online. |
+
 The pages also work with screen readers (every answer field is named by its
 question, and feedback is announced), with the keyboard alone (Tab, Space,
 Enter, with a clearly visible focus), in dark mode, with browser zoom, and
@@ -358,12 +388,23 @@ itself:
 | macOS | `say` | built in |
 | Windows | Windows' own voice (through PowerShell) | built in |
 
-For more natural voices, use any program that reads text from standard input
-and speaks it, and set it in `YAROO_SPEAK_COMMAND`. For example
-[Piper](https://github.com/rhasspy/piper), fully offline, on Linux:
+`espeak-ng` is small but sounds like a robot. For natural voices, use any
+program that reads text from standard input and speaks it, and set it in
+`YAROO_SPEAK_COMMAND`. The best free choice is
+[Piper](https://github.com/rhasspy/piper): fully offline, with natural voices
+for many languages. Download a voice (an `.onnx` file and its `.json`) from
+Piper's voice list, for example:
+
+| Language | Piper voice |
+| :-- | :-- |
+| Swedish | `sv_SE-nst-medium` |
+| Arabic | `ar_JO-kareem-medium` |
+| English | `en_US-lessac-medium` |
+
+Then, on Linux:
 
 ```bash
-export YAROO_SPEAK_COMMAND='piper --model en_US-lessac-medium.onnx --output-raw | aplay -q -r 22050 -f S16_LE -t raw -'
+export YAROO_SPEAK_COMMAND='piper --model ~/voices/sv_SE-nst-medium.onnx --output-raw | aplay -q -r 22050 -f S16_LE -t raw -'
 ```
 
 The lesson's language (`en`, `sv`, `ar`, …) is in the variable

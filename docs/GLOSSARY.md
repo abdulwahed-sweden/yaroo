@@ -19,6 +19,7 @@ JSON files and Rust code.
 | **Version** | `Unit::version` | A unit's version number such as `1.0`, raised whenever published content changes. |
 | **Fingerprint** | `Unit::fingerprint` | A SHA-256 code computed from a unit's content. Equal content, equal fingerprint. |
 | **Edition** | `Edition` | One published version of a unit, frozen in `editions/<unit>/<version>.json`. Never changes. |
+| **Learner language** | `Learner::language` | The language a learner learns in. When set, suggestions come only from lessons in that language. |
 | **Interface language** | `phrases` module | The language of the words around a lesson (buttons, headings, feedback). It follows the unit's `language`; English, Swedish and Arabic have their own words, others get English. |
 | **Translation** | (a unit) | The same lesson in another language, with the id `<original id>.<language>`, for example `math.fractions.equivalent.ar`. Same questions and answers, own progress. |
 | **Book** | `Book` | Units collected in teaching order, in sections. One JSON file in `books/`. |

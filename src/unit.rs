@@ -207,6 +207,13 @@ impl Unit {
     }
 }
 
+/// Whether two language tags name the same language: only the first part
+/// counts, so `sv` matches `sv-SE` and `SV`.
+pub fn same_language(a: &str, b: &str) -> bool {
+    let primary = |t: &str| t.split(['-', '_']).next().unwrap_or("").to_lowercase();
+    primary(a) == primary(b)
+}
+
 /// Whether a language, such as `ar` or `fa-IR`, is written right to left.
 pub fn is_right_to_left_language(tag: &str) -> bool {
     let primary = tag.split(['-', '_']).next().unwrap_or_default();
@@ -222,6 +229,32 @@ pub struct Library {
 }
 
 impl Library {
+    /// The units in one language, in library order.
+    pub fn in_language(&self, language: &str) -> Vec<&Unit> {
+        self.units
+            .iter()
+            .filter(|u| same_language(&u.language, language))
+            .collect()
+    }
+
+    /// The languages of the units, sorted, each once.
+    pub fn languages(&self) -> Vec<String> {
+        let mut languages: Vec<String> = self
+            .units
+            .iter()
+            .map(|u| {
+                u.language
+                    .split(['-', '_'])
+                    .next()
+                    .unwrap_or("")
+                    .to_lowercase()
+            })
+            .collect();
+        languages.sort();
+        languages.dedup();
+        languages
+    }
+
     /// Reads every `*.json` file in `dir` (not recursive).
     pub fn load(dir: &Path) -> Result<Self> {
         if !dir.is_dir() {

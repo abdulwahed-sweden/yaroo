@@ -64,6 +64,35 @@
   var synth = window.speechSynthesis;
   if (synth && window.SpeechSynthesisUtterance) {
     var lang = document.documentElement.lang || "en";
+    var primary = lang.toLowerCase().split(/[-_]/)[0];
+    // The most natural voice the device has for the page's language. The
+    // first voice is often a robotic one; the "natural", "neural", "online",
+    // "enhanced" or "premium" voices sound much more human.
+    var voice = null;
+    var pickVoice = function () {
+      var best = null, bestScore = -1;
+      synth.getVoices().forEach(function (v) {
+        var vl = (v.lang || "").toLowerCase().replace("_", "-");
+        if (vl.split("-")[0] !== primary) return;
+        var score = 1;
+        if (/natural|neural|online|premium|enhanced|siri/i.test(v.name)) score += 10;
+        if (/google/i.test(v.name)) score += 6;
+        if (/espeak|compact|eloquence/i.test(v.name)) score -= 5;
+        if (v.default) score += 1;
+        if (score > bestScore) { best = v; bestScore = score; }
+      });
+      voice = best;
+    };
+    pickVoice();
+    if (synth.addEventListener) synth.addEventListener("voiceschanged", pickVoice);
+    // Said as words: "3/4" as "3 over 4", and the minus sign, which many
+    // voices skip: "5 − 3" (minus) and "−3" (negative) are said differently
+    // in some languages.
+    var spoken = function (text) {
+      return text.replace(/(\d)\s*\/\s*(\d)/g, "$1 " + say("over", "over") + " $2")
+        .replace(/\s[\u2212-]\s/g, " " + say("minus", "minus") + " ")
+        .replace(/(^|[\s(])[\u2212-](?=\d)/g, "$1" + say("negative", "minus") + " ");
+    };
     var speaking = null;
     var stop = function () {
       synth.cancel();
@@ -92,8 +121,10 @@
         button.textContent = say("stop", "Stop");
         button.setAttribute("aria-pressed", "true");
         sentences.forEach(function (sentence, i) {
-          var u = new SpeechSynthesisUtterance(sentence);
+          var u = new SpeechSynthesisUtterance(spoken(sentence));
           u.lang = lang;
+          if (voice) u.voice = voice;
+          u.rate = 0.95;
           if (i === sentences.length - 1) u.onend = function () { if (speaking === button) stop(); };
           synth.speak(u);
         });

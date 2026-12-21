@@ -59,7 +59,11 @@ struct Cli {
 #[derive(Debug, Subcommand)]
 enum Command {
     /// List the units in the library.
-    Units,
+    Units {
+        /// Only units in this language, for example sv.
+        #[arg(long)]
+        language: Option<String>,
+    },
     /// Show one unit as readable text.
     Show {
         /// Unit id, for example `math.fractions.equivalent`.
@@ -105,6 +109,9 @@ enum Command {
         /// unit and book page uses its own language.
         #[arg(long, default_value = "en")]
         language: String,
+        /// Only the books and units in this language, for example sv.
+        #[arg(long)]
+        only: Option<String>,
     },
     /// Talk with an optional AI tutor on your own computer (llama.cpp, Ollama, …).
     #[command(subcommand)]
@@ -397,9 +404,20 @@ enum LearnerCommand {
         /// Choose the id yourself (a-z, 0-9 and `-`).
         #[arg(long)]
         id: Option<String>,
+        /// The language the learner learns in, for example sv. Suggestions
+        /// then come only from lessons in this language.
+        #[arg(long)]
+        language: Option<String>,
     },
     /// List all learners.
     List,
+    /// Set the language a learner learns in (`any` for every language).
+    Language {
+        /// Learner id.
+        learner: String,
+        /// A language such as sv, ar or en, or `any`.
+        language: String,
+    },
 }
 
 #[derive(Debug, Subcommand)]
@@ -428,12 +446,16 @@ fn main() -> ExitCode {
 fn run(cli: Cli) -> Result<ExitCode> {
     let store = Store::new(&cli.data);
     match cli.command {
-        Command::Units => {
+        Command::Units { language } => {
             let library = Library::load(&cli.units)?;
-            if library.units.is_empty() {
+            let units: Vec<&Unit> = match &language {
+                Some(language) => library.in_language(language),
+                None => library.units.iter().collect(),
+            };
+            if units.is_empty() {
                 println!("No units in {}.", cli.units.display());
             }
-            for unit in &library.units {
+            for unit in units {
                 let level = unit
                     .level
                     .as_deref()
@@ -563,12 +585,18 @@ fn run(cli: Cli) -> Result<ExitCode> {
                 None => print!("{text}"),
             }
         }
-        Command::Learner(LearnerCommand::Add { name, id }) => {
-            let learner = match id {
+        Command::Learner(LearnerCommand::Add { name, id, language }) => {
+            let mut learner = match id {
                 Some(id) => store.add_learner_with_id(&name, &id)?,
                 None => store.add_learner(&name)?,
             };
+            if let Some(language) = &language {
+                learner = store.set_learner_language(&learner.id, Some(language))?;
+            }
             println!("Added {} (id: {}).", learner.display_name, learner.id);
+            if let Some(language) = &learner.language {
+                println!("Lessons in: {language}");
+            }
             println!("Next: yaroo next --learner {}", learner.id);
         }
         Command::Learner(LearnerCommand::List) => {
@@ -577,7 +605,21 @@ fn run(cli: Cli) -> Result<ExitCode> {
                 println!("No learners yet. Add one with: yaroo learner add \"Name\"");
             }
             for learner in learners {
-                println!("{:<20} {}", learner.id, learner.display_name);
+                println!(
+                    "{:<20} {:<6} {}",
+                    learner.id,
+                    learner.language.as_deref().unwrap_or("any"),
+                    learner.display_name
+                );
+            }
+        }
+        Command::Learner(LearnerCommand::Language { learner, language }) => {
+            let language = language.trim();
+            let choice = (!language.eq_ignore_ascii_case("any")).then_some(language);
+            let learner = store.set_learner_language(&learner, choice)?;
+            match &learner.language {
+                Some(l) => println!("{} now learns in `{l}`.", learner.display_name),
+                None => println!("{} now learns in any language.", learner.display_name),
             }
         }
         Command::Learn {
@@ -622,15 +664,10 @@ fn run(cli: Cli) -> Result<ExitCode> {
             store.record_session(&session)?;
             writeln!(out, "{}", fill(say.state_now, &[&say.state(session.state)]))?;
             // Suggest a unit in the same language first.
+            // Suggest only in the learner's language (or this lesson's).
             let progress = store.progress(&learner.id)?;
-            let same_language: Vec<&Unit> = library
-                .units
-                .iter()
-                .filter(|u| u.language == unit.language)
-                .collect();
-            let next = suggest_next_in(&same_language, &progress)
-                .or_else(|| suggest_next(&library, &progress));
-            if let Some(next) = next {
+            let language = learner.language.as_deref().unwrap_or(&unit.language);
+            if let Some(next) = suggest_next_in(&library.in_language(language), &progress) {
                 let what = format!("{} [{}]", next.unit.title, next.unit.id);
                 writeln!(out, "{}", fill(say.next, &[&what, &next.why.text(say)]))?;
             }
@@ -641,9 +678,12 @@ fn run(cli: Cli) -> Result<ExitCode> {
             let learner = store.learner(&pick_learner(&store, learner)?)?;
             let progress = store.progress(&learner.id)?;
             let shelf = Shelf::load(&cli.books)?;
-            let suggestion = match &book {
-                Some(id) => suggest_next_in(&shelf.find(id)?.units(&library), &progress),
-                None => suggest_next(&library, &progress),
+            let suggestion = match (&book, &learner.language) {
+                (Some(id), _) => suggest_next_in(&shelf.find(id)?.units(&library), &progress),
+                (None, Some(language)) => {
+                    suggest_next_in(&library.in_language(language), &progress)
+                }
+                (None, None) => suggest_next(&library, &progress),
             };
             match suggestion {
                 Some(next) => {
@@ -779,10 +819,14 @@ fn run(cli: Cli) -> Result<ExitCode> {
             output,
             title,
             language,
+            only,
         } => {
             let library = Library::load(&cli.units)?;
             let shelf = Shelf::load(&cli.books)?;
-            let files = site::build_in(&language, &title, &library, &shelf);
+            let files = match &only {
+                Some(only) => site::build_only(only, &title, &library, &shelf),
+                None => site::build_in(&language, &title, &library, &shelf),
+            };
             let index = site::write(&output, &files)?;
             println!(
                 "Wrote {} page(s) to {}. Open {} in any browser; the folder works offline and can be copied or zipped.",

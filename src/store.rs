@@ -77,7 +77,16 @@ impl Store {
             id: id.to_owned(),
             display_name: display_name.trim().to_owned(),
             created_at: clock::now(),
+            language: None,
         };
+        write_json(&self.learner_path(id), &learner)?;
+        Ok(learner)
+    }
+
+    /// Sets the language a learner learns in (`None` for any language).
+    pub fn set_learner_language(&self, id: &str, language: Option<&str>) -> Result<Learner> {
+        let mut learner = self.learner(id)?;
+        learner.language = language.map(|l| l.trim().to_lowercase());
         write_json(&self.learner_path(id), &learner)?;
         Ok(learner)
     }

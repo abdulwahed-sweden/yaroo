@@ -2,6 +2,24 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+Languages kept apart, and a more natural reading voice.
+
+- A learner can have a language: `yaroo learner add "Omar" --language sv`
+  or `yaroo learner language omar sv`. `yaroo next` and the suggestion after
+  a lesson then only offer lessons in that language. Without one, the
+  suggestion after a lesson stays in that lesson's language.
+- The site keeps languages apart: the front page asks for the language, and
+  each language has its own library page (`library/<language>.html`) with
+  only its own books and lessons. `yaroo site --only sv` builds a site with
+  one language.
+- `yaroo units --language sv` lists the lessons in one language.
+- Read aloud on pages picks the most natural voice the device has for the
+  lesson's language, reads a little slower, and says fractions and minus
+  signs as words. The user guide explains how to get natural voices on each
+  kind of device, and Piper voices for Swedish and Arabic in the terminal.
+
 ## 1.1.0 — 2026-12-21
 
 Lessons in Swedish and Arabic, and an interface that speaks the lesson's

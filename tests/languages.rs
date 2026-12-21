@@ -251,26 +251,84 @@ fn a_language_without_its_own_words_gets_english() {
 }
 
 #[test]
-fn the_site_links_back_in_each_language() {
+fn the_site_keeps_languages_apart() {
     let library = library();
     let shelf = Shelf::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("books")).unwrap();
     let files = site::build_in("ar", "مكتبة", &library, &shelf);
-    let page = |path: &str| {
-        &files
+    let page = |path: &str| -> String {
+        files
             .iter()
             .find(|f| f.path == path)
             .unwrap_or_else(|| panic!("no {path}"))
             .content
+            .clone()
     };
+    // The front page only asks for the language, in the chosen words.
     let index = page("index.html");
     assert!(index.contains("<html lang=\"ar\" dir=\"rtl\">"));
-    assert!(index.contains("<h2>الكتب</h2>"));
-    assert!(index.contains("الرياضيات"));
-    assert!(page("units/math.fractions.equivalent.ar.html").contains(">→ المكتبة</a>"));
-    assert!(page("units/math.fractions.equivalent.sv.html").contains(">← Bibliotek</a>"));
-    assert!(page("units/math.fractions.equivalent.html").contains(">← Library</a>"));
-    assert!(page("books/math.fractions.sv.html").contains(">← Bibliotek</a>"));
-    assert!(page("books/math.fractions.sv.html").contains("Gjord med Yaroo"));
+    assert!(index.contains("اختر اللغة"));
+    for language in ["Svenska", "العربية", "English"] {
+        assert!(index.contains(language), "{language}");
+    }
+    assert!(!index.contains("units/"), "no lessons on the front page");
+
+    // Each language page has only its own lessons and books.
+    let swedish = page("library/sv.html");
+    assert!(swedish.contains("<html lang=\"sv\" dir=\"ltr\">"));
+    assert!(swedish.contains("<h2>Böcker</h2>"));
+    assert!(swedish.contains("../units/math.fractions.equivalent.sv.html"));
+    assert!(swedish.contains("../books/math.fractions.sv.html"));
+    assert!(!swedish.contains("units/math.fractions.equivalent.ar.html"));
+    assert!(!swedish.contains("units/math.fractions.equivalent.html"));
+    assert!(!swedish.contains("books/math.fractions.html"));
+    assert!(swedish.contains(">← Alla språk</a>"));
+    assert!(page("library/ar.html").contains("<h2>الكتب</h2>"));
+
+    // Lessons and books link back to their own language's library.
+    let back = |path: &str, link: &str| {
+        assert!(page(path).contains(link), "{path} lacks {link}");
+    };
+    back(
+        "units/math.fractions.equivalent.ar.html",
+        "href=\"../library/ar.html\">→ المكتبة</a>",
+    );
+    back(
+        "units/math.fractions.equivalent.sv.html",
+        "href=\"../library/sv.html\">← Bibliotek</a>",
+    );
+    back(
+        "units/math.fractions.equivalent.html",
+        "href=\"../library/en.html\">← Library</a>",
+    );
+    back(
+        "books/math.fractions.sv.html",
+        "href=\"../library/sv.html\">← Bibliotek</a>",
+    );
+}
+
+#[test]
+fn a_site_with_one_language_has_only_that_language() {
+    let library = library();
+    let shelf = Shelf::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("books")).unwrap();
+    let files = site::build_only("sv", "Bibliotek", &library, &shelf);
+    assert!(files.iter().all(|f| !f.path.starts_with("library/")));
+    let paths: Vec<&str> = files.iter().map(|f| f.path.as_str()).collect();
+    assert!(paths.contains(&"units/math.fractions.equivalent.sv.html"));
+    assert!(!paths.contains(&"units/math.fractions.equivalent.html"));
+    assert!(!paths.contains(&"units/math.fractions.equivalent.ar.html"));
+    assert!(!paths.contains(&"books/math.fractions.html"));
+    let index = &files[0].content;
+    assert!(index.contains("<html lang=\"sv\""));
+    assert!(index.contains("href=\"units/math.fractions.equivalent.sv.html\""));
+    assert!(!index.contains("Alla språk"));
+    let unit = files
+        .iter()
+        .find(|f| f.path == "units/math.fractions.equivalent.sv.html")
+        .unwrap();
+    assert!(
+        unit.content
+            .contains("href=\"../index.html\">← Bibliotek</a>")
+    );
 }
 
 /// A tutor that always says the same thing.
@@ -304,4 +362,50 @@ fn the_tutor_chat_is_labelled_in_the_lesson_language() {
         "أحسنت.\nشكراً"
     );
     assert_eq!(voice::speakable("Handledaren: Bra!"), "Bra!");
+}
+
+/// Runs the `yaroo` program with the sample lessons and a data folder.
+fn yaroo(data: &Path, args: &[&str]) -> String {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let output = std::process::Command::new(env!("CARGO_BIN_EXE_yaroo"))
+        .args(args)
+        .env("YAROO_DATA", data)
+        .env("YAROO_UNITS", root.join("units"))
+        .env("YAROO_BOOKS", root.join("books"))
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    String::from_utf8(output.stdout).unwrap()
+}
+
+#[test]
+fn a_learner_with_a_language_only_gets_lessons_in_it() {
+    let data = tempfile::tempdir().unwrap();
+    let added = yaroo(data.path(), &["learner", "add", "Sara", "--language", "sv"]);
+    assert!(added.contains("Lessons in: sv"), "{added}");
+    assert!(yaroo(data.path(), &["learner", "list"]).contains("sara                 sv"));
+    let next = yaroo(data.path(), &["next", "--learner", "sara"]);
+    assert!(next.contains("math.fractions.equivalent.sv"), "{next}");
+
+    // An older learner file without a language still reads, as "any".
+    std::fs::write(
+        data.path().join("learners").join("ali.json"),
+        r#"{"id":"ali","display_name":"Ali","created_at":"2026-01-01T00:00:00Z"}"#,
+    )
+    .unwrap();
+    let next = yaroo(data.path(), &["next", "--learner", "ali"]);
+    assert!(next.contains("Next for Ali"), "{next}");
+    yaroo(data.path(), &["learner", "language", "ali", "ar"]);
+    let next = yaroo(data.path(), &["next", "--learner", "ali"]);
+    assert!(next.contains(".ar"), "{next}");
+    yaroo(data.path(), &["learner", "language", "ali", "any"]);
+    assert!(yaroo(data.path(), &["learner", "list"]).contains("ali                  any"));
+
+    let units = yaroo(data.path(), &["units", "--language", "sv"]);
+    assert!(units.lines().all(|l| l.contains(".sv ")), "{units}");
+    assert_eq!(units.lines().count(), 3);
 }

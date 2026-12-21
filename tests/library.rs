@@ -6,6 +6,7 @@ use std::path::Path;
 
 use yaroo::book::{self, Shelf};
 use yaroo::edition::{Editions, Published};
+use yaroo::phrases::EN;
 use yaroo::progress::{Override, Progress, Session, State, suggest_next_in};
 use yaroo::site;
 use yaroo::store::Store;
@@ -221,7 +222,12 @@ fn site_is_linked_and_offline() {
         let page = format!("units/{}.html", unit.id);
         assert!(paths.contains(&page.as_str()), "missing {page}");
     }
-    assert_eq!(files.len(), 1 + shelf.books.len() + library.units.len());
+    let languages = library.languages();
+    assert!(languages.len() > 1, "the samples come in several languages");
+    assert_eq!(
+        files.len(),
+        1 + languages.len() + shelf.books.len() + library.units.len()
+    );
 
     for file in &files {
         assert!(
@@ -232,20 +238,21 @@ fn site_is_linked_and_offline() {
     }
 
     let page = |path: &str| &files.iter().find(|f| f.path == path).unwrap().content;
-    let index = page("index.html");
+    assert!(page("index.html").contains("href=\"library/en.html\""));
+    let english = page("library/en.html");
     let summary = format!(
-        "{} books · {} units",
-        shelf.books.len(),
-        library.units.len()
+        "{} · {}",
+        EN.books_count(shelf.books.iter().filter(|b| b.language == "en").count()),
+        EN.units(library.in_language("en").len())
     );
-    assert!(index.contains(&summary), "{index}");
-    assert!(index.contains("href=\"books/math.fractions.html\""));
-    assert!(index.contains("href=\"units/science.electricity.circuit.html\""));
+    assert!(english.contains(&summary), "{english}");
+    assert!(english.contains("href=\"../books/math.fractions.html\""));
+    assert!(english.contains("href=\"../units/science.electricity.circuit.html\""));
     let book = page("books/math.fractions.html");
     assert!(book.contains("href=\"../units/math.fractions.equivalent.html\""));
-    assert!(book.contains("href=\"../index.html\""));
+    assert!(book.contains("href=\"../library/en.html\""));
     let unit = page("units/math.fractions.compare.html");
-    assert!(unit.contains("href=\"../index.html\""));
+    assert!(unit.contains("href=\"../library/en.html\""));
     assert!(unit.contains("Version 1.0 · fingerprint "));
 
     // Every relative link points at a page the site contains.
