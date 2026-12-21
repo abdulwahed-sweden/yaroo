@@ -19,6 +19,9 @@
 //! | [`figure`] | Figures in lessons: number lines, fraction bars, steps, circuits |
 //! | [`export`] | Offline single-file HTML pages |
 //! | [`site`] | The whole library as an offline HTML site |
+//! | [`textbook`] | Textbooks rebuilt from their source, page by page, and their checks |
+//! | [`reconstruct`] | A first draft of a textbook from its PDF |
+//! | [`aibook`] | The AI Book: the reader, Markdown and JSON of a rebuilt textbook |
 //! | [`curriculum`] | Official curricula (Skolverket), reference checks and coverage |
 //! | [`tutor`] | The optional AI tutor on a local server, and its notes |
 //! | [`voice`] | Optional speaking and listening through programs on this computer |
@@ -26,6 +29,7 @@
 //!
 //! The design is described in `docs/ARCHITECTURE.md`.
 
+pub mod aibook;
 pub mod answer;
 pub mod book;
 pub mod clock;
@@ -37,10 +41,12 @@ pub mod lesson;
 pub mod pack;
 pub mod phrases;
 pub mod progress;
+pub mod reconstruct;
 pub mod report;
 pub mod review;
 pub mod site;
 pub mod store;
+pub mod textbook;
 pub mod tutor;
 pub mod unit;
 pub mod voice;

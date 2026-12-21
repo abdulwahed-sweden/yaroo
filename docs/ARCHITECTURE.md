@@ -56,6 +56,9 @@ runs the same `suggest_next` rules over a book's units.
 | `pack` | Lesson pack (Markdown prompt) | `unit` |
 | `export` | Offline HTML page (style and script embedded) | `unit`, `answer`, `phrases` |
 | `site` | Offline website: index, book pages, unit pages | `export`, `book`, `phrases`, `unit` |
+| `textbook` | `Textbook` (rebuilt from its source, page by page), blocks, additions, checks | `unit` |
+| `reconstruct` | A draft textbook from a PDF, through Poppler's `pdfinfo` and `pdftotext` | `textbook` |
+| `aibook` | The AI Book: offline reader (HTML + `aibook/reader.css`, `reader.js`), Markdown | `textbook`, `export`, `phrases`, `unit` |
 | `tutor` | AI tutor conversation, `Endpoint` (OpenAI-compatible client), `TutorNote` | `pack`, `phrases`, `progress`, `unit`, `voice` |
 | `voice` | `Speaker`, `Listener`, `Narrator`, spoken-answer confirmation | `phrases` |
 | `curriculum` | Official curricula: model, Skolverket import, reference checks, coverage | `unit` |

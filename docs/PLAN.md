@@ -129,29 +129,40 @@ curricula through the same file format.
 
 ## 6b. Next: AI Book
 
-The next stage turns Yaroo's books into **AI Books**: interactive books that
-are useful on their own, offline and without AI, and that can hand any part
-of themselves to an AI assistant with strict instructions. Steps, in order;
-each one must be useful by itself:
+The next stage turns Yaroo around a **book**. The book is the foundation;
+learning units and AI are tools that add to its value. Yaroo must never
+become only a prompt generator.
 
-| Step | Goal | Builds on |
-| :-- | :-- | :-- |
-| **1. Learn with AI** ✅ | Every lesson page can copy its lesson pack for any AI chat: strict limits, honest assessment, a result report | `pack`, `export`, `site` |
-| **2. Textbook reconstruction** | Rebuild a school textbook from its PDF as clean, structured content (new PDF, HTML, and more), with its own chapters and page numbers. The original content is protected: never edited, and kept apart from lessons added to it | Zadi's offline book tools |
-| **3. Prompt compiler** | Build one teaching package from its sources, each with a clear authority: the textbook says *what* to teach, the learning unit says *what must be understood* and how it is assessed, the teacher's choices say *how*. Conflicts are found before anything is sent. Optional picture of the page, so the AI can match its look | `pack`, units, step 2 |
-| **4. Teaching studio** | The teacher or parent *chooses* (level, style of explanation, language support, parts of the lesson, assessment) instead of writing; writing is the last resort. Choices stay inside the unit's goal | units, step 3 |
-| **5. Personal library** | Each learner's own subjects and books. Accounts come only here | everything above |
+The stages follow the project roadmap, in this order. Each stage must be
+useful by itself before the next one starts.
+
+| # | Stage | Goal | Builds on | Status |
+| :-- | :-- | :-- | :-- | :-- |
+| 1 | **Book reconstruction** | Rebuild a textbook from its PDF as clean, structured content, page by page, with the source page numbers kept. Output in several formats: the AI Book (HTML), a new PDF (printed from it), Markdown and JSON. A machine draft is never called reviewed | Zadi's extraction and review rules | Working: import, check, reader, Markdown, JSON, print to PDF. Tried on our own sample book; not yet on a real school textbook |
+| 2 | **AI Book** | The rebuilt book as a light interactive reader: same content and pages, easy to move around, works offline without AI. Any part of it can be chosen and handed to an AI assistant | Zadi's reader, `site` | Started: the reader works offline (contents, search, text size, Previous / Next, print). Choosing a part for an AI assistant is not there yet |
+| 3 | **Learning units in the book** | Learning units placed in a book next to the pages they support, clearly apart from the original content. Units have controlled flexibility: *how* may change, *what* may not | `unit`, `book`, SweetLearn's units | Partly there: units and unit books exist |
+| 4 | **Teaching studio** | The teacher or parent *chooses* level, style, language support, parts and assessment; writing is the last resort | units | Not started |
+| 5 | **Prompt compiler** | One teaching package from its sources, each with a clear authority: the textbook says *what* to teach, the unit says *what must be understood*, the studio says *how*. Conflicts are found before anything is sent. Optional picture of the page | `pack`, stages 1–4 | Early test only (see below) |
+| 6 | **AI learning session** | The AI teaches inside the limits and assesses honestly at the end; an optional short result the family keeps | stage 5 | Early test only (see below) |
+| 7 | **Personal learning library** | Each learner's own subjects and books. Accounts come only here | everything above | Not started |
+
+**Early test, not a finished stage:** every lesson page has a *Learn with
+AI* box that copies the unit's lesson pack for any AI chat (strict limits,
+honest judging, a report at the end). It tested the hand-over from a unit to
+an AI assistant, with good results. It stays in Yaroo. It does not complete
+stage 2, 5 or 6: those start from the book.
 
 Rules for this stage:
 
 - The book works without internet and without AI. AI adds value; it is never
   required.
-- A textbook's original content is fixed. Flexibility lives in learning
-  units, inside their goal: "how" can change, "what" cannot.
+- A textbook's original content is fixed: never summarised, reworded or
+  guessed. Additions (units, notes, AI) are kept apart from it and marked.
+- A machine draft is a draft until a person has checked it page by page.
 - Assessment is honest: no flattery, no pretending to understand.
 - Protected textbook content stays outside the repository (`/textbooks` is
   ignored by Git) until its rights holders give a licence.
-- No accounts or learner management before step 5.
+- No accounts or learner management before stage 7.
 
 Ideas after 1.0 come from the people who use Yaroo. Each one must still pass
 the principles in section 2.

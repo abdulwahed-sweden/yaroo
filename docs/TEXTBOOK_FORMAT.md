@@ -1,0 +1,93 @@
+# Textbook format
+
+A **textbook** is a book rebuilt from its source (usually a PDF), page by
+page. It is the base of an **AI Book** (see `PLAN.md`, section 6b). The rules
+come from Zadi, an earlier project that rebuilt university books:
+
+- **The source is the evidence.** Do not summarise, reword or guess text,
+  terms or letters. Do not change the meaning silently.
+- **Every source page is a page.** Page `number` is the page's place in the
+  PDF, from 1, with nothing left out: blank and front pages stay, so the
+  reader can always find the place in the printed book.
+- **Do not guess structure.** Size or colour alone does not make a heading or
+  a footnote. A machine draft has only paragraphs and bullet lists; a person
+  marks the rest.
+- **A draft is a draft** until a person has compared every page with the
+  source.
+- **Additions are apart.** What Yaroo adds (learning units) lives in
+  `additions`, never inside the pages, and is shown as "Added by Yaroo".
+- **Protected content stays private.** Rebuilt school textbooks go in the
+  `textbooks/` folder, which Git ignores. Only books with `"rights": "open"`
+  may be shared.
+
+## File
+
+Each textbook has its own folder: `textbooks/<id>/book.json`. An open example
+is in `examples/textbooks/exempelbok/`.
+
+```json
+{
+  "id": "exempelbok",
+  "title": "Matematik 5",
+  "subtitle": "Exempelbok för Yaroo",
+  "subject": "math",
+  "language": "sv",
+  "level": "4-6",
+  "status": "reviewed",
+  "rights": "open",
+  "source": {
+    "file": "exempelbok.pdf",
+    "pages": 5,
+    "sha256": "1c4d…",
+    "credit": ["Text: Yaroo-projektet, 2026. Fri att använda."]
+  },
+  "outline": [{ "title": "1 Tal i decimalform", "page": 4, "level": 1 }],
+  "pages": [
+    { "number": 4, "printed": "1", "checked": true, "blocks": [
+      { "kind": "heading", "level": 1, "text": "1 Tal i decimalform" },
+      { "kind": "paragraph", "text": "Ett tal i decimalform har ett decimaltecken." },
+      { "kind": "exercise", "label": "1", "text": "Skriv som decimaltal: tre tiondelar." }
+    ] }
+  ],
+  "additions": [{ "page": 4, "unit": "math.place-value.decimals.sv" }]
+}
+```
+
+| Field | Meaning |
+| :-- | :-- |
+| `id` | Stable id: lowercase letters, digits and `-`, starting with a letter. The folder has the same name. |
+| `title`, `subtitle` | As printed in the source. |
+| `subject`, `language`, `level` | As in units (`math`, `sv`, `4-6`). |
+| `status` | `draft` or `reviewed`. `reviewed` needs every page `checked`. |
+| `rights` | `private` (protected: never published) or `open` (may be shared). |
+| `source` | The source's file name (no folder), number of pages, SHA-256, and `credit`: author, publisher, edition and year exactly as printed. Never guess them. |
+| `outline` | The book's own table of contents: `title`, `page` (source page), `level` 1–3. Optional. |
+| `pages` | Every source page in order: `number`, optional `printed` (the number printed on the page), `checked` (a person compared it with the source), `blocks`. |
+| `additions` | Learning units placed next to a page: `page`, `unit`. The unit must exist and be in the book's language. |
+
+## Blocks
+
+| `kind` | Fields | Use for |
+| :-- | :-- | :-- |
+| `heading` | `level` (1–3), `text` | Chapter, section and sub-section titles |
+| `paragraph` | `text` | Running text |
+| `list` | `items`, `ordered` | Bullet or numbered lists |
+| `exercise` | `label`, `text` | A task from the book, with its own number ("3", "4b") |
+| `figure` | `description` | A picture, described in words |
+| `table` | `rows` | A table; the first row is the header |
+| `note` | `text` | A box, fact or tip printed in the book |
+| `footnote` | `text` | A footnote |
+| `blank` | — | A page that is empty in the source (alone on its page) |
+
+Text is plain text: no HTML, no Markdown. The reader escapes it.
+
+## Work flow
+
+1. **Import** the PDF: `yaroo textbook import book.pdf --id … --subject …
+   --language …`. Yaroo writes a draft and never overwrites one that exists.
+2. **Review** page by page against the PDF: fix the text, mark headings,
+   exercises, notes, tables and figures, set `printed`, add the `outline`
+   and `credit`, mark empty pages `blank`, and set `"checked": true`.
+3. **Check**: `yaroo textbook check <id> --source book.pdf`.
+4. When every page is checked, set `"status": "reviewed"`.
+5. **Build** the AI Book: `yaroo textbook build <id>`.

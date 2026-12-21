@@ -22,14 +22,27 @@ Learn with AI on every page, Swedish lessons for grades 4–6 and 7–9, figures
   Skolverket's current text, in four books: `math.grade-7-9.sv`,
   `physics.grade-7-9.sv`, `chemistry.grade-7-9.sv` and
   `biology.grade-7-9.sv`. They are drafts no teacher has reviewed yet.
-- **Learn with AI** on every lesson page: one button copies the lesson pack,
+- **Book reconstruction** (stage 1 of the AI Book): `yaroo textbook import`
+  makes a draft from a PDF with Poppler's `pdftotext`, one page per PDF
+  page, guessing nothing; `yaroo textbook check` checks that every source
+  page is there in order, the content is valid and, with `--source`, that
+  the PDF is the same file; `yaroo textbook build` writes the AI Book: an
+  offline reader (contents, search, text size, Previous / Next, print or
+  save as a new PDF), Markdown and JSON, and the pages of the lessons added
+  to the book. Added lessons are marked "Added by Yaroo", apart from the
+  book's own content. Drafts and protected books say so on the cover.
+  Rebuilt textbooks live in `textbooks/`, outside Git. The format is in
+  `docs/TEXTBOOK_FORMAT.md`, with an open example in `examples/textbooks/`.
+- **Learn with AI** on every lesson page (an early test of handing a unit to
+  an AI assistant, not a finished stage): one button copies the lesson pack,
   ready to paste into any AI chat. The pack now keeps the AI inside the
   lesson (no outside facts, topics or goals), asks for honest judging (an
   answer the AI gave first does not count), keeps messages short, starts the
   lesson at once and writes the report's summary in the lesson's language.
   The page still works offline and sends nothing.
-- The plan has a new stage, *AI Book* (`docs/PLAN.md`, section 6b).
-  Rebuilt school textbooks will live in `/textbooks`, outside Git.
+- The plan has a new stage, *AI Book* (`docs/PLAN.md`, section 6b), in
+  seven steps that start from the book. Rebuilt school textbooks will live
+  in `/textbooks`, outside Git.
 - 5 new Swedish mathematics lessons for grades 4–6, written for Yaroo from
   Skolverket's central content: place value and decimals; percent,
   fractions and decimals; perimeter and area; mean, median and mode; simple

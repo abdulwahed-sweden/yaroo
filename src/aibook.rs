@@ -1,0 +1,396 @@
+//! The AI Book: a rebuilt textbook as a light reader, plus its other formats.
+//!
+//! The reader is one self-contained HTML file: no internet, no outside files.
+//! It shows the book's own pages with their source numbers, a table of
+//! contents, search, text size, and Previous / Next. Printing it (or "Save as
+//! PDF" in the print window) gives a new PDF made from the rebuilt content.
+//! Everything Yaroo adds is marked "Added by Yaroo" and kept apart from the
+//! original content.
+//!
+//! The same book is also written as Markdown ([`markdown`]) and JSON.
+
+use std::fmt::Write;
+use std::fs;
+use std::path::Path;
+
+use anyhow::{Context, Result};
+
+use crate::export::{attr, text};
+use crate::phrases::{Phrases, fill};
+use crate::textbook::{Block, Rights, Status, Textbook};
+use crate::unit::Library;
+
+const STYLE: &str = include_str!("aibook/reader.css");
+const SCRIPT: &str = include_str!("aibook/reader.js");
+
+/// Writes the AI Book into a folder: `index.html` (the reader), `book.md`,
+/// `book.json`, and an offline page for every added unit in `units/`.
+/// Returns the number of files written.
+pub fn write(book: &Textbook, library: &Library, folder: &Path) -> Result<usize> {
+    fs::create_dir_all(folder).with_context(|| format!("cannot create {}", folder.display()))?;
+    let mut written = 0;
+    let mut put = |name: &str, content: String| -> Result<()> {
+        let path = folder.join(name);
+        if let Some(parent) = path.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        fs::write(&path, content).with_context(|| format!("cannot write {}", path.display()))?;
+        written += 1;
+        Ok(())
+    };
+    put("index.html", reader(book, library))?;
+    put("book.md", markdown(book, library))?;
+    let mut json = serde_json::to_string_pretty(book)?;
+    json.push('\n');
+    put("book.json", json)?;
+    let say = Phrases::for_language(&book.language);
+    let mut done = std::collections::HashSet::new();
+    for addition in &book.additions {
+        if let Some(unit) = library.get(&addition.unit) {
+            if done.insert(unit.id.clone()) {
+                let back = format!("../index.html#p-{}", addition.page);
+                put(
+                    &format!("units/{}.html", unit.id),
+                    crate::export::build_with_link(unit, Some((&back, say.back_to_book))),
+                )?;
+            }
+        }
+    }
+    Ok(written)
+}
+
+/// The reader: one offline HTML page with the whole book.
+pub fn reader(book: &Textbook, library: &Library) -> String {
+    let mut html = String::new();
+    // Writing to a String cannot fail.
+    let _ = write_reader(book, library, &mut html);
+    html
+}
+
+fn write_reader(book: &Textbook, library: &Library, html: &mut String) -> std::fmt::Result {
+    let say = Phrases::for_language(&book.language);
+    let dir = if book.is_right_to_left() {
+        "rtl"
+    } else {
+        "ltr"
+    };
+    writeln!(html, "<!DOCTYPE html>")?;
+    writeln!(
+        html,
+        "<html lang=\"{}\" dir=\"{dir}\">\n<head>\n<meta charset=\"utf-8\">",
+        attr(&book.language)
+    )?;
+    writeln!(
+        html,
+        "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
+    )?;
+    writeln!(
+        html,
+        "<meta name=\"generator\" content=\"Yaroo {}\">",
+        env!("CARGO_PKG_VERSION")
+    )?;
+    if book.rights == Rights::Private {
+        writeln!(html, "<meta name=\"robots\" content=\"noindex, nofollow\">")?;
+    }
+    writeln!(html, "<title>{}</title>", text(&book.title))?;
+    writeln!(html, "<style>{STYLE}</style>\n</head>\n<body>")?;
+
+    // Tools: shown by the script; without it the book is still complete.
+    writeln!(html, "<div class=\"bar top\" hidden>")?;
+    writeln!(
+        html,
+        "<a class=\"tool\" href=\"#contents\">{}</a>",
+        text(say.contents)
+    )?;
+    writeln!(
+        html,
+        "<form class=\"search\" role=\"search\"><input type=\"search\" name=\"q\" placeholder=\"{0}\" aria-label=\"{0}\"></form>",
+        attr(say.search)
+    )?;
+    writeln!(
+        html,
+        "<button type=\"button\" class=\"tool smaller\" aria-label=\"{}\">A−</button>",
+        attr(say.smaller_text)
+    )?;
+    writeln!(
+        html,
+        "<button type=\"button\" class=\"tool larger\" aria-label=\"{}\">A+</button>",
+        attr(say.larger_text)
+    )?;
+    writeln!(
+        html,
+        "<button type=\"button\" class=\"tool print\" title=\"{0}\" aria-label=\"{0}\">PDF</button>",
+        attr(say.print)
+    )?;
+    writeln!(html, "</div>")?;
+    writeln!(html, "<p class=\"found\" aria-live=\"polite\" hidden></p>")?;
+
+    writeln!(html, "<main>")?;
+    write_cover(book, say, html)?;
+    write_contents(book, say, html)?;
+    for page in &book.pages {
+        writeln!(
+            html,
+            "<section class=\"page\" id=\"p-{0}\" data-page=\"{0}\">",
+            page.number
+        )?;
+        let mut folio = fill(say.page, &[&page.number]);
+        if let Some(printed) = &page.printed {
+            folio.push_str(" · ");
+            folio.push_str(&fill(say.printed_page, &[printed]));
+        }
+        writeln!(html, "<p class=\"folio\">{}</p>", text(&folio))?;
+        if page.blocks.is_empty() {
+            writeln!(html, "<p class=\"missing\">{}</p>", text(say.not_rebuilt))?;
+        }
+        for block in &page.blocks {
+            write_block(block, say, html)?;
+        }
+        for addition in book.additions_at(page.number) {
+            let title = library
+                .get(&addition.unit)
+                .map_or(addition.unit.as_str(), |u| u.title.as_str());
+            writeln!(
+                html,
+                "<aside class=\"added\"><strong>{}</strong> {} <a href=\"units/{}.html\">{}</a></aside>",
+                text(say.added_by_yaroo),
+                text(say.practise_with),
+                attr(&addition.unit),
+                text(title)
+            )?;
+        }
+        writeln!(html, "</section>")?;
+    }
+    writeln!(html, "<footer>{}</footer>\n</main>", text(say.page_footer))?;
+
+    writeln!(html, "<nav class=\"bar bottom\" hidden>")?;
+    writeln!(
+        html,
+        "<button type=\"button\" class=\"tool previous\">{}</button>",
+        text(say.previous_page)
+    )?;
+    writeln!(
+        html,
+        "<span class=\"where\">1 / {}</span>",
+        book.pages.len()
+    )?;
+    writeln!(
+        html,
+        "<button type=\"button\" class=\"tool next\">{}</button>",
+        text(say.next_page)
+    )?;
+    writeln!(html, "</nav>")?;
+    let words = serde_json::json!({
+        "noResults": say.no_results,
+        "foundOn": say.found_on,
+    })
+    .to_string()
+    .replace('<', "\\u003c");
+    writeln!(
+        html,
+        "<script type=\"application/json\" id=\"yaroo-words\">{words}</script>"
+    )?;
+    writeln!(html, "<script>{SCRIPT}</script>\n</body>\n</html>")
+}
+
+fn write_cover(book: &Textbook, say: &Phrases, html: &mut String) -> std::fmt::Result {
+    writeln!(html, "<header class=\"cover\">")?;
+    writeln!(
+        html,
+        "<p class=\"meta\">{}{}</p>",
+        text(&say.subject(&book.subject)),
+        book.level
+            .as_deref()
+            .map(|l| format!(" · {}", text(l)))
+            .unwrap_or_default()
+    )?;
+    writeln!(html, "<h1>{}</h1>", text(&book.title))?;
+    if let Some(subtitle) = &book.subtitle {
+        writeln!(html, "<p class=\"subtitle\">{}</p>", text(subtitle))?;
+    }
+    for line in &book.source.credit {
+        writeln!(html, "<p class=\"credit\">{}</p>", text(line))?;
+    }
+    writeln!(
+        html,
+        "<p class=\"source\">{}</p>",
+        text(&fill(
+            say.from_source,
+            &[&book.source.file, &book.source.pages]
+        ))
+    )?;
+    if book.status == Status::Draft {
+        writeln!(html, "<p class=\"notice\">{}</p>", text(say.draft_notice))?;
+    }
+    if book.rights == Rights::Private {
+        writeln!(html, "<p class=\"notice\">{}</p>", text(say.private_notice))?;
+    }
+    writeln!(html, "</header>")
+}
+
+/// The book's own contents, or groups of ten pages when it has none.
+fn write_contents(book: &Textbook, say: &Phrases, html: &mut String) -> std::fmt::Result {
+    writeln!(
+        html,
+        "<nav class=\"contents\" id=\"contents\"><h2>{}</h2><ol>",
+        text(say.contents)
+    )?;
+    if book.outline.is_empty() {
+        for chunk in book.pages.chunks(10) {
+            let (first, last) = (chunk[0].number, chunk[chunk.len() - 1].number);
+            writeln!(
+                html,
+                "<li class=\"level-1\"><a href=\"#p-{first}\">{}</a></li>",
+                text(&fill(
+                    say.page,
+                    &[&if first == last {
+                        first.to_string()
+                    } else {
+                        format!("{first}–{last}")
+                    }]
+                ))
+            )?;
+        }
+    } else {
+        for entry in &book.outline {
+            writeln!(
+                html,
+                "<li class=\"level-{}\"><a href=\"#p-{}\"><span>{}</span><span class=\"num\">{}</span></a></li>",
+                entry.level.clamp(1, 3),
+                entry.page,
+                text(&entry.title),
+                entry.page
+            )?;
+        }
+    }
+    writeln!(html, "</ol></nav>")
+}
+
+fn write_block(block: &Block, say: &Phrases, html: &mut String) -> std::fmt::Result {
+    match block {
+        Block::Heading { level, text: t } => {
+            let h = (*level).clamp(1, 3) + 1;
+            writeln!(html, "<h{h}>{}</h{h}>", text(t))
+        }
+        Block::Paragraph { text: t } => writeln!(html, "<p>{}</p>", text(t)),
+        Block::List { items, ordered } => {
+            let tag = if *ordered { "ol" } else { "ul" };
+            writeln!(html, "<{tag}>")?;
+            for item in items {
+                writeln!(html, "<li>{}</li>", text(item))?;
+            }
+            writeln!(html, "</{tag}>")
+        }
+        Block::Exercise { label, text: t } => writeln!(
+            html,
+            "<div class=\"exercise\"><span class=\"label\">{}</span><p>{}</p></div>",
+            label.as_deref().map(text).unwrap_or_default(),
+            text(t)
+        ),
+        Block::Figure { description } => writeln!(
+            html,
+            "<figure class=\"figure\"><figcaption><strong>{}:</strong> {}</figcaption></figure>",
+            text(say.figure),
+            text(description)
+        ),
+        Block::Table { rows } => {
+            writeln!(html, "<div class=\"table\"><table>")?;
+            for row in rows {
+                write!(html, "<tr>")?;
+                for cell in row {
+                    write!(html, "<td>{}</td>", text(cell))?;
+                }
+                writeln!(html, "</tr>")?;
+            }
+            writeln!(html, "</table></div>")
+        }
+        Block::Note { text: t } => writeln!(html, "<aside class=\"note\">{}</aside>", text(t)),
+        Block::Footnote { text: t } => writeln!(html, "<p class=\"footnote\">{}</p>", text(t)),
+        Block::Blank => writeln!(html, "<p class=\"missing\">{}</p>", text(say.blank_page)),
+    }
+}
+
+/// The book as Markdown, page by page. Additions are marked as quotes.
+pub fn markdown(book: &Textbook, library: &Library) -> String {
+    let mut md = String::new();
+    let _ = write_markdown(book, library, &mut md);
+    md
+}
+
+fn write_markdown(book: &Textbook, library: &Library, md: &mut String) -> std::fmt::Result {
+    let say = Phrases::for_language(&book.language);
+    writeln!(md, "# {}\n", book.title)?;
+    if let Some(subtitle) = &book.subtitle {
+        writeln!(md, "{subtitle}\n")?;
+    }
+    for line in &book.source.credit {
+        writeln!(md, "{line}  ")?;
+    }
+    writeln!(
+        md,
+        "{}\n",
+        fill(say.from_source, &[&book.source.file, &book.source.pages])
+    )?;
+    if book.status == Status::Draft {
+        writeln!(md, "*{}*\n", say.draft_notice)?;
+    }
+    for page in &book.pages {
+        let mut folio = fill(say.page, &[&page.number]);
+        if let Some(printed) = &page.printed {
+            folio.push_str(" · ");
+            folio.push_str(&fill(say.printed_page, &[printed]));
+        }
+        writeln!(md, "---\n\n<!-- {folio} -->\n")?;
+        if page.blocks.is_empty() {
+            writeln!(md, "*{}*\n", say.not_rebuilt)?;
+        }
+        for block in &page.blocks {
+            match block {
+                Block::Heading { level, text } => writeln!(
+                    md,
+                    "{} {text}\n",
+                    "#".repeat(usize::from(*level).clamp(1, 3) + 1)
+                )?,
+                Block::Paragraph { text } => writeln!(md, "{text}\n")?,
+                Block::List { items, ordered } => {
+                    for (n, item) in items.iter().enumerate() {
+                        if *ordered {
+                            writeln!(md, "{}. {item}", n + 1)?;
+                        } else {
+                            writeln!(md, "- {item}")?;
+                        }
+                    }
+                    writeln!(md)?;
+                }
+                Block::Exercise { label, text } => match label {
+                    Some(label) => writeln!(md, "**{label}** {text}\n")?,
+                    None => writeln!(md, "{text}\n")?,
+                },
+                Block::Figure { description } => writeln!(md, "*{}:* {description}\n", say.figure)?,
+                Block::Table { rows } => {
+                    for (n, row) in rows.iter().enumerate() {
+                        writeln!(md, "| {} |", row.join(" | "))?;
+                        if n == 0 {
+                            writeln!(md, "|{}", " --- |".repeat(row.len()))?;
+                        }
+                    }
+                    writeln!(md)?;
+                }
+                Block::Note { text } => writeln!(md, "> {text}\n")?,
+                Block::Footnote { text } => writeln!(md, "<small>{text}</small>\n")?,
+                Block::Blank => writeln!(md, "*{}*\n", say.blank_page)?,
+            }
+        }
+        for addition in book.additions_at(page.number) {
+            let title = library
+                .get(&addition.unit)
+                .map_or(addition.unit.as_str(), |u| u.title.as_str());
+            writeln!(
+                md,
+                "> **{}** {} {title} (`{}`)\n",
+                say.added_by_yaroo, say.practise_with, addition.unit
+            )?;
+        }
+    }
+    Ok(())
+}

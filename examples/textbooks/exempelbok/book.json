@@ -1,0 +1,162 @@
+{
+  "id": "exempelbok",
+  "title": "Matematik 5",
+  "subject": "math",
+  "language": "sv",
+  "level": "4-6",
+  "status": "reviewed",
+  "rights": "open",
+  "source": {
+    "file": "exempelbok.pdf",
+    "pages": 5,
+    "sha256": "1c4dd225f5ce73bbebef8500888770bc95c0f27ac6daa8644f93a5090bbc2fa0",
+    "credit": [
+      "Text: Yaroo-projektet, 2026. Fri att använda."
+    ]
+  },
+  "pages": [
+    {
+      "number": 1,
+      "checked": true,
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "Matematik 5"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Exempelbok för Yaroo"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Text: Yaroo-projektet, 2026. Fri att använda."
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "checked": true,
+      "blocks": [
+        {
+          "kind": "blank"
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "checked": true,
+      "blocks": [
+        {
+          "kind": "blank"
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "printed": "1",
+      "checked": true,
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "1 Tal i decimalform"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Ett tal i decimalform har ett decimaltecken. Siffrorna efter decimaltecknet är tiondelar, hundradelar och tusendelar."
+        },
+        {
+          "kind": "note",
+          "text": "Fakta: 0,1 är en tiondel och 0,01 är en hundradel."
+        },
+        {
+          "kind": "paragraph",
+          "text": "I talet 3,47 betyder"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "3 ental",
+            "4 tiondelar",
+            "7 hundradelar"
+          ]
+        },
+        {
+          "kind": "exercise",
+          "label": "1",
+          "text": "Skriv som decimaltal: tre tiondelar."
+        },
+        {
+          "kind": "exercise",
+          "label": "2",
+          "text": "Vilket tal är störst, 0,5 eller 0,45?"
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "printed": "2",
+      "checked": true,
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "2 Procent"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Procent betyder hundradelar. 25 % är samma sak som 25 hundradelar."
+        },
+        {
+          "kind": "table",
+          "rows": [
+            [
+              "Bråk",
+              "Decimaltal",
+              "Procent"
+            ],
+            [
+              "1/2",
+              "0,5",
+              "50 %"
+            ],
+            [
+              "1/4",
+              "0,25",
+              "25 %"
+            ]
+          ]
+        },
+        {
+          "kind": "exercise",
+          "label": "3",
+          "text": "Hur mycket är 10 % av 300 kr?"
+        }
+      ]
+    }
+  ],
+  "subtitle": "Exempelbok för Yaroo",
+  "outline": [
+    {
+      "title": "1 Tal i decimalform",
+      "page": 4,
+      "level": 1
+    },
+    {
+      "title": "2 Procent",
+      "page": 5,
+      "level": 1
+    }
+  ],
+  "additions": [
+    {
+      "page": 4,
+      "unit": "math.place-value.decimals.sv"
+    },
+    {
+      "page": 5,
+      "unit": "math.percent.fractions-decimals.sv"
+    }
+  ]
+}

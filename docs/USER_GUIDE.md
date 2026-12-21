@@ -51,6 +51,7 @@ program without installing it, type `./yaroo …` inside its folder (on Windows,
 | `editions/` | Published, frozen versions of lessons | `--editions <folder>` or `YAROO_EDITIONS` |
 | `curriculum/` | Imported official curricula | `--curriculum <folder>` or `YAROO_CURRICULUM` |
 | `yaroo-data/` | Learners, progress, recorded sessions and tutor notes | `--data <folder>` or `YAROO_DATA` |
+| `textbooks/` | Textbooks rebuilt from their PDF, one folder each. Not in Git | `--textbooks <folder>` or `YAROO_TEXTBOOKS` |
 
 All are relative to the folder you run Yaroo in. All files are plain text you
 can open, copy and back up.
@@ -287,6 +288,64 @@ Open `site/index.html` in any browser. The pages need no internet and record
 nothing, so you can copy the folder to a USB stick, zip it, or put it on any
 simple web host. Each lesson page shows its version and fingerprint at the
 bottom.
+
+## 6b. Rebuilding a textbook (AI Book)
+
+Yaroo can rebuild a textbook from its PDF, page by page, and make an **AI
+Book** from it: a light reader that works offline, plus Markdown and JSON
+copies. The book's own content is never changed; lessons you add next to a
+page are marked "Added by Yaroo". The full format is in
+[Textbook format](TEXTBOOK_FORMAT.md).
+
+**Before you start.** Make sure you may use the book. Rebuilt textbooks are
+kept in `textbooks/`, which Git ignores; keep protected books there and do
+not publish them. Yaroo reads PDFs with **Poppler**:
+
+| System | Install |
+| :-- | :-- |
+| Linux | `sudo apt install poppler-utils` |
+| macOS | `brew install poppler` |
+| Windows | Download Poppler for Windows (the *poppler-windows* project on GitHub), unzip it, and add its `bin` folder to `PATH` |
+
+**1. Import.** One page of the draft for every page of the PDF:
+
+```bash
+yaroo textbook import matte5.pdf --id matte-5 --subject math --language sv --level 4-6
+```
+
+The draft has paragraphs and bullet lists only. Yaroo guesses no headings,
+exercises or tables, and never overwrites a textbook that is already there.
+
+**2. Review** `textbooks/matte-5/book.json` page by page with the PDF open:
+fix the text, mark headings, exercises, notes, tables and figures, write the
+printed page number in `printed`, mark empty pages `blank`, add the table of
+contents (`outline`) and the credit lines, and set `"checked": true` on each
+page you have compared. An AI assistant can help with this, but a person
+checks every page.
+
+**3. Check**, also that the PDF is the same file:
+
+```bash
+yaroo textbook check matte-5 --source matte5.pdf
+```
+
+**4. Add lessons** next to a page if you want (`"additions"`), then set
+`"status": "reviewed"` when every page is checked.
+
+**5. Build the AI Book:**
+
+```bash
+yaroo textbook build matte-5
+```
+
+Open `textbooks/matte-5/aibook/index.html`. It has the contents, search,
+bigger or smaller text, and Previous / Next with the book's page numbers.
+**PDF** opens the print window: print it, or choose "Save as PDF" for a new
+PDF made from the rebuilt book. A draft or protected book says so on its
+cover.
+
+Try it with the open example: `yaroo --textbooks examples/textbooks textbook
+build exempelbok -o aibook`.
 
 ## 7. The AI tutor (optional)
 

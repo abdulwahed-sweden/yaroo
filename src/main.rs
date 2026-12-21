@@ -14,12 +14,14 @@ use yaroo::curriculum::{self, Curriculum, CurriculumSet, skolverket};
 use yaroo::edition::{Editions, Published};
 use yaroo::phrases::{Phrases, fill};
 use yaroo::progress::{Learner, Override, Session, State, state_from_evidence, suggest_next_in};
+use yaroo::reconstruct::{self, About};
 use yaroo::report::{Format, LearnerReport};
 use yaroo::store::Store;
+use yaroo::textbook::{self, Status};
 use yaroo::tutor::{self, Endpoint, TutorNote};
 use yaroo::unit::{Level, Library, Unit, validate};
 use yaroo::voice::{self, Listen, Listener, Narrator, NoListening, Speaker};
-use yaroo::{clock, export, lesson, pack, report, review, site};
+use yaroo::{aibook, clock, export, lesson, pack, report, review, site};
 
 /// Yaroo — write a lesson once, learn it anywhere, remember what was understood.
 #[derive(Debug, Parser)]
@@ -50,6 +52,15 @@ struct Cli {
         default_value = "editions"
     )]
     editions: PathBuf,
+    /// Folder with rebuilt textbooks, one folder per book. Kept out of Git:
+    /// textbooks can be protected content.
+    #[arg(
+        long,
+        global = true,
+        env = "YAROO_TEXTBOOKS",
+        default_value = "textbooks"
+    )]
+    textbooks: PathBuf,
     #[command(subcommand)]
     command: Command,
 }
@@ -92,6 +103,9 @@ enum Command {
     /// List books or show one, optionally with a learner's progress.
     #[command(subcommand)]
     Book(BookCommand),
+    /// Rebuild a textbook from its PDF, check it, and make its AI Book.
+    #[command(subcommand)]
+    Textbook(TextbookCommand),
     /// Publish a unit as a frozen version, or list published versions.
     #[command(subcommand)]
     Edition(EditionCommand),
@@ -193,6 +207,49 @@ enum BookCommand {
         /// Also show this learner's state in each unit.
         #[arg(long, short)]
         learner: Option<String>,
+    },
+}
+
+#[derive(Debug, Clone, Subcommand)]
+enum TextbookCommand {
+    /// List the rebuilt textbooks.
+    List,
+    /// Make a first draft of a textbook from a PDF: one page per PDF page.
+    /// Needs Poppler (`pdftotext`). Never overwrites an existing textbook.
+    Import {
+        /// The PDF file.
+        pdf: PathBuf,
+        /// Id for the book: lowercase letters, digits and `-`.
+        #[arg(long)]
+        id: String,
+        /// Title. Default: the PDF's own title, or the id.
+        #[arg(long)]
+        title: Option<String>,
+        /// Subject, as in units: math, physics, …
+        #[arg(long)]
+        subject: String,
+        /// Language of the book, for example sv.
+        #[arg(long)]
+        language: String,
+        /// Grade span, for example 4-6.
+        #[arg(long)]
+        level: Option<String>,
+    },
+    /// Check a textbook: every source page there, in order, with valid
+    /// content. With --source, also check that the PDF is the same file.
+    Check {
+        id: String,
+        /// The source PDF, to compare its fingerprint.
+        #[arg(long)]
+        source: Option<PathBuf>,
+    },
+    /// Make the AI Book: the reader (index.html), book.md and book.json, and
+    /// the pages of the units added to the book.
+    Build {
+        id: String,
+        /// Folder to write into. Default: `<textbooks>/<id>/aibook`.
+        #[arg(long, short)]
+        output: Option<PathBuf>,
     },
 }
 
@@ -735,6 +792,7 @@ fn run(cli: Cli) -> Result<ExitCode> {
                 ),
             }
         }
+        Command::Textbook(ref command) => return textbook_command(&cli, command.clone()),
         Command::Book(BookCommand::List) => {
             let library = Library::load(&cli.units)?;
             let shelf = Shelf::load(&cli.books)?;
@@ -1303,6 +1361,144 @@ fn validate_library(cli: &Cli) -> Result<ExitCode> {
     }
     println!("{summary}");
     Ok(ExitCode::SUCCESS)
+}
+
+fn textbook_command(cli: &Cli, command: TextbookCommand) -> Result<ExitCode> {
+    match command {
+        TextbookCommand::List => {
+            let books = textbook::load_all(&cli.textbooks)?;
+            if books.is_empty() {
+                println!(
+                    "No textbooks in {}. Make one with `yaroo textbook import <file.pdf> --id … --subject … --language …`.",
+                    cli.textbooks.display()
+                );
+            }
+            for (_, book) in &books {
+                let (checked, total) = book.checked();
+                println!(
+                    "{:<24} {:<9} {checked:>4}/{total:<4} pages checked  {}",
+                    book.id,
+                    status_word(book.status),
+                    book.title
+                );
+            }
+        }
+        TextbookCommand::Import {
+            pdf,
+            id,
+            title,
+            subject,
+            language,
+            level,
+        } => {
+            let path = cli.textbooks.join(&id).join(textbook::FILE);
+            if path.exists() {
+                bail!(
+                    "{} already exists. Yaroo never overwrites a textbook, so reviewed work is not lost. \
+                     Choose another --id, or move the old folder away first.",
+                    path.display()
+                );
+            }
+            let about = About {
+                id,
+                title,
+                subject,
+                language,
+                level,
+            };
+            let book = reconstruct::from_pdf(&pdf, &about)?;
+            book.save(&path)?;
+            let empty = book.pages.iter().filter(|p| p.blocks.is_empty()).count();
+            println!(
+                "Draft saved: {} ({} pages, {} without text).",
+                path.display(),
+                book.pages.len(),
+                empty
+            );
+            println!(
+                "Next: compare each page with the PDF, mark headings, exercises and figures, \
+                 set \"checked\": true, then run `yaroo textbook check {}`.",
+                book.id
+            );
+        }
+        TextbookCommand::Check { id, source } => {
+            let (_, book) = textbook::find(&cli.textbooks, &id)?;
+            let library = Library::load(&cli.units)?;
+            let mut problems = book.check(Some(&library));
+            if let Some(source) = source {
+                let sha = reconstruct::file_sha256(&source)?;
+                match &book.source.sha256 {
+                    Some(expected) if *expected != sha => problems.push(textbook::Problem {
+                        error: true,
+                        message: format!(
+                            "{} is not the source this book was rebuilt from (fingerprint differs)",
+                            source.display()
+                        ),
+                    }),
+                    Some(_) => println!("Source file: same fingerprint."),
+                    None => problems.push(textbook::Problem {
+                        error: false,
+                        message: "the book has no source fingerprint to compare".into(),
+                    }),
+                }
+            }
+            let errors = problems.iter().filter(|p| p.error).count();
+            for problem in &problems {
+                let kind = if problem.error { "error" } else { "warning" };
+                eprintln!("{kind}: {}", problem.message);
+            }
+            let (checked, total) = book.checked();
+            let summary = format!(
+                "{}: {} pages, {checked} checked, status {}: {errors} error(s), {} warning(s).",
+                book.id,
+                total,
+                status_word(book.status),
+                problems.len() - errors
+            );
+            if errors > 0 {
+                eprintln!("{summary}");
+                return Ok(ExitCode::FAILURE);
+            }
+            println!("{summary}");
+        }
+        TextbookCommand::Build { id, output } => {
+            let (path, book) = textbook::find(&cli.textbooks, &id)?;
+            let library = Library::load(&cli.units)?;
+            let errors: Vec<_> = book
+                .check(Some(&library))
+                .into_iter()
+                .filter(|p| p.error)
+                .collect();
+            if !errors.is_empty() {
+                for problem in &errors {
+                    eprintln!("error: {}", problem.message);
+                }
+                bail!("fix the errors first (`yaroo textbook check {id}`)");
+            }
+            let folder = output.unwrap_or_else(|| {
+                path.parent()
+                    .map_or_else(|| PathBuf::from("aibook"), |p| p.join("aibook"))
+            });
+            let written = aibook::write(&book, &library, &folder)?;
+            println!(
+                "Wrote {written} file(s) to {}. Open {} in any browser; it works offline. \
+                 Print it, or choose \"Save as PDF\", for a new PDF.",
+                folder.display(),
+                folder.join("index.html").display()
+            );
+            if book.status == Status::Draft {
+                println!("The book is still a draft: the reader says so on its cover.");
+            }
+        }
+    }
+    Ok(ExitCode::SUCCESS)
+}
+
+fn status_word(status: Status) -> &'static str {
+    match status {
+        Status::Draft => "draft",
+        Status::Reviewed => "reviewed",
+    }
 }
 
 fn write_file(path: &Path, text: &str) -> Result<()> {
