@@ -315,8 +315,27 @@ yaroo textbook import matte5.pdf --id matte-5 --subject math --language sv --lev
 
 The draft has paragraphs and bullet lists only. Yaroo guesses no headings,
 exercises or tables, and never overwrites a textbook that is already there.
+Add `--page-images` to also save a picture of every page (in
+`textbooks/matte-5/pages/`); the reader then shows each page's original
+under it. A scanned PDF has no text, so for such a book this picture is
+what you write the page from.
 
-**2. Review** `textbooks/matte-5/book.json` page by page with the PDF open:
+A book you only have on paper: photograph every page straight from above,
+one photo per page, name the photos so they sort in page order
+(`001.jpg`, `002.jpg`, …), and import the folder:
+
+```bash
+yaroo textbook import foton/ --id matte-9 --title "Matte 9" --subject math --language sv --level 7-9
+```
+
+Each photo becomes an empty page with its photo. Keep the photos small
+(about 1200 pixels high): the reader carries every picture inside it.
+
+**2. Review** `textbooks/matte-5/book.json` page by page with the PDF or
+the photo open. The page itself is the reference, not the machine text:
+look closely at maths, fractions, symbols, drawings, tables, exercise
+numbers and page numbers. Write anything you cannot read with certainty in
+the page's `to_check` list instead of guessing it. Then
 fix the text, mark headings, exercises, notes, tables and figures, write the
 printed page number in `printed`, mark empty pages `blank`, add the table of
 contents (`outline`) and the credit lines, and set `"checked": true` on each

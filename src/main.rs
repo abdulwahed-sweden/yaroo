@@ -217,8 +217,9 @@ enum TextbookCommand {
     /// Make a first draft of a textbook from a PDF: one page per PDF page.
     /// Needs Poppler (`pdftotext`). Never overwrites an existing textbook.
     Import {
-        /// The PDF file.
-        pdf: PathBuf,
+        /// The book's PDF, or a folder of photos of its pages (one photo
+        /// per page, in the order of the file names).
+        source: PathBuf,
         /// Id for the book: lowercase letters, digits and `-`.
         #[arg(long)]
         id: String,
@@ -234,6 +235,10 @@ enum TextbookCommand {
         /// Grade span, for example 4-6.
         #[arg(long)]
         level: Option<String>,
+        /// Also save a picture of every PDF page (needs Poppler's
+        /// `pdftoppm`), to compare each page with its original.
+        #[arg(long)]
+        page_images: bool,
     },
     /// Check a textbook: every source page there, in order, with valid
     /// content. With --source, also check that the PDF is the same file.
@@ -1384,14 +1389,16 @@ fn textbook_command(cli: &Cli, command: TextbookCommand) -> Result<ExitCode> {
             }
         }
         TextbookCommand::Import {
-            pdf,
+            source,
             id,
             title,
             subject,
             language,
             level,
+            page_images,
         } => {
-            let path = cli.textbooks.join(&id).join(textbook::FILE);
+            let folder = cli.textbooks.join(&id);
+            let path = folder.join(textbook::FILE);
             if path.exists() {
                 bail!(
                     "{} already exists. Yaroo never overwrites a textbook, so reviewed work is not lost. \
@@ -1406,7 +1413,16 @@ fn textbook_command(cli: &Cli, command: TextbookCommand) -> Result<ExitCode> {
                 language,
                 level,
             };
-            let book = reconstruct::from_pdf(&pdf, &about)?;
+            let photos = source.is_dir();
+            let book = if photos {
+                reconstruct::from_photos(&source, &about, &folder)?
+            } else {
+                let mut book = reconstruct::from_pdf(&source, &about)?;
+                if page_images {
+                    reconstruct::add_page_images(&mut book, &source, &folder)?;
+                }
+                book
+            };
             book.save(&path)?;
             let empty = book.pages.iter().filter(|p| p.blocks.is_empty()).count();
             println!(
@@ -1415,11 +1431,20 @@ fn textbook_command(cli: &Cli, command: TextbookCommand) -> Result<ExitCode> {
                 book.pages.len(),
                 empty
             );
-            println!(
-                "Next: compare each page with the PDF, mark headings, exercises and figures, \
-                 set \"checked\": true, then run `yaroo textbook check {}`.",
-                book.id
-            );
+            if photos {
+                println!(
+                    "Next: write each page's text from its photo (the photo is the reference), \
+                     note what you cannot read in \"to_check\", set \"checked\": true, \
+                     then run `yaroo textbook check {}`.",
+                    book.id
+                );
+            } else {
+                println!(
+                    "Next: compare each page with the PDF, mark headings, exercises and figures, \
+                     set \"checked\": true, then run `yaroo textbook check {}`.",
+                    book.id
+                );
+            }
         }
         TextbookCommand::Check { id, source } => {
             let (path, book) = textbook::find(&cli.textbooks, &id)?;

@@ -39,6 +39,9 @@ Learn with AI on every page, Swedish lessons for grades 4–6 and 7–9, figures
   figures can carry an image cut from the page. A page can carry its
   original photo and a list of places still to check against it; a book can
   be rebuilt from photos of its pages (`"kind": "photos"`).
+- `yaroo textbook import` also takes a folder of page photos (one empty
+  page per photo, with the photo), and `--page-images` saves a picture of
+  every PDF page with Poppler's `pdftoppm` to compare each page with.
 - **Learn with AI** on every lesson page (an early test of handing a unit to
   an AI assistant, not a finished stage): one button copies the lesson pack,
   ready to paste into any AI chat. The pack now keeps the AI inside the

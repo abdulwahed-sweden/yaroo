@@ -237,3 +237,67 @@ fn math_parts_boxes_and_pictures_are_drawn_like_the_page() {
     let err = aibook::write(&book, &library(), folder.path(), &out).unwrap_err();
     assert!(err.to_string().contains("photos/saknas.jpg"), "{err}");
 }
+
+#[test]
+fn page_images_give_every_pdf_page_its_picture() {
+    if Command::new("pdftoppm").arg("-v").output().is_err() || !has_poppler() {
+        eprintln!("skipped: pdftoppm is not installed");
+        return;
+    }
+    let folder = tempfile::tempdir().unwrap();
+    let pdf = root().join("tests/fixtures/exempelbok.pdf");
+    let import = [
+        "textbook",
+        "import",
+        pdf.to_str().unwrap(),
+        "--id",
+        "bilder",
+        "--subject",
+        "math",
+        "--language",
+        "sv",
+        "--page-images",
+    ];
+    let (ok, _, err) = yaroo(folder.path(), &import);
+    assert!(ok, "{err}");
+    let book_folder = folder.path().join("bilder");
+    let draft = Textbook::load(&book_folder.join("book.json")).unwrap();
+    assert!(draft.pages.iter().all(|p| p.image.is_some()));
+    assert!(draft.missing_images(&book_folder).is_empty());
+    assert_eq!(draft.pages[4].image.as_deref(), Some("pages/page-5.jpg"));
+    let (ok, out, err) = yaroo(folder.path(), &["textbook", "build", "bilder"]);
+    assert!(ok, "{out}{err}");
+    let html = std::fs::read_to_string(book_folder.join("aibook/index.html")).unwrap();
+    assert_eq!(html.matches("data:image/jpeg;base64,").count(), 5);
+}
+
+#[test]
+fn photos_of_pages_become_a_draft() {
+    let folder = tempfile::tempdir().unwrap();
+    let photos = folder.path().join("foton");
+    std::fs::create_dir(&photos).unwrap();
+    std::fs::write(photos.join("sida-1.jpg"), b"x").unwrap();
+    std::fs::write(photos.join("sida-2.jpg"), b"y").unwrap();
+    let textbooks = folder.path().join("textbooks");
+    let import = [
+        "textbook",
+        "import",
+        photos.to_str().unwrap(),
+        "--id",
+        "foto",
+        "--title",
+        "Foto",
+        "--subject",
+        "math",
+        "--language",
+        "sv",
+    ];
+    let (ok, out, err) = yaroo(&textbooks, &import);
+    assert!(ok, "{err}");
+    assert!(out.contains("2 pages, 2 without text"), "{out}");
+    let draft = Textbook::load(&textbooks.join("foto/book.json")).unwrap();
+    assert_eq!(draft.title, "Foto");
+    assert_eq!(draft.pages[1].image.as_deref(), Some("pages/sida-2.jpg"));
+    let (ok, _, _) = yaroo(&textbooks, &import);
+    assert!(!ok, "never overwrites");
+}

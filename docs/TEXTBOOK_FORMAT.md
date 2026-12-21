@@ -105,11 +105,12 @@ the book's folder; the reader embeds them, so it still works offline.
 
 ## Work flow
 
-1. **Import** the PDF, or for a book you only have on paper, photograph the
-   pages, put the photos in the book's folder and write `book.json` by hand
-   with `"source": {"kind": "photos", …}`. To import a PDF: `yaroo textbook import book.pdf --id … --subject …
-   --language …`. Yaroo writes a draft and never overwrites one that exists.
-2. **Review** page by page against the PDF: fix the text, mark headings,
+1. **Import** the PDF: `yaroo textbook import book.pdf --id … --subject …
+   --language …` (add `--page-images` for a picture of every page), or a
+   folder of page photos: `yaroo textbook import photos/ --id … --subject …
+   --language …`, one empty page per photo in file-name order. Yaroo writes
+   a draft and never overwrites one that exists.
+2. **Review** page by page against the page itself (PDF page or photo): fix the text, mark headings,
    exercises, notes, tables and figures, set `printed`, add the `outline`
    and `credit`, mark empty pages `blank`, and set `"checked": true`.
 3. **Check**: `yaroo textbook check <id> --source book.pdf`.

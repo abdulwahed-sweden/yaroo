@@ -1,4 +1,5 @@
-//! Book reconstruction: a first draft of a textbook from its PDF.
+//! Book reconstruction: a first draft of a textbook from its PDF, or from
+//! photos of its pages.
 //!
 //! Yaroo reads the PDF with Poppler's `pdftotext`, a program that must be
 //! installed on this computer (see the user guide); `pdfinfo`, if there,
@@ -8,6 +9,12 @@
 //! list. Nothing else is guessed: headings, exercises, figures and tables are
 //! marked by the person who reviews the draft, page by page, against the
 //! source.
+//!
+//! Photos of a printed book give a draft with one empty page per photo, in
+//! the order of the file names, each with its photo: a person writes the
+//! text from the photo. From a PDF, `pdftoppm` can also save a picture of
+//! every page, so each page can be compared with its original in the
+//! reader.
 //!
 //! The draft is always `draft` and `private`. Yaroo never overwrites a
 //! textbook that is already there, so reviewed work cannot be lost by
@@ -67,6 +74,108 @@ pub fn from_pdf(pdf: &Path, about: &About) -> Result<Textbook> {
         .or(pdf_title)
         .unwrap_or_else(|| about.id.clone());
     Ok(draft(about, title, file, pages, sha256(&bytes), &text))
+}
+
+/// The kinds of picture a page photo may be.
+const PHOTO_TYPES: [&str; 4] = ["jpg", "jpeg", "png", "webp"];
+
+/// Makes a draft textbook from a folder of page photos, one page per photo
+/// in the order of the file names. The photos are copied into the book's
+/// `pages` folder; the pages have no text yet.
+pub fn from_photos(photos: &Path, about: &About, book: &Path) -> Result<Textbook> {
+    let mut names: Vec<String> = fs::read_dir(photos)
+        .with_context(|| format!("cannot read {}", photos.display()))?
+        .filter_map(|e| e.ok())
+        .filter(|e| e.path().is_file())
+        .map(|e| e.file_name().to_string_lossy().into_owned())
+        .filter(|n| is_photo(n))
+        .collect();
+    names.sort();
+    if names.is_empty() {
+        bail!(
+            "{} has no photos ({})",
+            photos.display(),
+            PHOTO_TYPES.join(", ")
+        );
+    }
+    let target = book.join("pages");
+    fs::create_dir_all(&target)?;
+    for name in &names {
+        let to = target.join(name);
+        if to.exists() {
+            bail!(
+                "{} already exists; Yaroo does not overwrite it",
+                to.display()
+            );
+        }
+        fs::copy(photos.join(name), &to).with_context(|| format!("cannot copy {name}"))?;
+    }
+    let file = photos
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_else(|| "photos".into());
+    let pages = names.len() as u32;
+    let mut draft = draft(
+        about,
+        about.title.clone().unwrap_or_else(|| about.id.clone()),
+        file,
+        pages,
+        String::new(),
+        "",
+    );
+    draft.source.kind = SourceKind::Photos;
+    draft.source.sha256 = None;
+    for (page, name) in draft.pages.iter_mut().zip(&names) {
+        page.image = Some(format!("pages/{name}"));
+    }
+    Ok(draft)
+}
+
+fn is_photo(name: &str) -> bool {
+    let lower = name.to_ascii_lowercase();
+    !lower.starts_with('.')
+        && PHOTO_TYPES
+            .iter()
+            .any(|t| lower.ends_with(&format!(".{t}")))
+}
+
+/// Saves a picture of every PDF page in the book's `pages` folder with
+/// Poppler's `pdftoppm` (JPEG, at most 1200 pixels high) and sets each
+/// page's `image`.
+pub fn add_page_images(book: &mut Textbook, pdf: &Path, folder: &Path) -> Result<()> {
+    let target = folder.join("pages");
+    fs::create_dir_all(&target)?;
+    let prefix = target.join("page");
+    run(
+        "pdftoppm",
+        &[
+            "-jpeg".as_ref(),
+            "-jpegopt".as_ref(),
+            "quality=80".as_ref(),
+            "-scale-to".as_ref(),
+            "1200".as_ref(),
+            pdf.as_os_str(),
+            prefix.as_os_str(),
+        ],
+    )?;
+    let mut names: Vec<String> = fs::read_dir(&target)?
+        .filter_map(|e| e.ok())
+        .map(|e| e.file_name().to_string_lossy().into_owned())
+        .filter(|n| n.starts_with("page-") && n.ends_with(".jpg"))
+        .collect();
+    // pdftoppm pads the numbers to the same width, so names sort in order.
+    names.sort();
+    if names.len() != book.pages.len() {
+        bail!(
+            "pdftoppm made {} pictures for {} pages",
+            names.len(),
+            book.pages.len()
+        );
+    }
+    for (page, name) in book.pages.iter_mut().zip(names) {
+        page.image = Some(format!("pages/{name}"));
+    }
+    Ok(())
 }
 
 /// Builds the draft from the text of every page, separated by form feeds as
@@ -246,6 +355,34 @@ mod tests {
         assert!(book.pages[1].blocks.is_empty(), "an empty page stays empty");
         assert_eq!(book.pages[2].number, 3);
         assert!(book.check(None).iter().all(|p| !p.error));
+    }
+
+    #[test]
+    fn photos_become_empty_pages_in_name_order() {
+        let dir = tempfile::tempdir().unwrap();
+        let photos = dir.path().join("foton");
+        fs::create_dir(&photos).unwrap();
+        for name in ["02.jpg", "01.JPG", "10.png", "notes.txt", ".hidden.jpg"] {
+            fs::write(photos.join(name), b"x").unwrap();
+        }
+        let book_folder = dir.path().join("math-5");
+        let book = from_photos(&photos, &about(), &book_folder).unwrap();
+        assert_eq!(book.source.kind, SourceKind::Photos);
+        assert_eq!(book.source.file, "foton");
+        assert_eq!(book.source.pages, 3);
+        assert_eq!(book.source.sha256, None);
+        let images: Vec<_> = book
+            .pages
+            .iter()
+            .map(|p| p.image.clone().unwrap())
+            .collect();
+        assert_eq!(images, ["pages/01.JPG", "pages/02.jpg", "pages/10.png"]);
+        assert!(book.pages.iter().all(|p| p.blocks.is_empty() && !p.checked));
+        assert!(book_folder.join("pages/10.png").exists());
+        assert!(book.check(None).iter().all(|p| !p.error));
+        assert!(book.missing_images(&book_folder).is_empty());
+        // Never overwrites a photo that is already there.
+        assert!(from_photos(&photos, &about(), &book_folder).is_err());
     }
 
     #[test]
