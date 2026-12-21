@@ -44,6 +44,13 @@ fn sample_folder(dir: &Path) -> PathBuf {
         let name = format!("{}.json", unit.id);
         std::fs::copy(root().join("units").join(&name), units.join(&name)).unwrap();
     }
+    // The books of the samples: the fraction books.
+    let books = dir.join("books");
+    std::fs::create_dir_all(&books).unwrap();
+    for language in ["", ".ar", ".sv"] {
+        let name = format!("math.fractions{language}.json");
+        std::fs::copy(root().join("books").join(&name), books.join(&name)).unwrap();
+    }
     units
 }
 
@@ -171,6 +178,8 @@ fn the_command_line_works_offline() {
             .args(args)
             .arg("--units")
             .arg(&units_dir)
+            .arg("--books")
+            .arg(dir.path().join("books"))
             .arg("--curriculum")
             .arg(&curriculum_dir)
             .output()
