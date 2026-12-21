@@ -1,0 +1,211 @@
+{
+  "id": "biology.ecology.photosynthesis.sv",
+  "version": "1.0",
+  "title": "Fotosyntes",
+  "subject": "biology",
+  "language": "sv",
+  "level": "7-9",
+  "estimated_minutes": 45,
+  "objective": "Förklara vad som går in i och bildas vid fotosyntesen, var den sker och hur solljusets energi lagras i glukos.",
+  "success_criteria": [
+    {
+      "id": "k1",
+      "statement": "Skriver fotosyntesens ordformel."
+    },
+    {
+      "id": "k2",
+      "statement": "Förklarar var fotosyntesen sker och att inte alla växtceller har kloroplaster."
+    },
+    {
+      "id": "k3",
+      "statement": "Förklarar att det mesta av växtens torra massa kommer från koldioxid i luften."
+    }
+  ],
+  "curriculum_refs": [
+    {
+      "source": "skolverket",
+      "code": "GRGRBIO01/7-9/natur-och-miljo/3",
+      "text": "Lokala och globala ekosystem. Sambanden mellan populationer och tillgängliga resurser. Fotosyntes, cellandning, materiens kretslopp och energins flöden."
+    }
+  ],
+  "prerequisites": [
+    "biology.body.cell.sv"
+  ],
+  "misconceptions": [
+    {
+      "id": "m1",
+      "belief": "Växter får sin energi och sin massa från jorden.",
+      "correction": "Växter fångar solljusets energi, och det mesta av den torra massan byggs av kol från luftens koldioxid; marken ger vatten och mineralämnen."
+    },
+    {
+      "id": "m2",
+      "belief": "Alla växtceller gör fotosyntes.",
+      "correction": "Bara celler med kloroplaster, främst i gröna delar, gör fotosyntes; rotceller har till exempel inga kloroplaster."
+    }
+  ],
+  "stages": [
+    {
+      "kind": "intro",
+      "items": [
+        {
+          "kind": "text",
+          "body": "Ett träd väger flera ton. Varifrån kommer allt det materialet? Svaret finns i luften."
+        }
+      ]
+    },
+    {
+      "kind": "explanation",
+      "items": [
+        {
+          "kind": "text",
+          "body": "Vid **fotosyntesen** använder gröna växter, alger och vissa bakterier energi från **solljus** för att bilda **glukos** (druvsocker) av **koldioxid** och **vatten**. **Syre** bildas också. Energin från solljuset lagras i glukosen.\n\nFotosyntesen sker i **kloroplaster**, främst i bladen. Det mesta av växtens torra massa är byggt av kol som kommer från luftens koldioxid; marken ger vatten och mineralämnen."
+        },
+        {
+          "kind": "text",
+          "body": "**koldioxid + vatten → glukos + syre** (med energi från solljus)"
+        },
+        {
+          "kind": "figure",
+          "description": "Ett kretslopp i fyra steg: fotosyntes, konsumtion, cellandning och nedbrytning, och sedan tillbaka till fotosyntes. Det visar hur kol går runt i naturen.",
+          "drawing": {
+            "kind": "steps",
+            "steps": [
+              "Fotosyntes",
+              "Konsumtion",
+              "Cellandning",
+              "Nedbrytning"
+            ],
+            "cycle": true
+          }
+        }
+      ]
+    },
+    {
+      "kind": "example",
+      "items": [
+        {
+          "kind": "example",
+          "problem": "Ett frö som väger 1 g växer till en planta som väger 200 g torrvikt. Varifrån kommer största delen av massan?",
+          "steps": [
+            "Plantan tar upp vatten och mineralämnen från marken.",
+            "Torrvikten är mest kolföreningar som glukos och cellulosa.",
+            "Kolet kommer från koldioxid som plantan tar upp ur luften vid fotosyntesen."
+          ],
+          "answer": "Från luftens koldioxid."
+        }
+      ]
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "kind": "question",
+          "prompt": "Vilka ämnen behövs vid fotosyntesen?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              "Koldioxid och vatten",
+              "Syre och glukos",
+              "Kväve och mineralämnen"
+            ],
+            "correct": [
+              1
+            ]
+          },
+          "hints": [
+            "Vilka ämnen bildar växten glukos av?"
+          ],
+          "feedback": {
+            "correct": "Koldioxid och vatten, med energi från solljus.",
+            "incorrect": "Syre och glukos är produkter, inte utgångsämnen."
+          },
+          "misconceptions": [
+            "m1"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Var i cellen sker fotosyntesen?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              "I mitokondrierna",
+              "I kloroplasterna",
+              "I cellkärnan"
+            ],
+            "correct": [
+              2
+            ]
+          },
+          "hints": [
+            "Vilken del är grön?"
+          ],
+          "feedback": {
+            "correct": "Fotosyntesen sker i kloroplasterna.",
+            "incorrect": "Mitokondrierna är platsen för cellandningen."
+          }
+        }
+      ]
+    },
+    {
+      "kind": "assessment",
+      "items": [
+        {
+          "kind": "question",
+          "prompt": "Skriv fotosyntesens ordformel.",
+          "answer": {
+            "kind": "text",
+            "accepted": [
+              "koldioxid + vatten → glukos + syre",
+              "koldioxid + vatten -> glukos + syre"
+            ]
+          },
+          "criteria": [
+            "k1"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Förklara var fotosyntesen sker och varför inte alla växtceller gör fotosyntes.",
+          "answer": {
+            "kind": "open",
+            "rubric": [
+              "I kloroplaster, främst i blad.",
+              "Celler utan kloroplaster, till exempel rotceller, gör ingen fotosyntes."
+            ]
+          },
+          "criteria": [
+            "k2"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Förklara varifrån det mesta av en växts torra massa kommer.",
+          "answer": {
+            "kind": "open",
+            "rubric": [
+              "Kol från luftens koldioxid binds vid fotosyntesen.",
+              "Marken ger vatten och mineralämnen, inte det mesta av massan."
+            ]
+          },
+          "criteria": [
+            "k3"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "items": [
+        {
+          "kind": "key_point",
+          "body": "Koldioxid + vatten → glukos + syre, med energi från solljus."
+        },
+        {
+          "kind": "key_point",
+          "body": "Det mesta av växtens torra massa kommer från luften."
+        }
+      ]
+    }
+  ]
+}

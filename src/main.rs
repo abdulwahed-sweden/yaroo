@@ -13,9 +13,7 @@ use yaroo::book::{self, Shelf};
 use yaroo::curriculum::{self, Curriculum, CurriculumSet, skolverket};
 use yaroo::edition::{Editions, Published};
 use yaroo::phrases::{Phrases, fill};
-use yaroo::progress::{
-    Learner, Override, Session, State, state_from_evidence, suggest_next, suggest_next_in,
-};
+use yaroo::progress::{Learner, Override, Session, State, state_from_evidence, suggest_next_in};
 use yaroo::report::{Format, LearnerReport};
 use yaroo::store::Store;
 use yaroo::tutor::{self, Endpoint, TutorNote};
@@ -408,6 +406,10 @@ enum LearnerCommand {
         /// then come only from lessons in this language.
         #[arg(long)]
         language: Option<String>,
+        /// The grade span the learner learns at, for example 4-6 or 7-9.
+        /// Suggestions then come only from lessons at this level.
+        #[arg(long)]
+        level: Option<String>,
     },
     /// List all learners.
     List,
@@ -417,6 +419,13 @@ enum LearnerCommand {
         learner: String,
         /// A language such as sv, ar or en, or `any`.
         language: String,
+    },
+    /// Set the grade span a learner learns at (`any` for every level).
+    Level {
+        /// Learner id.
+        learner: String,
+        /// A grade span such as 4-6 or 7-9, or `any`.
+        level: String,
     },
 }
 
@@ -585,7 +594,12 @@ fn run(cli: Cli) -> Result<ExitCode> {
                 None => print!("{text}"),
             }
         }
-        Command::Learner(LearnerCommand::Add { name, id, language }) => {
+        Command::Learner(LearnerCommand::Add {
+            name,
+            id,
+            language,
+            level,
+        }) => {
             let mut learner = match id {
                 Some(id) => store.add_learner_with_id(&name, &id)?,
                 None => store.add_learner(&name)?,
@@ -594,8 +608,14 @@ fn run(cli: Cli) -> Result<ExitCode> {
                 learner = store.set_learner_language(&learner.id, Some(language))?;
             }
             println!("Added {} (id: {}).", learner.display_name, learner.id);
+            if let Some(level) = &level {
+                learner = store.set_learner_level(&learner.id, Some(level))?;
+            }
             if let Some(language) = &learner.language {
                 println!("Lessons in: {language}");
+            }
+            if let Some(level) = &learner.level {
+                println!("Level: {level}");
             }
             println!("Next: yaroo next --learner {}", learner.id);
         }
@@ -606,9 +626,10 @@ fn run(cli: Cli) -> Result<ExitCode> {
             }
             for learner in learners {
                 println!(
-                    "{:<20} {:<6} {}",
+                    "{:<20} {:<6} {:<6} {}",
                     learner.id,
                     learner.language.as_deref().unwrap_or("any"),
+                    learner.level.as_deref().unwrap_or("any"),
                     learner.display_name
                 );
             }
@@ -620,6 +641,15 @@ fn run(cli: Cli) -> Result<ExitCode> {
             match &learner.language {
                 Some(l) => println!("{} now learns in `{l}`.", learner.display_name),
                 None => println!("{} now learns in any language.", learner.display_name),
+            }
+        }
+        Command::Learner(LearnerCommand::Level { learner, level }) => {
+            let level = level.trim();
+            let choice = (!level.eq_ignore_ascii_case("any")).then_some(level);
+            let learner = store.set_learner_level(&learner, choice)?;
+            match &learner.level {
+                Some(l) => println!("{} now learns at level {l}.", learner.display_name),
+                None => println!("{} now learns at any level.", learner.display_name),
             }
         }
         Command::Learn {
@@ -664,10 +694,14 @@ fn run(cli: Cli) -> Result<ExitCode> {
             store.record_session(&session)?;
             writeln!(out, "{}", fill(say.state_now, &[&say.state(session.state)]))?;
             // Suggest a unit in the same language first.
-            // Suggest only in the learner's language (or this lesson's).
+            // Suggest only in the learner's language (or this lesson's), at
+            // the learner's level.
             let progress = store.progress(&learner.id)?;
-            let language = learner.language.as_deref().unwrap_or(&unit.language);
-            if let Some(next) = suggest_next_in(&library.in_language(language), &progress) {
+            let mut chooser = learner.clone();
+            chooser
+                .language
+                .get_or_insert_with(|| unit.language.clone());
+            if let Some(next) = suggest_next_in(&chooser.suitable(&library), &progress) {
                 let what = format!("{} [{}]", next.unit.title, next.unit.id);
                 writeln!(out, "{}", fill(say.next, &[&what, &next.why.text(say)]))?;
             }
@@ -678,12 +712,9 @@ fn run(cli: Cli) -> Result<ExitCode> {
             let learner = store.learner(&pick_learner(&store, learner)?)?;
             let progress = store.progress(&learner.id)?;
             let shelf = Shelf::load(&cli.books)?;
-            let suggestion = match (&book, &learner.language) {
-                (Some(id), _) => suggest_next_in(&shelf.find(id)?.units(&library), &progress),
-                (None, Some(language)) => {
-                    suggest_next_in(&library.in_language(language), &progress)
-                }
-                (None, None) => suggest_next(&library, &progress),
+            let suggestion = match &book {
+                Some(id) => suggest_next_in(&shelf.find(id)?.units(&library), &progress),
+                None => suggest_next_in(&learner.suitable(&library), &progress),
             };
             match suggestion {
                 Some(next) => {

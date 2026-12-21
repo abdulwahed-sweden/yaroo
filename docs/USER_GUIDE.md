@@ -118,12 +118,14 @@ yaroo learner list
 only be offered Swedish lessons. Give the language when adding, or later:
 
 ```bash
-yaroo learner add "Omar" --language sv
+yaroo learner add "Omar" --language sv --level 7-9
 yaroo learner language sara-a sv     # or `any` for every language
+yaroo learner level sara-a 4-6       # or `any` for every level
 ```
 
 Then `yaroo next` and the suggestion after each lesson come only from lessons
-in that language. A book (`yaroo next --book …`) is followed as it is.
+in that language and at that level (grades 4–6 or 7–9; lessons without a
+level are always offered). A book (`yaroo next --book …`) is followed as it is.
 
 With more than one learner, add `--learner <id>` to `learn`, `next` and
 `progress`.

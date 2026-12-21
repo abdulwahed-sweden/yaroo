@@ -1,0 +1,202 @@
+{
+  "id": "chemistry.matter.substances.sv",
+  "version": "1.0",
+  "title": "Grundämnen, kemiska föreningar och blandningar",
+  "subject": "chemistry",
+  "language": "sv",
+  "level": "7-9",
+  "estimated_minutes": 40,
+  "objective": "Klassificera ämnen som grundämnen, kemiska föreningar eller blandningar och motivera klassificeringen med partikelmodellen.",
+  "success_criteria": [
+    {
+      "id": "k1",
+      "statement": "Sorterar exempel som grundämne, förening eller blandning."
+    },
+    {
+      "id": "k2",
+      "statement": "Ritar eller tolkar partikelbilder av de tre slagen."
+    },
+    {
+      "id": "k3",
+      "statement": "Förklarar att en förening har andra egenskaper än grundämnena den består av."
+    }
+  ],
+  "curriculum_refs": [
+    {
+      "source": "skolverket",
+      "code": "GRGRKEM01/7-9/kemin-i-naturen-i-samhallet-och-i-manniskokroppen/1",
+      "text": "Materiens uppbyggnad, kretslopp och oförstörbarhet visualiserat med hjälp av partikelmodeller. Grundämnen, molekyl- och jonföreningar samt hur ämnen omvandlas genom kemiska reaktioner. Atomer, elektroner och kärnpartiklar."
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "m1",
+      "belief": "Luft är ett grundämne.",
+      "correction": "Luft är en blandning av flera gaser, främst kväve och syre."
+    },
+    {
+      "id": "m2",
+      "belief": "En kemisk förening är samma sak som en blandning.",
+      "correction": "I en förening är atomerna kemiskt bundna i bestämda proportioner; en blandning kan separeras med fysikaliska metoder."
+    }
+  ],
+  "stages": [
+    {
+      "kind": "intro",
+      "items": [
+        {
+          "kind": "text",
+          "body": "Vatten, luft och järn: är de grundämnen, föreningar eller blandningar? Partikelmodellen hjälper dig att avgöra det."
+        }
+      ]
+    },
+    {
+      "kind": "explanation",
+      "items": [
+        {
+          "kind": "text",
+          "body": "Ett **grundämne** består av bara ett slags atomer, till exempel syrgas O₂. En **kemisk förening** består av två eller flera slags atomer som är **kemiskt bundna** i bestämda proportioner, till exempel vatten H₂O. En **blandning** innehåller flera ämnen som inte är bundna till varandra, till exempel luft.\n\nEn förening har **andra egenskaper** än grundämnena den är byggd av: vatten är en vätska fast väte och syre är gaser."
+        },
+        {
+          "kind": "figure",
+          "description": "Partikelbild av en vattenmolekyl: en syreatom bunden till två väteatomer. Två slags atomer är kemiskt bundna, så vatten är en kemisk förening."
+        },
+        {
+          "kind": "figure",
+          "description": "Partikelbild av en syrgasmolekyl: två syreatomer bundna med en dubbelbindning. Bara ett slags atomer, så syrgas är ett grundämne."
+        }
+      ]
+    },
+    {
+      "kind": "example",
+      "items": [
+        {
+          "kind": "example",
+          "problem": "Är koldioxid ett grundämne, en förening eller en blandning?",
+          "steps": [
+            "Koldioxid har formeln CO₂.",
+            "Den innehåller två slags atomer, kol och syre.",
+            "Atomerna är kemiskt bundna i molekyler."
+          ],
+          "answer": "En kemisk förening."
+        }
+      ]
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "kind": "question",
+          "prompt": "Vad är luft?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              "Ett grundämne",
+              "En kemisk förening",
+              "En blandning"
+            ],
+            "correct": [
+              3
+            ]
+          },
+          "hints": [
+            "Består luft av ett eller flera ämnen?"
+          ],
+          "feedback": {
+            "correct": "Luft är en blandning av främst kväve och syre.",
+            "incorrect": "Luft innehåller flera gaser som inte är bundna till varandra."
+          },
+          "misconceptions": [
+            "m1"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Vad är järn?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              "Ett grundämne",
+              "En kemisk förening",
+              "En blandning"
+            ],
+            "correct": [
+              1
+            ]
+          },
+          "hints": [
+            "Hur många slags atomer finns i rent järn?"
+          ],
+          "feedback": {
+            "correct": "Rent järn består av bara järnatomer.",
+            "incorrect": "Järn har bara ett slags atomer."
+          }
+        }
+      ]
+    },
+    {
+      "kind": "assessment",
+      "items": [
+        {
+          "kind": "question",
+          "prompt": "Sortera: vilket är en kemisk förening?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              "Syrgas",
+              "Koksalt (natriumklorid)",
+              "Saltvatten"
+            ],
+            "correct": [
+              2
+            ]
+          },
+          "criteria": [
+            "k1"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Beskriv en partikelbild av en blandning av syrgas och kvävgas och förklara varför det är en blandning.",
+          "answer": {
+            "kind": "open",
+            "rubric": [
+              "Två slags molekyler, O₂ och N₂, som inte är bundna till varandra.",
+              "Molekylerna är blandade utan bestämda proportioner."
+            ]
+          },
+          "criteria": [
+            "k2"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Förklara med ett exempel att en förening har andra egenskaper än sina grundämnen.",
+          "answer": {
+            "kind": "open",
+            "rubric": [
+              "Ett exempel som vatten eller natriumklorid.",
+              "Jämförelse av egenskaper hos föreningen och grundämnena."
+            ]
+          },
+          "criteria": [
+            "k3"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "items": [
+        {
+          "kind": "key_point",
+          "body": "Grundämne: ett slags atomer. Förening: olika atomer kemiskt bundna. Blandning: ämnen som inte är bundna."
+        },
+        {
+          "kind": "key_point",
+          "body": "En förening har nya egenskaper."
+        }
+      ]
+    }
+  ]
+}

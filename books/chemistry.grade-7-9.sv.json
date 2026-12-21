@@ -1,0 +1,10 @@
+{
+  "id": "chemistry.grade-7-9.sv",
+  "title": "Kemi 7–9",
+  "description": "Från atomens byggnad till kemiska reaktioner. Lektionerna är utkast som ännu inte har granskats av en lärare.",
+  "language": "sv",
+  "sections": [
+    { "title": "Materiens uppbyggnad", "units": ["chemistry.matter.atom.sv", "chemistry.matter.substances.sv"] },
+    { "title": "Kemiska reaktioner", "units": ["chemistry.reactions.chemical-reaction.sv"] }
+  ]
+}

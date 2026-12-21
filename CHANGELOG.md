@@ -4,7 +4,7 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 
 ## Unreleased
 
-Languages kept apart, and a more natural reading voice.
+Swedish lessons for grades 7–9, figures, languages and levels kept apart, and a more natural reading voice.
 
 - A learner can have a language: `yaroo learner add "Omar" --language sv`
   or `yaroo learner language omar sv`. `yaroo next` and the suggestion after
@@ -15,6 +15,23 @@ Languages kept apart, and a more natural reading voice.
   only its own books and lessons. `yaroo site --only sv` builds a site with
   one language.
 - `yaroo units --language sv` lists the lessons in one language.
+- A learner can have a level: `--level 4-6` or `yaroo learner level omar
+  7-9`. Suggestions then only come from lessons at that level.
+- 15 Swedish lessons for grades 7–9 in mathematics, physics, chemistry and
+  biology, from SweetLearn's drafts, converted and checked against
+  Skolverket's current text, in four books: `math.grade-7-9.sv`,
+  `physics.grade-7-9.sv`, `chemistry.grade-7-9.sv` and
+  `biology.grade-7-9.sv`. They are drafts no teacher has reviewed yet.
+- Figures in lessons: a `figure` item with a description in words and,
+  optionally, a drawing that Yaroo makes itself (number line, fraction bar
+  or circle, chain of steps, series or parallel circuit). Pages show the
+  drawing; the terminal shows the description.
+- The electricity sample lesson is now under the subject `physics`
+  (version 1.1), next to the other physics lessons.
+- New subjects have names in every interface language: Fysik, Kemi,
+  Biologi.
+- A test plays every lesson with its right answers, so a mistake in an
+  answer key cannot fail a learner who is right.
 - Read aloud on pages picks the most natural voice the device has for the
   lesson's language, reads a little slower, and says fractions and minus
   signs as words. The user guide explains how to get natural voices on each

@@ -222,7 +222,7 @@ fn offline_pages_use_the_lesson_language() {
         ">Läs upp<",
         ">Kontrollera<",
         "<strong>Mål:</strong>",
-        "Naturvetenskap",
+        "Fysik",
     ] {
         assert!(swedish.contains(words), "missing {words}");
     }
@@ -385,11 +385,29 @@ fn yaroo(data: &Path, args: &[&str]) -> String {
 #[test]
 fn a_learner_with_a_language_only_gets_lessons_in_it() {
     let data = tempfile::tempdir().unwrap();
-    let added = yaroo(data.path(), &["learner", "add", "Sara", "--language", "sv"]);
+    let added = yaroo(
+        data.path(),
+        &[
+            "learner",
+            "add",
+            "Sara",
+            "--language",
+            "sv",
+            "--level",
+            "4-6",
+        ],
+    );
     assert!(added.contains("Lessons in: sv"), "{added}");
-    assert!(yaroo(data.path(), &["learner", "list"]).contains("sara                 sv"));
+    assert!(added.contains("Level: 4-6"), "{added}");
+    assert!(yaroo(data.path(), &["learner", "list"]).contains("sara                 sv     4-6"));
     let next = yaroo(data.path(), &["next", "--learner", "sara"]);
     assert!(next.contains("math.fractions.equivalent.sv"), "{next}");
+    yaroo(data.path(), &["learner", "level", "sara", "7-9"]);
+    let next = yaroo(data.path(), &["next", "--learner", "sara"]);
+    let id = next.split_whitespace().nth(3).unwrap();
+    assert!(id.ends_with(".sv"), "{next}");
+    let unit = library().get(id).unwrap().clone();
+    assert_eq!(unit.level.as_deref(), Some("7-9"), "{next}");
 
     // An older learner file without a language still reads, as "any".
     std::fs::write(
@@ -403,9 +421,9 @@ fn a_learner_with_a_language_only_gets_lessons_in_it() {
     let next = yaroo(data.path(), &["next", "--learner", "ali"]);
     assert!(next.contains(".ar"), "{next}");
     yaroo(data.path(), &["learner", "language", "ali", "any"]);
-    assert!(yaroo(data.path(), &["learner", "list"]).contains("ali                  any"));
+    assert!(yaroo(data.path(), &["learner", "list"]).contains("ali                  any    any"));
 
     let units = yaroo(data.path(), &["units", "--language", "sv"]);
     assert!(units.lines().all(|l| l.contains(".sv ")), "{units}");
-    assert_eq!(units.lines().count(), 3);
+    assert_eq!(units.lines().count(), library().in_language("sv").len());
 }

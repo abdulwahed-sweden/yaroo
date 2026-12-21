@@ -32,6 +32,8 @@ pub struct Phrases {
     pub assessment_intro: &'static str,
     pub press_enter: &'static str,
     pub problem: &'static str,
+    /// The label before a figure's description in the terminal.
+    pub figure: &'static str,
     pub answer: &'static str,
     /// The short label before a question, like "Q".
     pub question: &'static str,
@@ -145,6 +147,9 @@ pub struct Phrases {
     pub site_footer: &'static str,
     pub math: &'static str,
     pub science: &'static str,
+    pub physics: &'static str,
+    pub chemistry: &'static str,
+    pub biology: &'static str,
 }
 
 /// English, also used for any language without its own table.
@@ -158,6 +163,7 @@ pub const EN: Phrases = Phrases {
     assessment_intro: "These answers decide your progress. No hints here, take your time.",
     press_enter: "[Press Enter to continue] ",
     problem: "Problem",
+    figure: "Picture",
     answer: "Answer",
     question: "Q",
     skipped: "Skipped.",
@@ -256,6 +262,9 @@ pub const EN: Phrases = Phrases {
     site_footer: "Made with Yaroo · works offline",
     math: "Math",
     science: "Science",
+    physics: "Physics",
+    chemistry: "Chemistry",
+    biology: "Biology",
 };
 
 /// Swedish.
@@ -269,6 +278,7 @@ pub const SV: Phrases = Phrases {
     assessment_intro: "De här svaren avgör dina framsteg. Inga ledtrådar här, ta den tid du behöver.",
     press_enter: "[Tryck Enter för att fortsätta] ",
     problem: "Uppgift",
+    figure: "Bild",
     answer: "Svar",
     question: "F",
     skipped: "Överhoppad.",
@@ -367,6 +377,9 @@ pub const SV: Phrases = Phrases {
     site_footer: "Gjord med Yaroo · fungerar utan internet",
     math: "Matematik",
     science: "Naturvetenskap",
+    physics: "Fysik",
+    chemistry: "Kemi",
+    biology: "Biologi",
 };
 
 /// Arabic (Modern Standard Arabic).
@@ -380,6 +393,7 @@ pub const AR: Phrases = Phrases {
     assessment_intro: "هذه الإجابات تحدد تقدمك. لا توجد تلميحات هنا، خذ وقتك.",
     press_enter: "[اضغط Enter للمتابعة] ",
     problem: "المسألة",
+    figure: "صورة",
     answer: "الجواب",
     question: "س",
     skipped: "تم التخطي.",
@@ -478,6 +492,9 @@ pub const AR: Phrases = Phrases {
     site_footer: "صُنع باستخدام Yaroo · يعمل دون إنترنت",
     math: "الرياضيات",
     science: "العلوم",
+    physics: "الفيزياء",
+    chemistry: "الكيمياء",
+    biology: "الأحياء",
 };
 
 /// Every table, English first.
@@ -529,6 +546,9 @@ impl Phrases {
         match subject.to_lowercase().as_str() {
             "math" | "maths" | "mathematics" => self.math.to_owned(),
             "science" => self.science.to_owned(),
+            "physics" => self.physics.to_owned(),
+            "chemistry" => self.chemistry.to_owned(),
+            "biology" => self.biology.to_owned(),
             _ => {
                 let mut chars = subject.chars();
                 match chars.next() {

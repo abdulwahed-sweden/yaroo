@@ -1,0 +1,194 @@
+{
+  "id": "physics.electricity.series-parallel.sv",
+  "version": "1.0",
+  "title": "Serie- och parallellkoppling",
+  "subject": "physics",
+  "language": "sv",
+  "level": "7-9",
+  "estimated_minutes": 45,
+  "objective": "Förutsäga hur ström och spänning fördelar sig i serie- och parallellkopplade kretsar och hur lampors ljusstyrka påverkas.",
+  "success_criteria": [
+    {
+      "id": "k1",
+      "statement": "Ritar kopplingsschema för en beskriven krets."
+    },
+    {
+      "id": "k2",
+      "statement": "Förutsäger ström och spänning i varje del av en enkel krets."
+    },
+    {
+      "id": "k3",
+      "statement": "Förklarar varför hushållets apparater är parallellkopplade."
+    }
+  ],
+  "curriculum_refs": [
+    {
+      "source": "skolverket",
+      "code": "GRGRFYS01/7-9/fysiken-i-naturen-och-samhallet/8",
+      "text": "Sambandet mellan elektricitet och magnetism samt mellan ström och spänning i elektriska kretsar. Hur kretsarna kan användas i elektrisk utrustning."
+    }
+  ],
+  "prerequisites": [
+    "science.electricity.circuit.sv"
+  ],
+  "misconceptions": [
+    {
+      "id": "m1",
+      "belief": "Den första lampan i en seriekrets lyser starkast.",
+      "correction": "Strömmen är lika stor genom alla komponenter i en seriekrets."
+    },
+    {
+      "id": "m2",
+      "belief": "Fler parallellkopplade lampor ger mindre ström från batteriet.",
+      "correction": "Varje ny gren ger en väg till, så den totala strömmen från källan ökar."
+    }
+  ],
+  "stages": [
+    {
+      "kind": "intro",
+      "items": [
+        {
+          "kind": "text",
+          "body": "Varför slocknar inte alla lampor hemma när en går sönder? Svaret är hur de är **kopplade**."
+        }
+      ]
+    },
+    {
+      "kind": "explanation",
+      "items": [
+        {
+          "kind": "text",
+          "body": "I en **seriekoppling** ligger komponenterna efter varandra i samma slinga. Strömmen är **lika stor genom alla**, och batteriets spänning delas mellan dem. Går en lampa sönder bryts hela kretsen.\n\nI en **parallellkoppling** har varje komponent en egen gren. Varje gren får **hela spänningen**, och strömmarna i grenarna läggs ihop till strömmen från batteriet. Går en lampa sönder lyser de andra.\n\nHushållets apparater är parallellkopplade så att varje apparat får full spänning och kan slås av för sig."
+        },
+        {
+          "kind": "figure",
+          "description": "Ett batteri och två lampor efter varandra i samma slinga, seriekoppling. Strömmen går genom båda lamporna i tur och ordning.",
+          "drawing": {
+            "kind": "circuit",
+            "connection": "series",
+            "lamps": 2
+          }
+        },
+        {
+          "kind": "figure",
+          "description": "Ett batteri med tre lampor på var sin gren mellan två ledningar, parallellkoppling. Varje lampa är ansluten direkt till batteriets båda poler.",
+          "drawing": {
+            "kind": "circuit",
+            "connection": "parallel",
+            "lamps": 3
+          }
+        }
+      ]
+    },
+    {
+      "kind": "example",
+      "items": [
+        {
+          "kind": "example",
+          "problem": "Två likadana lampor är seriekopplade till ett batteri på 6 V. Vilken spänning ligger över varje lampa?",
+          "steps": [
+            "Spänningen delas i en seriekoppling.",
+            "Lamporna är likadana, så den delas lika.",
+            "6 V / 2 = 3 V."
+          ],
+          "answer": "3 V över varje lampa."
+        }
+      ]
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "kind": "question",
+          "prompt": "Två likadana lampor är parallellkopplade till ett batteri på 4,5 V. Vilken spänning, i volt, ligger över varje lampa?",
+          "answer": {
+            "kind": "number",
+            "value": 4.5
+          },
+          "hints": [
+            "Varje gren är kopplad direkt till batteriet."
+          ],
+          "feedback": {
+            "correct": "Varje gren får hela spänningen, 4,5 V.",
+            "incorrect": "I en parallellkoppling delas inte spänningen mellan grenarna."
+          }
+        },
+        {
+          "kind": "question",
+          "prompt": "I en seriekrets med två lampor är strömmen 0,3 A vid den första lampan. Hur stor är den vid den andra, i ampere?",
+          "answer": {
+            "kind": "number",
+            "value": 0.3
+          },
+          "hints": [
+            "Finns det någon förgrening?"
+          ],
+          "feedback": {
+            "correct": "I en seriekrets är strömmen lika stor överallt.",
+            "incorrect": "Den första lampan lyser inte starkare och tar inte mer ström."
+          },
+          "misconceptions": [
+            "m1"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "assessment",
+      "items": [
+        {
+          "kind": "question",
+          "prompt": "Beskriv med ord ett kopplingsschema för två lampor i parallellkoppling med ett batteri.",
+          "answer": {
+            "kind": "open",
+            "rubric": [
+              "Batteri och två grenar mellan samma två punkter.",
+              "Varje lampa i en egen gren."
+            ]
+          },
+          "criteria": [
+            "k1"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Tre likadana lampor är seriekopplade till 9 V. Hur stor är spänningen över varje lampa, i volt?",
+          "answer": {
+            "kind": "number",
+            "value": 3
+          },
+          "criteria": [
+            "k2"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Förklara varför apparaterna i ett hem är parallellkopplade.",
+          "answer": {
+            "kind": "open",
+            "rubric": [
+              "Varje apparat får hela spänningen.",
+              "Apparaterna kan slås av och på var för sig."
+            ]
+          },
+          "criteria": [
+            "k3"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "items": [
+        {
+          "kind": "key_point",
+          "body": "Serie: samma ström överallt, spänningen delas."
+        },
+        {
+          "kind": "key_point",
+          "body": "Parallell: samma spänning över varje gren, strömmarna läggs ihop."
+        }
+      ]
+    }
+  ]
+}

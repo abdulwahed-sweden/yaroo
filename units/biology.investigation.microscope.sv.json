@@ -1,0 +1,167 @@
+{
+  "id": "biology.investigation.microscope.sv",
+  "version": "1.0",
+  "title": "Mikroskopering",
+  "subject": "biology",
+  "language": "sv",
+  "level": "7-9",
+  "estimated_minutes": 60,
+  "objective": "Använda ett ljusmikroskop för att framställa och undersöka ett preparat och dokumentera det med ritning eller bild med förstoring.",
+  "success_criteria": [
+    {
+      "id": "k1",
+      "statement": "Framställer ett enkelt preparat."
+    },
+    {
+      "id": "k2",
+      "statement": "Fokuserar korrekt från låg till hög förstoring."
+    },
+    {
+      "id": "k3",
+      "statement": "Dokumenterar det som syns med förstoring angiven."
+    },
+    {
+      "id": "k4",
+      "statement": "Hanterar glas, färgämnen och mikroskop säkert."
+    }
+  ],
+  "curriculum_refs": [
+    {
+      "source": "skolverket",
+      "code": "GRGRBIO01/7-9/systematiska-undersokningar-och-granskning-av-information/1",
+      "text": "Fältstudier och experiment med såväl analoga som digitala verktyg. Formulering av undersökningsbara frågor, planering, utförande, värdering av resultat samt dokumentation med bilder, tabeller, diagram och rapporter."
+    },
+    {
+      "source": "skolverket",
+      "code": "GRGRBIO01/7-9/kropp-och-halsa/1",
+      "text": "Kroppens celler samt några organ och organsystem och deras uppbyggnad, funktion och samverkan."
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "m1",
+      "belief": "Allt som syns i mikroskopet är celler.",
+      "correction": "Luftbubblor, fibrer och smuts kan förväxlas med celler."
+    },
+    {
+      "id": "m2",
+      "belief": "Högre förstoring ger alltid bättre bild.",
+      "correction": "Vid högre förstoring blir synfältet mindre och mörkare; man börjar på låg förstoring."
+    }
+  ],
+  "stages": [
+    {
+      "kind": "intro",
+      "items": [
+        {
+          "kind": "text",
+          "body": "Med ett **ljusmikroskop** kan du se cellerna i en lök med egna ögon. Det kräver noggrannhet, och du arbetar med glas och färgämne."
+        }
+      ]
+    },
+    {
+      "kind": "explanation",
+      "items": [
+        {
+          "kind": "text",
+          "body": "Mikroskopet förstorar med två linser: **okularet** du tittar i och **objektivet** närmast preparatet. Total förstoring = okularets förstoring · objektivets förstoring.\n\nEtt **preparat** görs genom att lägga ett tunt lager av till exempel lökhud på ett **objektglas** med en droppe vatten eller färgämne och sänka ner ett **täckglas** snett, så att luftbubblor undviks.\n\nBörja alltid på **låg förstoring**, ställ in skärpan och byt sedan till högre förstoring. Rita det du ser och skriv förstoringen."
+        },
+        {
+          "kind": "figure",
+          "description": "En växtcell i allmänhet, med cellvägg, cellmembran, vakuol, cellkärna, mitokondrie och kloroplaster. Lökhudens celler liknar den men saknar kloroplaster, eftersom de inte får ljus."
+        },
+        {
+          "kind": "text",
+          "body": "**10 · 40 = 400** (okular 10 gånger, objektiv 40 gånger: 400 gångers förstoring)"
+        }
+      ]
+    },
+    {
+      "kind": "example",
+      "items": [
+        {
+          "kind": "example",
+          "problem": "Okularet förstorar 10 gånger och objektivet 10 gånger. Vilken är den totala förstoringen?",
+          "steps": [
+            "Total förstoring = okular · objektiv.",
+            "10 · 10 = 100."
+          ],
+          "answer": "100 gånger."
+        }
+      ]
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "kind": "text",
+          "body": "**Det här behöver du:** ljusmikroskop, objektglas och täckglas, lök, pincett, pipett med vatten eller jodlösning, papper och penna."
+        },
+        {
+          "kind": "text",
+          "body": "**Gör så här:**\n1. Dra av ett tunt hinnlager från insidan av ett lökblad med pincetten.\n2. Lägg det slätt på objektglaset med en droppe vatten eller jodlösning.\n3. Sänk ner täckglaset snett så att luftbubblor undviks.\n4. Börja på lägsta förstoring och ställ in skärpan.\n5. Byt till högre förstoring och justera skärpan försiktigt.\n6. Rita några celler och skriv förstoringen."
+        },
+        {
+          "kind": "key_point",
+          "body": "Säkerhet: Glaset kan gå sönder och ge skärsår. Jodlösning färgar och irriterar: använd skyddsglasögon och tvätta händerna efteråt. Följ lärarens och skolans säkerhetsrutiner."
+        },
+        {
+          "kind": "text",
+          "body": "**Titta efter:** Celler med tydliga cellväggar och cellkärnor; luftbubblor är runda med mörk kant och är inte celler."
+        },
+        {
+          "kind": "question",
+          "prompt": "Okularet förstorar 10 gånger och objektivet 40 gånger. Vilken är den totala förstoringen?",
+          "answer": {
+            "kind": "number",
+            "value": 400
+          },
+          "hints": [
+            "Multiplicera de två förstoringarna."
+          ],
+          "feedback": {
+            "correct": "10 · 40 = 400 gånger.",
+            "incorrect": "Förstoringarna multipliceras, de adderas inte."
+          }
+        }
+      ]
+    },
+    {
+      "kind": "assessment",
+      "items": [
+        {
+          "kind": "question",
+          "prompt": "Praktisk uppgift som läraren observerar: framställ ett preparat av lökhud, undersök det från låg till hög förstoring och rita några celler med förstoringen angiven. Arbeta säkert.",
+          "answer": {
+            "kind": "open",
+            "rubric": [
+              "Preparatet är tunt, platt och utan stora luftbubblor under täckglaset.",
+              "Eleven börjar på låg förstoring och fokuserar sedan på hög förstoring.",
+              "Ritningen visar celler med cellvägg och cellkärna och anger förstoringen.",
+              "Eleven hanterar glas, jodlösning och mikroskop säkert."
+            ]
+          },
+          "criteria": [
+            "k1",
+            "k2",
+            "k3",
+            "k4"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "items": [
+        {
+          "kind": "key_point",
+          "body": "Börja på låg förstoring och gå sedan upp."
+        },
+        {
+          "kind": "key_point",
+          "body": "Total förstoring = okular · objektiv; ange den på ritningen."
+        }
+      ]
+    }
+  ]
+}

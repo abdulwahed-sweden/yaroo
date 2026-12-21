@@ -296,3 +296,61 @@ fn normalize(path: &Path) -> String {
     }
     parts.join("/")
 }
+
+/// The right answer to a question, typed as a learner would.
+fn right_answer(answer: &yaroo::answer::AnswerKey) -> String {
+    use yaroo::answer::AnswerKey;
+    match answer {
+        AnswerKey::Choice { correct, .. } => correct
+            .iter()
+            .map(|c| c.to_string())
+            .collect::<Vec<_>>()
+            .join(","),
+        AnswerKey::Number { value, .. } => value.to_string(),
+        AnswerKey::Text { accepted } => accepted[0].clone(),
+        AnswerKey::Fraction { value, .. } => value.clone(),
+        AnswerKey::Open { .. } => "My own explanation.".to_owned(),
+    }
+}
+
+/// Every lesson can be played to the end, and every answer key accepts its
+/// own right answer: a mistake in a key would fail a learner who is right.
+#[test]
+fn every_lesson_accepts_its_own_right_answers() {
+    use yaroo::answer::Verdict;
+    use yaroo::unit::Item;
+    let library = library();
+    for unit in &library.units {
+        let mut script = String::new();
+        let last = unit.stages.len() - 1;
+        for (n, stage) in unit.stages.iter().enumerate() {
+            let mut asked = false;
+            for item in &stage.items {
+                if let Item::Question(q) = item {
+                    asked = true;
+                    let answer = right_answer(&q.answer);
+                    assert_ne!(
+                        q.answer.check(&answer).verdict,
+                        Verdict::Incorrect,
+                        "{}: `{}` is not accepted for `{}`",
+                        unit.id,
+                        answer,
+                        q.prompt
+                    );
+                    script.push_str(&answer);
+                    script.push('\n');
+                }
+            }
+            if !asked && n != last {
+                script.push('\n');
+            }
+        }
+        let evidence = yaroo::lesson::run(unit, &mut std::io::Cursor::new(script), &mut Vec::new())
+            .unwrap_or_else(|e| panic!("{}: {e}", unit.id));
+        assert!(
+            evidence.iter().all(|a| a.verdict != Verdict::Incorrect),
+            "{}: {evidence:?}",
+            unit.id
+        );
+    }
+}

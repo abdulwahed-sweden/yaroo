@@ -116,6 +116,14 @@ fn write_page(unit: &Unit, link: Option<(&str, &str)>, html: &mut String) -> std
         for item in &stage.items {
             match item {
                 Item::Text { body } => writeln!(html, "{}", paragraphs(body))?,
+                Item::Figure {
+                    description,
+                    drawing,
+                } => writeln!(
+                    html,
+                    "{}",
+                    crate::figure::figure_html(description, drawing.as_ref(), &unit.language)
+                )?,
                 Item::KeyPoint { body } => {
                     writeln!(html, "<p class=\"key-point\">{}</p>", inline(body))?
                 }

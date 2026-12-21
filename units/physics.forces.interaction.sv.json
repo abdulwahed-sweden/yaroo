@@ -1,0 +1,178 @@
+{
+  "id": "physics.forces.interaction.sv",
+  "version": "1.0",
+  "title": "Krafter som växelverkan",
+  "subject": "physics",
+  "language": "sv",
+  "level": "7-9",
+  "estimated_minutes": 40,
+  "objective": "Rita kraftpilar för de krafter som verkar på ett föremål och ange för varje kraft vilket annat föremål den kommer från.",
+  "success_criteria": [
+    {
+      "id": "k1",
+      "statement": "Ritar alla krafter på ett föremål med rimlig riktning."
+    },
+    {
+      "id": "k2",
+      "statement": "Anger kraftens ursprung."
+    },
+    {
+      "id": "k3",
+      "statement": "Identifierar kraft och motkraft som verkar på olika föremål."
+    }
+  ],
+  "curriculum_refs": [
+    {
+      "source": "skolverket",
+      "code": "GRGRFYS01/7-9/fysiken-i-naturen-och-samhallet/9",
+      "text": "Krafter, rörelser och rörelseförändringar samt hur kunskaper om detta kan användas, till exempel i frågor om trafiksäkerhet."
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "m1",
+      "belief": "Ett bord trycker inte uppåt på en bok, det är bara i vägen.",
+      "correction": "Bordet påverkar boken med en normalkraft uppåt."
+    },
+    {
+      "id": "m2",
+      "belief": "Kraft och motkraft tar ut varandra.",
+      "correction": "Kraft och motkraft verkar på olika föremål och kan därför inte ta ut varandra."
+    }
+  ],
+  "stages": [
+    {
+      "kind": "intro",
+      "items": [
+        {
+          "kind": "text",
+          "body": "En bok som ligger stilla på ett bord verkar inte påverkas av något. Ändå verkar två krafter på den hela tiden."
+        }
+      ]
+    },
+    {
+      "kind": "explanation",
+      "items": [
+        {
+          "kind": "text",
+          "body": "En **kraft** är en påverkan mellan två föremål och mäts i newton (N). Den ritas som en **kraftpil**: riktningen visar åt vilket håll kraften verkar och längden hur stor den är.\n\nJorden drar boken nedåt med **tyngdkraften**. Bordet trycker boken uppåt med **normalkraften**. Varje kraft kommer från ett annat föremål.\n\nKrafter uppstår alltid i par: boken trycker också på bordet. **Kraft och motkraft** är lika stora, motsatt riktade och verkar på **olika** föremål."
+        },
+        {
+          "kind": "figure",
+          "description": "En låda som står på ett bord med två lika långa kraftpilar: tyngdkraften 10 N nedåt från jorden och normalkraften 10 N uppåt från bordet."
+        }
+      ]
+    },
+    {
+      "kind": "example",
+      "items": [
+        {
+          "kind": "example",
+          "problem": "En hand skjuter en låda åt höger med 5 N på ett bord. Vilka krafter verkar på lådan?",
+          "steps": [
+            "Tyngdkraft nedåt från jorden.",
+            "Normalkraft uppåt från bordet.",
+            "Kraften från handen åt höger, och friktion från bordet åt vänster om lådan glider."
+          ],
+          "answer": "Fyra krafter, var och en från ett annat föremål."
+        }
+      ]
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "kind": "question",
+          "prompt": "Vilket föremål ger normalkraften på en bok som ligger på ett bord?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              "Jorden",
+              "Bordet",
+              "Boken själv"
+            ],
+            "correct": [
+              2
+            ]
+          },
+          "hints": [
+            "Vad är boken i kontakt med?"
+          ],
+          "feedback": {
+            "correct": "Bordet trycker boken uppåt.",
+            "incorrect": "Jorden ger tyngdkraften, inte normalkraften."
+          },
+          "misconceptions": [
+            "m1"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Boken trycker på bordet med 8 N. Hur stor är bordets kraft på boken, i newton?",
+          "answer": {
+            "kind": "number",
+            "value": 8
+          },
+          "hints": [
+            "Kraft och motkraft är lika stora."
+          ],
+          "feedback": {
+            "correct": "Motkraften är också 8 N men verkar på boken.",
+            "incorrect": "Kraft och motkraft är alltid lika stora."
+          }
+        }
+      ]
+    },
+    {
+      "kind": "assessment",
+      "items": [
+        {
+          "kind": "question",
+          "prompt": "Beskriv kraftpilarna på en lampa som hänger stilla i en sladd: riktning, ungefärlig storlek och vilket föremål varje kraft kommer från.",
+          "answer": {
+            "kind": "open",
+            "rubric": [
+              "Tyngdkraft nedåt från jorden och kraft uppåt från sladden.",
+              "Pilarna är lika långa eftersom lampan hänger stilla."
+            ]
+          },
+          "criteria": [
+            "k1",
+            "k2"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Var verkar motkraften till jordens tyngdkraft på en boll?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              "På bollen, uppåt",
+              "På jorden, uppåt mot bollen",
+              "Det finns ingen motkraft"
+            ],
+            "correct": [
+              2
+            ]
+          },
+          "criteria": [
+            "k3"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "items": [
+        {
+          "kind": "key_point",
+          "body": "En kraft är en påverkan från ett annat föremål och ritas som en pil."
+        },
+        {
+          "kind": "key_point",
+          "body": "Kraft och motkraft är lika stora och verkar på olika föremål."
+        }
+      ]
+    }
+  ]
+}

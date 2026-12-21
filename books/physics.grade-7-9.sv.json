@@ -1,0 +1,10 @@
+{
+  "id": "physics.grade-7-9.sv",
+  "title": "Fysik 7–9",
+  "description": "Elektriska kretsar och krafter. Lektionerna är utkast som ännu inte har granskats av en lärare.",
+  "language": "sv",
+  "sections": [
+    { "title": "Elektricitet", "units": ["science.electricity.circuit.sv", "physics.electricity.series-parallel.sv"] },
+    { "title": "Krafter", "units": ["physics.forces.interaction.sv"] }
+  ]
+}

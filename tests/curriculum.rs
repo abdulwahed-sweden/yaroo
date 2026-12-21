@@ -15,8 +15,36 @@ fn fixture() -> String {
         .unwrap()
 }
 
+/// The units the curriculum excerpt was made for: the first sample lessons
+/// in every language. The excerpt holds only a few targets, so the rest of
+/// the library is checked against the full curriculum, not here.
+const SAMPLES: [&str; 3] = [
+    "math.fractions.equivalent",
+    "math.fractions.compare",
+    "science.electricity.circuit",
+];
+
+fn is_sample(id: &str) -> bool {
+    SAMPLES
+        .iter()
+        .any(|s| id == *s || id.strip_prefix(s).is_some_and(|rest| rest.starts_with('.')))
+}
+
 fn library() -> Library {
-    Library::load(&root().join("units")).unwrap()
+    let mut library = Library::load(&root().join("units")).unwrap();
+    library.units.retain(|u| is_sample(&u.id));
+    library
+}
+
+/// A folder with copies of the sample unit files.
+fn sample_folder(dir: &Path) -> PathBuf {
+    let units = dir.join("units");
+    std::fs::create_dir_all(&units).unwrap();
+    for unit in library().units {
+        let name = format!("{}.json", unit.id);
+        std::fs::copy(root().join("units").join(&name), units.join(&name)).unwrap();
+    }
+    units
 }
 
 #[test]
@@ -137,11 +165,12 @@ fn coverage_shows_covered_and_open_targets() {
 fn the_command_line_works_offline() {
     let dir = tempfile::tempdir().unwrap();
     let curriculum_dir = dir.path().join("curriculum");
+    let units_dir = sample_folder(dir.path());
     let yaroo = |args: &[&str]| {
         let output = Command::new(env!("CARGO_BIN_EXE_yaroo"))
             .args(args)
             .arg("--units")
-            .arg(root().join("units"))
+            .arg(&units_dir)
             .arg("--curriculum")
             .arg(&curriculum_dir)
             .output()

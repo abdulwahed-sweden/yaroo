@@ -1,0 +1,202 @@
+{
+  "id": "biology.body.cell.sv",
+  "version": "1.0",
+  "title": "Cellen",
+  "subject": "biology",
+  "language": "sv",
+  "level": "7-9",
+  "estimated_minutes": 45,
+  "objective": "Jämföra djurceller, växtceller och bakterieceller utifrån deras delar och delarnas funktion.",
+  "success_criteria": [
+    {
+      "id": "k1",
+      "statement": "Anger funktionen hos cellens viktigaste delar."
+    },
+    {
+      "id": "k2",
+      "statement": "Jämför djur-, växt- och bakterieceller."
+    },
+    {
+      "id": "k3",
+      "statement": "Förklarar varför många växtceller men inga djurceller har kloroplaster."
+    }
+  ],
+  "curriculum_refs": [
+    {
+      "source": "skolverket",
+      "code": "GRGRBIO01/7-9/kropp-och-halsa/1",
+      "text": "Kroppens celler samt några organ och organsystem och deras uppbyggnad, funktion och samverkan."
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "m1",
+      "belief": "Växtceller har inga mitokondrier.",
+      "correction": "Växtceller har mitokondrier, och de som gör fotosyntes har dessutom kloroplaster."
+    },
+    {
+      "id": "m2",
+      "belief": "Alla växtceller har kloroplaster.",
+      "correction": "Celler i till exempel rötter saknar kloroplaster."
+    },
+    {
+      "id": "m3",
+      "belief": "Bakterier är små djur.",
+      "correction": "Bakterier är encelliga organismer utan cellkärna och är inte djur."
+    }
+  ],
+  "stages": [
+    {
+      "kind": "intro",
+      "items": [
+        {
+          "kind": "text",
+          "body": "Alla levande organismer är byggda av **celler**, från bakterier till människor. Men cellerna ser olika ut."
+        }
+      ]
+    },
+    {
+      "kind": "explanation",
+      "items": [
+        {
+          "kind": "text",
+          "body": "Alla celler har ett **cellmembran** som släpper in och ut ämnen och **cytoplasma** där många processer sker. Djur- och växtceller har en **cellkärna** med arvsmassan och **mitokondrier** där cellandningen sker.\n\nVäxtceller har dessutom en stödjande **cellvägg**, ofta en stor **vakuol**, och de som gör fotosyntes har **kloroplaster**. Rotceller har till exempel inga kloroplaster.\n\nEn **bakteriecell** saknar cellkärna; arvsmassan ligger fritt i cytoplasman."
+        },
+        {
+          "kind": "figure",
+          "description": "En djurcell med cellmembran, cytoplasma, cellkärna och två mitokondrier. Delarnas namn står till höger med linjer till respektive del."
+        },
+        {
+          "kind": "figure",
+          "description": "En växtcell med cellvägg, cellmembran, en stor vakuol, cellkärna, mitokondrie och flera kloroplaster. Delarnas namn står till höger med linjer till respektive del."
+        }
+      ]
+    },
+    {
+      "kind": "example",
+      "items": [
+        {
+          "kind": "example",
+          "problem": "En cell har cellvägg, kloroplaster och en cellkärna. Vilken sorts cell är det?",
+          "steps": [
+            "Cellvägg finns hos växtceller och bakterier.",
+            "Kloroplaster finns bara hos celler som gör fotosyntes.",
+            "Den har en cellkärna, så den är inte en bakterie."
+          ],
+          "answer": "En växtcell."
+        }
+      ]
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "kind": "question",
+          "prompt": "Vilken del saknas i en bakteriecell?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              "Cellmembran",
+              "Cellkärna",
+              "Cytoplasma"
+            ],
+            "correct": [
+              2
+            ]
+          },
+          "hints": [
+            "Var finns arvsmassan hos en bakterie?"
+          ],
+          "feedback": {
+            "correct": "Bakterier saknar cellkärna.",
+            "incorrect": "Alla celler har cellmembran och cytoplasma."
+          }
+        },
+        {
+          "kind": "question",
+          "prompt": "Har växtceller mitokondrier?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              "Ja",
+              "Nej"
+            ],
+            "correct": [
+              1
+            ]
+          },
+          "hints": [
+            "Behöver växtceller energi från cellandning?"
+          ],
+          "feedback": {
+            "correct": "Ja, växtceller har mitokondrier och cellandning.",
+            "incorrect": "Växtceller har både mitokondrier och, ofta, kloroplaster."
+          },
+          "misconceptions": [
+            "m1"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "assessment",
+      "items": [
+        {
+          "kind": "question",
+          "prompt": "Vad är cellmembranets och mitokondriernas funktion?",
+          "answer": {
+            "kind": "open",
+            "rubric": [
+              "Cellmembranet styr vad som går in och ut ur cellen.",
+              "I mitokondrierna sker cellandningen."
+            ]
+          },
+          "criteria": [
+            "k1"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Jämför djurceller, växtceller och bakterieceller: nämn en del som finns i alla och en skillnad mellan dem.",
+          "answer": {
+            "kind": "open",
+            "rubric": [
+              "Cellmembran och cytoplasma finns i alla.",
+              "En korrekt skillnad, till exempel cellvägg, kloroplaster eller cellkärna."
+            ]
+          },
+          "criteria": [
+            "k2"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Förklara varför många växtceller men inga djurceller har kloroplaster.",
+          "answer": {
+            "kind": "open",
+            "rubric": [
+              "Kloroplaster behövs för fotosyntes.",
+              "Djur gör inte fotosyntes; inte heller alla växtceller, till exempel rotceller."
+            ]
+          },
+          "criteria": [
+            "k3"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "items": [
+        {
+          "kind": "key_point",
+          "body": "Alla celler har cellmembran och cytoplasma."
+        },
+        {
+          "kind": "key_point",
+          "body": "Växtceller har cellvägg och ofta kloroplaster; bakterier saknar cellkärna."
+        }
+      ]
+    }
+  ]
+}

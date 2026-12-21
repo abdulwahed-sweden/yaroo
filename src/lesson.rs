@@ -57,6 +57,9 @@ pub fn run_with_listener<R: BufRead, W: Write>(
             match item {
                 Item::Text { body } => writeln!(out, "{}\n", plain(body))?,
                 Item::KeyPoint { body } => writeln!(out, "  * {}", plain(body))?,
+                Item::Figure { description, .. } => {
+                    writeln!(out, "[{}] {}\n", say.figure, plain(description))?
+                }
                 Item::Example {
                     problem,
                     steps,
@@ -342,6 +345,9 @@ pub fn outline(unit: &Unit) -> String {
             match item {
                 Item::Text { body } => line(plain(body)),
                 Item::KeyPoint { body } => line(format!("  * {}", plain(body))),
+                Item::Figure { description, .. } => {
+                    line(format!("[Picture] {}", plain(description)))
+                }
                 Item::Example {
                     problem,
                     steps,

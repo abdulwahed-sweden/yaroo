@@ -14,5 +14,35 @@ re-implemented in a smaller, simpler form.
 | **Skolverket-MCP** (TypeScript, fork) | Access to Sweden's open school APIs | Skolverket's Syllabus API as the first curriculum source (0.3) | The MCP server itself |
 | **sweetlearn** (static site) | Public demo of SweetLearn's local page | The value of a page that needs no server | — |
 
+## Lessons taken from earlier projects
+
+Fifteen Swedish lessons for grades 7–9 come from the **sweetlearn-platform**
+content drafts (`data/units/`): mathematics (decimals, the number line,
+negative numbers, adding fractions, the equals sign, polygons), physics
+(series and parallel circuits, forces), chemistry (the atom, substances,
+chemical reactions) and biology (the cell, photosynthesis, the microscope).
+They were converted to Yaroo's format by hand-checked rules, not copied:
+
+- English ids ending in `.sv`, Yaroo subjects (`math`, `physics`,
+  `chemistry`, `biology`) and level `7-9`;
+- choice answers numbered from 1; decimal answers written as text became
+  number answers, so `13,25` and `13.25` both count;
+- figures became Yaroo figures: number lines, fraction bars, chains of steps
+  and circuits are drawn, the others (cell, atom, molecules, forces,
+  triangle) keep their description in words;
+- formulas became plain text (`koldioxid + vatten → glukos + syre`), the
+  microscope experiment became text with materials, steps and safety, and
+  the one "upload a photo" check became an open answer with the same rubric;
+- every curriculum quote was checked against Skolverket's current text
+  (`yaroo validate` with GRGRMAT01, GRGRFYS01, GRGRKEM01 and GRGRBIO01
+  imported: no differences), and a test plays every lesson with its right
+  answers.
+
+One draft, *Ström, spänning och resistans*, was already in Yaroo as
+`science.electricity.circuit.sv` and was not taken again.
+
+**These lessons are drafts that no teacher has reviewed yet.** Their books
+say so. Have a teacher look at them before relying on them.
+
 Reviewed and excluded because they are not about education: **lursystem**
 (whistleblower case handling).

@@ -1,0 +1,185 @@
+{
+  "id": "chemistry.matter.atom.sv",
+  "version": "1.0",
+  "title": "Atomens byggnad",
+  "subject": "chemistry",
+  "language": "sv",
+  "level": "7-9",
+  "estimated_minutes": 45,
+  "objective": "Beskriva atomens byggnad med protoner, neutroner och elektroner och använda atomnummer och masstal för att ange antalet partiklar.",
+  "success_criteria": [
+    {
+      "id": "k1",
+      "statement": "Anger antal protoner, neutroner och elektroner ur atomnummer och masstal."
+    },
+    {
+      "id": "k2",
+      "statement": "Ritar skalmodellen för en atom bland de första 20 grundämnena."
+    },
+    {
+      "id": "k3",
+      "statement": "Förklarar vad en isotop är."
+    }
+  ],
+  "curriculum_refs": [
+    {
+      "source": "skolverket",
+      "code": "GRGRKEM01/7-9/kemin-i-naturen-i-samhallet-och-i-manniskokroppen/1",
+      "text": "Materiens uppbyggnad, kretslopp och oförstörbarhet visualiserat med hjälp av partikelmodeller. Grundämnen, molekyl- och jonföreningar samt hur ämnen omvandlas genom kemiska reaktioner. Atomer, elektroner och kärnpartiklar."
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "m1",
+      "belief": "Elektronerna sitter fast i kärnan.",
+      "correction": "Elektronerna finns runt kärnan; kärnan består av protoner och neutroner."
+    },
+    {
+      "id": "m2",
+      "belief": "Atomen är fylld av materia.",
+      "correction": "Atomen består mest av tomrum; nästan all massa finns i den lilla kärnan."
+    }
+  ],
+  "stages": [
+    {
+      "kind": "intro",
+      "items": [
+        {
+          "kind": "text",
+          "body": "Allt omkring dig är byggt av **atomer**, så små att det får plats miljontals på bredden av ett hårstrå. Ändå vet vi hur de är uppbyggda."
+        }
+      ]
+    },
+    {
+      "kind": "explanation",
+      "items": [
+        {
+          "kind": "text",
+          "body": "En atom har en **kärna** med positivt laddade **protoner** och oladdade **neutroner**. Runt kärnan finns negativt laddade **elektroner** i **elektronskal**.\n\n**Atomnumret** är antalet protoner och avgör vilket grundämne det är. I en oladdad atom är antalet elektroner lika med antalet protoner. **Masstalet** är protoner plus neutroner. Atomer av samma grundämne med olika antal neutroner kallas **isotoper**.\n\nI **skalmodellen**, en förenklad modell, rymmer det första skalet 2 elektroner och de två följande 8 vardera för de första 20 grundämnena."
+        },
+        {
+          "kind": "figure",
+          "description": "Skalmodell av en syreatom: en kärna med 8 protoner och 8 neutroner, två elektroner i det inre skalet och sex i det yttre."
+        }
+      ]
+    },
+    {
+      "kind": "example",
+      "items": [
+        {
+          "kind": "example",
+          "problem": "Kol har atomnummer 6 och masstal 12. Hur många protoner, neutroner och elektroner har en kolatom?",
+          "steps": [
+            "Protoner = atomnummer = 6.",
+            "Neutroner = masstal − protoner = 12 − 6 = 6.",
+            "Elektroner = protoner i en oladdad atom = 6."
+          ],
+          "answer": "6 protoner, 6 neutroner och 6 elektroner."
+        }
+      ]
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "kind": "question",
+          "prompt": "Natrium har atomnummer 11 och masstal 23. Hur många neutroner har atomen?",
+          "answer": {
+            "kind": "number",
+            "value": 12
+          },
+          "hints": [
+            "Masstalet är protoner plus neutroner."
+          ],
+          "feedback": {
+            "correct": "23 − 11 = 12 neutroner.",
+            "incorrect": "Neutronerna är masstalet minus atomnumret."
+          }
+        },
+        {
+          "kind": "question",
+          "prompt": "Var finns elektronerna?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              "I kärnan",
+              "I skal runt kärnan",
+              "Mellan protonerna"
+            ],
+            "correct": [
+              2
+            ]
+          },
+          "hints": [
+            "Kärnan består av två sorters partiklar."
+          ],
+          "feedback": {
+            "correct": "Elektronerna finns i skal runt kärnan.",
+            "incorrect": "Kärnan innehåller protoner och neutroner, inte elektroner."
+          },
+          "misconceptions": [
+            "m1"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "assessment",
+      "items": [
+        {
+          "kind": "question",
+          "prompt": "Klor har atomnummer 17 och masstal 35. Ange antalet neutroner.",
+          "answer": {
+            "kind": "number",
+            "value": 18
+          },
+          "criteria": [
+            "k1"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Beskriv skalmodellen för en magnesiumatom (atomnummer 12): hur många elektroner finns i varje skal?",
+          "answer": {
+            "kind": "text",
+            "accepted": [
+              "2, 8, 2",
+              "2,8,2",
+              "2 8 2"
+            ]
+          },
+          "criteria": [
+            "k2"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Förklara vad en isotop är.",
+          "answer": {
+            "kind": "open",
+            "rubric": [
+              "Samma grundämne och atomnummer.",
+              "Olika antal neutroner och därmed olika masstal."
+            ]
+          },
+          "criteria": [
+            "k3"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "items": [
+        {
+          "kind": "key_point",
+          "body": "Atomnumret är antalet protoner; masstalet är protoner plus neutroner."
+        },
+        {
+          "kind": "key_point",
+          "body": "Elektronerna finns i skal runt kärnan."
+        }
+      ]
+    }
+  ]
+}

@@ -81,7 +81,9 @@ fn input_that_ends_early_saves_nothing() {
 fn the_data_folder_records_sessions_and_overrides() {
     let dir = tempfile::tempdir().unwrap();
     let store = Store::new(dir.path());
-    let library = library();
+    // The English sample lessons, as for a learner who learns in English.
+    let mut library = library();
+    library.units.retain(|u| u.language == "en");
 
     let sara = store.add_learner("Sara").unwrap();
     assert_eq!(sara.id, "sara");

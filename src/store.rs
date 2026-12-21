@@ -78,6 +78,7 @@ impl Store {
             display_name: display_name.trim().to_owned(),
             created_at: clock::now(),
             language: None,
+            level: None,
         };
         write_json(&self.learner_path(id), &learner)?;
         Ok(learner)
@@ -87,6 +88,14 @@ impl Store {
     pub fn set_learner_language(&self, id: &str, language: Option<&str>) -> Result<Learner> {
         let mut learner = self.learner(id)?;
         learner.language = language.map(|l| l.trim().to_lowercase());
+        write_json(&self.learner_path(id), &learner)?;
+        Ok(learner)
+    }
+
+    /// Sets the grade span a learner learns at (`None` for any level).
+    pub fn set_learner_level(&self, id: &str, level: Option<&str>) -> Result<Learner> {
+        let mut learner = self.learner(id)?;
+        learner.level = level.map(|l| l.trim().replace(['–', '—'], "-"));
         write_json(&self.learner_path(id), &learner)?;
         Ok(learner)
     }

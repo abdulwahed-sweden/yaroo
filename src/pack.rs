@@ -73,6 +73,9 @@ fn write_pack(unit: &Unit, md: &mut String) -> std::fmt::Result {
             match item {
                 Item::Text { body } => writeln!(md, "{}\n", plain(body))?,
                 Item::KeyPoint { body } => writeln!(md, "- {}", plain(body))?,
+                Item::Figure { description, .. } => {
+                    writeln!(md, "*Picture:* {}\n", plain(description))?
+                }
                 Item::Example {
                     problem,
                     steps,

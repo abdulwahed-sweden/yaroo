@@ -103,7 +103,9 @@ A lesson (a **unit**) is one JSON file in `units/` with one objective, a few
 success criteria, and stages such as explanation, example, practice and
 assessment. Lessons can be written in any language; the samples come in
 English, Swedish (`….sv`) and Arabic (`….ar`), all linked to the same Swedish
-curriculum goals. The words around a lesson (buttons, headings, feedback)
+curriculum goals. The library also has Swedish lessons for grades 7–9 in
+mathematics, physics, chemistry and biology (drafts, not yet reviewed by a
+teacher). The words around a lesson (buttons, headings, feedback)
 follow its language too. Copy a sample, change it, and run `yaroo validate`. The
 [Unit format](docs/UNIT_FORMAT.md) guide explains every field.
 

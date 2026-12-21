@@ -109,7 +109,7 @@
         stop();
         if (wasThis) return;
         var part = button.closest("section, header").cloneNode(true);
-        [].forEach.call(part.querySelectorAll("button, .feedback, script"), function (n) { n.parentNode.removeChild(n); });
+        [].forEach.call(part.querySelectorAll("button, .feedback, script, svg, .steps"), function (n) { n.parentNode.removeChild(n); });
         // A pause after headings, list items and choices.
         [].forEach.call(part.querySelectorAll("h1, h2, li, label, p"), function (n) {
           if (!/[.!?\u061F:]\s*$/.test(n.textContent)) n.appendChild(document.createTextNode(". "));

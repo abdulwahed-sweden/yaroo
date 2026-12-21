@@ -1,0 +1,382 @@
+{
+  "id": "math.negative-numbers.add-subtract.sv",
+  "version": "1.0",
+  "title": "Addera och subtrahera negativa tal",
+  "subject": "math",
+  "language": "sv",
+  "level": "7-9",
+  "estimated_minutes": 50,
+  "objective": "Beräkna summor och differenser med negativa tal.",
+  "success_criteria": [
+    {
+      "id": "k1",
+      "statement": "Beräknar summor med negativa tal."
+    },
+    {
+      "id": "k2",
+      "statement": "Beräknar differenser där ett negativt tal subtraheras."
+    }
+  ],
+  "curriculum_refs": [
+    {
+      "source": "skolverket",
+      "code": "GRGRMAT01/7-9/taluppfattning-och-tals-anvandning/1",
+      "text": "Reella tal och deras egenskaper samt talens användning i matematiska situationer."
+    }
+  ],
+  "prerequisites": [
+    "math.number-line.real-numbers.sv",
+    "math.decimals.calculate.sv"
+  ],
+  "misconceptions": [
+    {
+      "id": "m1",
+      "belief": "Två minustecken ger alltid plus, även vid addition.",
+      "correction": "-3 + (-2) = -5; att subtrahera ett negativt tal är däremot detsamma som att addera det motsatta talet: 4 - (-2) = 6."
+    },
+    {
+      "id": "m2",
+      "belief": "−3 − 5 = 2, eftersom minus minus blir plus.",
+      "correction": "Här subtraheras det positiva talet 5: från −3 går man fem steg åt vänster, −3 − 5 = −8. Bara när ett negativt tal subtraheras blir det addition av det motsatta talet."
+    },
+    {
+      "id": "m3",
+      "belief": "−4 + 6 = −10.",
+      "correction": "Från −4 går man sex steg åt höger och passerar noll: −4 + 6 = 2."
+    }
+  ],
+  "stages": [
+    {
+      "kind": "intro",
+      "items": [
+        {
+          "kind": "text",
+          "body": "Temperaturer under noll, skulder och höjder under havsytan är **negativa tal**. Här räknar du med dem genom att röra dig på tallinjen."
+        }
+      ]
+    },
+    {
+      "kind": "explanation",
+      "items": [
+        {
+          "kind": "text",
+          "body": "**Addition.** Att addera ett positivt tal är att gå åt höger på tallinjen. Att addera ett negativt tal är att gå åt vänster: −3 + (−2) = −5.\n\n**Subtraktion.** Att subtrahera ett positivt tal är att gå åt vänster: −2 − 3 = −5. Att subtrahera ett negativt tal är att gå åt höger, alltså samma sak som att addera det motsatta talet: 4 − (−2) = 4 + 2 = 6.\n\n**Skillnad.** Skillnaden mellan två tal är avståndet mellan dem på tallinjen. Från −2 grader till 4 grader är det 4 − (−2) = 6 grader.\n\n**Decimaltal** räknas på samma sätt: −1,5 + 0,7 = −0,8."
+        },
+        {
+          "kind": "figure",
+          "description": "Fyra rutor i följd visar 4 − (−2): starta på 4, att subtrahera −2 betyder att vända riktning, gå två steg åt höger och svaret blir 6.",
+          "drawing": {
+            "kind": "steps",
+            "steps": [
+              "Starta på 4",
+              "Subtrahera −2: vänd riktning",
+              "Gå 2 steg åt höger",
+              "Svar: 6"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "kind": "example",
+      "items": [
+        {
+          "kind": "example",
+          "problem": "Beräkna −3 + (−2).",
+          "steps": [
+            "Starta på −3.",
+            "Att addera −2 är att gå två steg åt vänster.",
+            "Du hamnar på −5."
+          ],
+          "answer": "−5"
+        },
+        {
+          "kind": "example",
+          "problem": "På morgonen var det −2 grader och på eftermiddagen 4 grader. Hur många grader steg temperaturen?",
+          "steps": [
+            "Skillnaden är 4 − (−2).",
+            "Att subtrahera −2 är att addera 2: 4 + 2.",
+            "4 + 2 = 6."
+          ],
+          "answer": "6 grader"
+        },
+        {
+          "kind": "example",
+          "problem": "Beräkna −1,5 + 0,7.",
+          "steps": [
+            "Starta på −1,5.",
+            "Gå 0,7 åt höger.",
+            "−1,5 + 0,7 = −0,8, eftersom 1,5 − 0,7 = 0,8 och du inte har passerat noll."
+          ],
+          "answer": "−0,8"
+        }
+      ]
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "kind": "question",
+          "prompt": "Beräkna −6 + 9.",
+          "answer": {
+            "kind": "number",
+            "value": 3
+          },
+          "hints": [
+            "Starta på −6 och gå nio steg åt höger."
+          ],
+          "feedback": {
+            "correct": "−6 + 9 = 3.",
+            "incorrect": "Du passerar noll efter sex steg och har tre steg kvar."
+          },
+          "misconceptions": [
+            "m3"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Beräkna −4 + (−5).",
+          "answer": {
+            "kind": "number",
+            "value": -9
+          },
+          "hints": [
+            "Att addera −5 är att gå fem steg åt vänster."
+          ],
+          "feedback": {
+            "correct": "−4 + (−5) = −9.",
+            "incorrect": "Båda talen är negativa, så summan är negativ."
+          },
+          "misconceptions": [
+            "m1"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Beräkna −4 − 6.",
+          "answer": {
+            "kind": "number",
+            "value": -10
+          },
+          "hints": [
+            "Här subtraheras det positiva talet 6: gå sex steg åt vänster från −4."
+          ],
+          "feedback": {
+            "correct": "−4 − 6 = −10.",
+            "incorrect": "Bara subtraktion av ett negativt tal blir addition. Här subtraheras 6."
+          },
+          "misconceptions": [
+            "m2"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Beräkna 3 − 7.",
+          "answer": {
+            "kind": "number",
+            "value": -4
+          },
+          "hints": [
+            "Starta på 3 och gå sju steg åt vänster."
+          ],
+          "feedback": {
+            "correct": "3 − 7 = −4.",
+            "incorrect": "Du passerar noll efter tre steg och har fyra steg kvar."
+          }
+        },
+        {
+          "kind": "question",
+          "prompt": "Beräkna −2 − (−6).",
+          "answer": {
+            "kind": "number",
+            "value": 4
+          },
+          "hints": [
+            "Att subtrahera −6 är att addera 6."
+          ],
+          "feedback": {
+            "correct": "−2 − (−6) = −2 + 6 = 4.",
+            "incorrect": "Byt subtraktionen av −6 mot addition av 6."
+          },
+          "misconceptions": [
+            "m1"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Beräkna −0,5 + (−1,25).",
+          "answer": {
+            "kind": "number",
+            "value": -1.75
+          },
+          "hints": [
+            "Båda talen är negativa. Lägg ihop avstånden från noll."
+          ],
+          "feedback": {
+            "correct": "0,5 + 1,25 = 1,75, och summan är negativ: −1,75.",
+            "incorrect": "Att addera ett negativt tal är att gå åt vänster."
+          },
+          "misconceptions": [
+            "m1"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Vilket uttryck har samma värde som 5 − (−3)?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              "5 + 3",
+              "5 − 3",
+              "−5 − 3",
+              "−5 + 3"
+            ],
+            "correct": [
+              1
+            ]
+          },
+          "hints": [
+            "Att subtrahera ett negativt tal är att addera det motsatta talet."
+          ],
+          "feedback": {
+            "correct": "5 − (−3) = 5 + 3 = 8.",
+            "incorrect": "Det motsatta talet till −3 är 3."
+          },
+          "misconceptions": [
+            "m1"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Det är −8 grader på natten och 3 grader på dagen. Hur många grader varmare är det på dagen?",
+          "answer": {
+            "kind": "number",
+            "value": 11
+          },
+          "hints": [
+            "Beräkna 3 − (−8)."
+          ],
+          "feedback": {
+            "correct": "3 − (−8) = 3 + 8 = 11.",
+            "incorrect": "Skillnaden är avståndet mellan −8 och 3 på tallinjen."
+          }
+        },
+        {
+          "kind": "question",
+          "prompt": "Förklara med hjälp av tallinjen varför 4 − (−2) = 6.",
+          "answer": {
+            "kind": "open",
+            "rubric": [
+              "Beskriver subtraktion som avståndet mellan 4 och −2, eller som att vända riktning.",
+              "Använder tallinjen för att visa att avståndet från −2 till 4 är 6."
+            ]
+          },
+          "hints": [
+            "Hur långt är det från −2 till 4 på tallinjen?"
+          ],
+          "feedback": {
+            "correct": "Avståndet från −2 till 4 är 6 steg, så 4 − (−2) = 6.",
+            "incorrect": "Rita en tallinje och räkna stegen från −2 till 4."
+          },
+          "misconceptions": [
+            "m1"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "assessment",
+      "items": [
+        {
+          "kind": "question",
+          "prompt": "Beräkna −7 + 4.",
+          "answer": {
+            "kind": "number",
+            "value": -3
+          },
+          "criteria": [
+            "k1"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Beräkna −2,5 + (−1,25).",
+          "answer": {
+            "kind": "number",
+            "value": -3.75
+          },
+          "criteria": [
+            "k1"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Beräkna −3 − (−8).",
+          "answer": {
+            "kind": "number",
+            "value": 5
+          },
+          "criteria": [
+            "k2"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Beräkna 1,2 − (−0,8).",
+          "answer": {
+            "kind": "number",
+            "value": 2
+          },
+          "criteria": [
+            "k2"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Förklara med hjälp av tallinjen varför −1 − (−3) = 2.",
+          "answer": {
+            "kind": "open",
+            "rubric": [
+              "Beskriver att subtraktion av −3 är detsamma som addition av 3, eller att svaret är avståndet från −3 till −1.",
+              "Visar med tallinjen att man från −1 går tre steg åt höger och hamnar på 2."
+            ]
+          },
+          "criteria": [
+            "k2"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "En mås flyger 7 m över havsytan och en dykare befinner sig 12 m under havsytan (−12 m). Hur stor är höjdskillnaden mellan dem?",
+          "answer": {
+            "kind": "text",
+            "accepted": [
+              "19 m",
+              "19"
+            ]
+          },
+          "criteria": [
+            "k2"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "items": [
+        {
+          "kind": "key_point",
+          "body": "Att addera ett negativt tal är att gå åt vänster på tallinjen."
+        },
+        {
+          "kind": "key_point",
+          "body": "Att subtrahera ett negativt tal är att addera det motsatta talet: a − (−b) = a + b."
+        },
+        {
+          "kind": "key_point",
+          "body": "Skillnaden mellan två tal är avståndet mellan dem på tallinjen."
+        }
+      ]
+    }
+  ]
+}

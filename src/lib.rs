@@ -16,6 +16,7 @@
 //! | [`review`] | The teacher's review of open answers |
 //! | [`report`] | Progress reports as Markdown or CSV |
 //! | [`pack`] | Lesson packs for any AI assistant |
+//! | [`figure`] | Figures in lessons: number lines, fraction bars, steps, circuits |
 //! | [`export`] | Offline single-file HTML pages |
 //! | [`site`] | The whole library as an offline HTML site |
 //! | [`curriculum`] | Official curricula (Skolverket), reference checks and coverage |
@@ -31,6 +32,7 @@ pub mod clock;
 pub mod curriculum;
 pub mod edition;
 pub mod export;
+pub mod figure;
 pub mod lesson;
 pub mod pack;
 pub mod phrases;

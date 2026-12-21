@@ -1,8 +1,8 @@
 {
   "id": "science.electricity.circuit",
-  "version": "1.0",
+  "version": "1.1",
   "title": "Current, voltage and resistance",
-  "subject": "science",
+  "subject": "physics",
   "language": "en",
   "level": "7-9",
   "estimated_minutes": 40,

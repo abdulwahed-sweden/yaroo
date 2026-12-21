@@ -1,0 +1,384 @@
+{
+  "id": "math.negative-numbers.multiply-divide.sv",
+  "version": "1.0",
+  "title": "Multiplicera och dividera negativa tal",
+  "subject": "math",
+  "language": "sv",
+  "level": "7-9",
+  "estimated_minutes": 50,
+  "objective": "Beräkna produkter och kvoter med negativa tal och bestämma tecknet.",
+  "success_criteria": [
+    {
+      "id": "k1",
+      "statement": "Bestämmer tecknet för en produkt eller kvot."
+    },
+    {
+      "id": "k2",
+      "statement": "Beräknar produkter och kvoter med negativa tal."
+    }
+  ],
+  "curriculum_refs": [
+    {
+      "source": "skolverket",
+      "code": "GRGRMAT01/7-9/taluppfattning-och-tals-anvandning/1",
+      "text": "Reella tal och deras egenskaper samt talens användning i matematiska situationer."
+    }
+  ],
+  "prerequisites": [
+    "math.number-line.real-numbers.sv",
+    "math.negative-numbers.add-subtract.sv",
+    "math.decimals.calculate.sv"
+  ],
+  "misconceptions": [
+    {
+      "id": "m1",
+      "belief": "Produkten av två negativa tal är negativ.",
+      "correction": "(-3) · (-2) = 6; mönstret 3 · (-2) = -6, 2 · (-2) = -4, 1 · (-2) = -2 fortsätter med 0, 2, 4, 6."
+    },
+    {
+      "id": "m2",
+      "belief": "(−12) / 3 = 4.",
+      "correction": "Täljaren och nämnaren har olika tecken, så kvoten är negativ: (−12) / 3 = −4, eftersom 3 · (−4) = −12."
+    },
+    {
+      "id": "m3",
+      "belief": "Minus och minus blir plus, så −2 + (−3) = 5.",
+      "correction": "Teckenregeln gäller multiplikation och division. Vid addition går man åt vänster: −2 + (−3) = −5."
+    }
+  ],
+  "stages": [
+    {
+      "kind": "intro",
+      "items": [
+        {
+          "kind": "text",
+          "body": "Du kan redan addera och subtrahera negativa tal. Här lär du dig att multiplicera och dividera dem och att bestämma om svaret blir positivt eller negativt."
+        }
+      ]
+    },
+    {
+      "kind": "explanation",
+      "items": [
+        {
+          "kind": "text",
+          "body": "**Positivt gånger negativt.** Multiplikation är upprepad addition: 3 · (−2) = (−2) + (−2) + (−2) = −6.\n\n**Negativt gånger negativt.** Titta på mönstret: 3 · (−2) = −6, 2 · (−2) = −4, 1 · (−2) = −2, 0 · (−2) = 0. Varje gång den första faktorn minskar med 1 ökar produkten med 2. Mönstret fortsätter: (−1) · (−2) = 2 och (−2) · (−2) = 4.\n\n**Teckenregeln.** Två faktorer med samma tecken ger en positiv produkt. Två faktorer med olika tecken ger en negativ produkt. Med flera faktorer: ett jämnt antal negativa faktorer ger ett positivt svar, ett udda antal ett negativt.\n\n**Division** är omvändningen av multiplikation, så samma teckenregel gäller: (−12) / (−3) = 4 eftersom (−3) · 4 = −12, och (−12) / 3 = −4 eftersom 3 · (−4) = −12.\n\n**Decimaltal.** Teckenregeln gäller på samma sätt för decimaltal: (−0,5) · (−5) = 2,5 och (−1,5) · 4 = −6.\n\nMönstret är ett sätt att se regeln, inte ett bevis. Regeln behövs för att räknelagarna, till exempel den distributiva lagen, ska gälla även för negativa tal."
+        },
+        {
+          "kind": "figure",
+          "description": "Sex rutor i följd visar mönstret när den första faktorn minskar: 3 · (−2) = −6, 2 · (−2) = −4, 1 · (−2) = −2, 0 · (−2) = 0, (−1) · (−2) = 2 och (−2) · (−2) = 4. Produkten ökar med 2 för varje steg.",
+          "drawing": {
+            "kind": "steps",
+            "steps": [
+              "3 · (−2) = −6",
+              "2 · (−2) = −4",
+              "1 · (−2) = −2",
+              "0 · (−2) = 0",
+              "(−1) · (−2) = 2",
+              "(−2) · (−2) = 4"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "kind": "example",
+      "items": [
+        {
+          "kind": "example",
+          "problem": "Beräkna 3 · (−2).",
+          "steps": [
+            "Multiplikation är upprepad addition.",
+            "3 · (−2) = (−2) + (−2) + (−2).",
+            "Tre steg om 2 åt vänster från 0 ger −6."
+          ],
+          "answer": "−6"
+        },
+        {
+          "kind": "example",
+          "problem": "Beräkna (−12) / (−3).",
+          "steps": [
+            "Samma tecken ger en positiv kvot.",
+            "12 / 3 = 4.",
+            "Kontroll: (−3) · 4 = −12."
+          ],
+          "answer": "4"
+        },
+        {
+          "kind": "example",
+          "problem": "Beräkna (−2) · (−3) · (−4).",
+          "steps": [
+            "Tre negativa faktorer är ett udda antal, så produkten är negativ.",
+            "2 · 3 · 4 = 24."
+          ],
+          "answer": "−24"
+        },
+        {
+          "kind": "example",
+          "problem": "Beräkna (−0,3) · (−0,2).",
+          "steps": [
+            "Samma tecken ger en positiv produkt.",
+            "3 · 2 = 6, och faktorerna har två decimaler tillsammans: 0,06."
+          ],
+          "answer": "0,06"
+        }
+      ]
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "kind": "question",
+          "prompt": "Beräkna (−4) · 5.",
+          "answer": {
+            "kind": "number",
+            "value": -20
+          },
+          "hints": [
+            "Olika tecken."
+          ],
+          "feedback": {
+            "correct": "(−4) · 5 = −20.",
+            "incorrect": "Olika tecken ger en negativ produkt."
+          }
+        },
+        {
+          "kind": "question",
+          "prompt": "Beräkna (−6) · (−7).",
+          "answer": {
+            "kind": "number",
+            "value": 42
+          },
+          "hints": [
+            "Samma tecken."
+          ],
+          "feedback": {
+            "correct": "(−6) · (−7) = 42.",
+            "incorrect": "Två negativa faktorer ger en positiv produkt."
+          },
+          "misconceptions": [
+            "m1"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Beräkna 18 / (−3).",
+          "answer": {
+            "kind": "number",
+            "value": -6
+          },
+          "hints": [
+            "Olika tecken ger en negativ kvot."
+          ],
+          "feedback": {
+            "correct": "18 / (−3) = −6, eftersom (−3) · (−6) = 18.",
+            "incorrect": "Kontrollera med multiplikation."
+          },
+          "misconceptions": [
+            "m2"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Beräkna (−35) / (−5).",
+          "answer": {
+            "kind": "number",
+            "value": 7
+          },
+          "hints": [
+            "Samma tecken ger en positiv kvot."
+          ],
+          "feedback": {
+            "correct": "(−35) / (−5) = 7.",
+            "incorrect": "Kontrollera: (−5) · 7 = −35."
+          }
+        },
+        {
+          "kind": "question",
+          "prompt": "Beräkna (−0,4) · 3.",
+          "answer": {
+            "kind": "number",
+            "value": -1.2
+          },
+          "hints": [
+            "0,4 · 3 = 1,2. Vilket tecken?"
+          ],
+          "feedback": {
+            "correct": "(−0,4) · 3 = −1,2.",
+            "incorrect": "Olika tecken ger en negativ produkt."
+          }
+        },
+        {
+          "kind": "question",
+          "prompt": "Beräkna (−2,4) / (−0,6).",
+          "answer": {
+            "kind": "number",
+            "value": 4
+          },
+          "hints": [
+            "Multiplicera båda talen med 10: (−24) / (−6)."
+          ],
+          "feedback": {
+            "correct": "(−2,4) / (−0,6) = 4.",
+            "incorrect": "Samma tecken ger en positiv kvot, och 24 / 6 = 4."
+          }
+        },
+        {
+          "kind": "question",
+          "prompt": "Vilket tecken har (−1) · (−1) · (−1) · (−1)?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              "Positivt",
+              "Negativt"
+            ],
+            "correct": [
+              1
+            ]
+          },
+          "hints": [
+            "Räkna de negativa faktorerna."
+          ],
+          "feedback": {
+            "correct": "Fyra negativa faktorer är ett jämnt antal: produkten är 1.",
+            "incorrect": "Ett jämnt antal negativa faktorer ger ett positivt svar."
+          },
+          "misconceptions": [
+            "m1"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Beräkna −2 + (−3).",
+          "answer": {
+            "kind": "number",
+            "value": -5
+          },
+          "hints": [
+            "Det här är addition, inte multiplikation."
+          ],
+          "feedback": {
+            "correct": "−2 + (−3) = −5.",
+            "incorrect": "Teckenregeln för multiplikation gäller inte vid addition."
+          },
+          "misconceptions": [
+            "m3"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "assessment",
+      "items": [
+        {
+          "kind": "question",
+          "prompt": "Vilket tecken har produkten (−2) · (−3) · (−4)?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              "Positivt",
+              "Negativt"
+            ],
+            "correct": [
+              2
+            ]
+          },
+          "criteria": [
+            "k1"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Vilket tecken har kvoten (−48) / (−6)?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              "Positivt",
+              "Negativt"
+            ],
+            "correct": [
+              1
+            ]
+          },
+          "criteria": [
+            "k1"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Förklara med ett mönster varför (−3) · (−4) = 12.",
+          "answer": {
+            "kind": "open",
+            "rubric": [
+              "Ställer upp ett mönster, till exempel 3 · (−4) = −12, 2 · (−4) = −8, 1 · (−4) = −4, 0 · (−4) = 0.",
+              "Visar att produkten ökar med 4 i varje steg och därför blir 4, 8 och 12 när den första faktorn är −1, −2 och −3."
+            ]
+          },
+          "criteria": [
+            "k1"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Beräkna (−9) · (−8).",
+          "answer": {
+            "kind": "number",
+            "value": 72
+          },
+          "criteria": [
+            "k2"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Beräkna 56 / (−7).",
+          "answer": {
+            "kind": "number",
+            "value": -8
+          },
+          "criteria": [
+            "k2"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Beräkna (−1,5) · 4.",
+          "answer": {
+            "kind": "number",
+            "value": -6
+          },
+          "criteria": [
+            "k2"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Beräkna (−4,8) / (−0,6).",
+          "answer": {
+            "kind": "number",
+            "value": 8
+          },
+          "criteria": [
+            "k2"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "items": [
+        {
+          "kind": "key_point",
+          "body": "Samma tecken ger ett positivt svar, olika tecken ett negativt, både vid multiplikation och division."
+        },
+        {
+          "kind": "key_point",
+          "body": "Ett jämnt antal negativa faktorer ger en positiv produkt, ett udda antal en negativ."
+        },
+        {
+          "kind": "key_point",
+          "body": "Kontrollera en division med multiplikation."
+        }
+      ]
+    }
+  ]
+}

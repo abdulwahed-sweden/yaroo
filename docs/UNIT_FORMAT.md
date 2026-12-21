@@ -74,7 +74,23 @@ but always include `assessment`.
 | `text` | `body`. Use `**bold**` and blank lines (`\n\n`) for paragraphs. |
 | `example` | `problem`, `steps` (list), `answer` |
 | `key_point` | `body` |
+| `figure` | `description` (always), `drawing` (optional), see below |
 | `question` | see below |
+
+**Figures.** A figure always has a `description` in words: the terminal, the
+lesson pack and screen readers use it, so write it to make sense without the
+picture. Add a `drawing` when Yaroo can draw it; pages then show the drawing
+above the description. A figure with only a description is fine.
+
+| Drawing `kind` | Fields | Example |
+| :-- | :-- | :-- |
+| `number_line` | `min`, `max`, `step`; optional `label_every` (number every n-th tick) and `marks` (`value`, optional `label`) | `{ "kind": "number_line", "min": -2, "max": 2, "step": 0.5, "marks": [{ "value": -1.5 }] }` |
+| `fraction` | `numerator`, `denominator` (1–24); optional `shape`: `bar` (default) or `circle` | `{ "kind": "fraction", "numerator": 3, "denominator": 4, "shape": "circle" }` |
+| `steps` | `steps` (2–8 short texts); optional `cycle: true` to lead back to the first | `{ "kind": "steps", "steps": ["Fotosyntes", "Cellandning"], "cycle": true }` |
+| `circuit` | `connection`: `series` or `parallel`; `lamps` (1–4) | `{ "kind": "circuit", "connection": "parallel", "lamps": 3 }` |
+
+Numbers on a number line are written as the lesson's language writes them
+(`−1,5` in Swedish).
 
 ## 5. Questions
 

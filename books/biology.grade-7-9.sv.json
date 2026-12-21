@@ -1,0 +1,10 @@
+{
+  "id": "biology.grade-7-9.sv",
+  "title": "Biologi 7–9",
+  "description": "Cellen, mikroskopet och fotosyntesen. Lektionerna är utkast som ännu inte har granskats av en lärare.",
+  "language": "sv",
+  "sections": [
+    { "title": "Cellen", "units": ["biology.body.cell.sv", "biology.investigation.microscope.sv"] },
+    { "title": "Ekologi", "units": ["biology.ecology.photosynthesis.sv"] }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "math.grade-7-9.sv",
+  "title": "Matematik 7–9",
+  "description": "Tal, bråk, algebra och geometri för högstadiet. Börja med förkunskaperna i algebra: decimaltal, tallinjen och negativa tal. Lektionerna är utkast som ännu inte har granskats av en lärare.",
+  "language": "sv",
+  "sections": [
+    { "title": "Förkunskaper i algebra", "units": ["math.decimals.calculate.sv", "math.number-line.real-numbers.sv", "math.negative-numbers.add-subtract.sv", "math.negative-numbers.multiply-divide.sv"] },
+    { "title": "Bråk", "units": ["math.fractions.add-subtract.sv"] },
+    { "title": "Algebra", "units": ["math.algebra.equals-sign.sv"] },
+    { "title": "Geometri", "units": ["math.geometry.polygons.sv"] }
+  ]
+}

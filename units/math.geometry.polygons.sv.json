@@ -1,0 +1,180 @@
+{
+  "id": "math.geometry.polygons.sv",
+  "version": "1.0",
+  "title": "Trianglar och fyrhörningar",
+  "subject": "math",
+  "language": "sv",
+  "level": "7-9",
+  "estimated_minutes": 40,
+  "objective": "Klassificera trianglar och fyrhörningar utifrån egenskaper hos sidor och vinklar.",
+  "success_criteria": [
+    {
+      "id": "k1",
+      "statement": "Namnger figurer utifrån egenskaper."
+    },
+    {
+      "id": "k2",
+      "statement": "Förklarar relationer, till exempel att en kvadrat är en rektangel."
+    }
+  ],
+  "curriculum_refs": [
+    {
+      "source": "skolverket",
+      "code": "GRGRMAT01/7-9/geometri/1",
+      "text": "Geometriska objekt samt deras egenskaper och inbördes relationer. Konstruktion av geometriska objekt, såväl med som utan digitala verktyg."
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "m1",
+      "belief": "En kvadrat är inte en rektangel.",
+      "correction": "En kvadrat har alla egenskaper som en rektangel har och är därför en särskild rektangel."
+    }
+  ],
+  "stages": [
+    {
+      "kind": "intro",
+      "items": [
+        {
+          "kind": "text",
+          "body": "Trianglar och fyrhörningar finns överallt: i takstolar, skärmar och fönster. Här lär du dig att namnge dem utifrån deras **sidor** och **vinklar**."
+        }
+      ]
+    },
+    {
+      "kind": "explanation",
+      "items": [
+        {
+          "kind": "text",
+          "body": "En triangel kan vara **liksidig** (tre lika långa sidor), **likbent** (minst två lika långa sidor) eller **rätvinklig** (en rät vinkel).\n\nBland fyrhörningarna är en **parallelltrapets** en fyrhörning med minst ett par parallella sidor, en **parallellogram** har två par parallella sidor, en **rektangel** är en parallellogram med fyra räta vinklar, en **romb** är en parallellogram med fyra lika långa sidor och en **kvadrat** är både en rektangel och en romb."
+        },
+        {
+          "kind": "figure",
+          "description": "En rätvinklig triangel med kateterna 3 och 4 längdenheter och hypotenusan c. Den räta vinkeln är markerad med en liten kvadrat i hörnet mellan kateterna."
+        }
+      ]
+    },
+    {
+      "kind": "example",
+      "items": [
+        {
+          "kind": "example",
+          "problem": "En fyrhörning har fyra räta vinklar och fyra lika långa sidor. Vad heter den?",
+          "steps": [
+            "Fyra räta vinklar: den är en rektangel.",
+            "Fyra lika långa sidor: den är en romb.",
+            "En figur som är både rektangel och romb är en kvadrat."
+          ],
+          "answer": "En kvadrat."
+        }
+      ]
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "kind": "question",
+          "prompt": "En triangel har sidorna 5 cm, 5 cm och 7 cm. Vilken sorts triangel är det?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              "Liksidig",
+              "Likbent",
+              "Rätvinklig"
+            ],
+            "correct": [
+              2
+            ]
+          },
+          "hints": [
+            "Hur många sidor är lika långa?"
+          ],
+          "feedback": {
+            "correct": "Två lika långa sidor gör triangeln likbent.",
+            "incorrect": "Bara två sidor är lika långa, så den är inte liksidig."
+          },
+          "misconceptions": [
+            "m1"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Är varje kvadrat en rektangel?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              "Ja",
+              "Nej"
+            ],
+            "correct": [
+              1
+            ]
+          },
+          "hints": [
+            "Har en kvadrat fyra räta vinklar?"
+          ],
+          "feedback": {
+            "correct": "Ja: kvadraten har alla egenskaper en rektangel har.",
+            "incorrect": "En rektangel behöver bara fyra räta vinklar; det har kvadraten."
+          },
+          "misconceptions": [
+            "m1"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "assessment",
+      "items": [
+        {
+          "kind": "question",
+          "prompt": "Vilka figurer är parallellogrammer? Välj alla som stämmer.",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              "Rektangel",
+              "Romb",
+              "Kvadrat",
+              "Triangel"
+            ],
+            "correct": [
+              1,
+              2,
+              3
+            ]
+          },
+          "criteria": [
+            "k1"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Förklara varför en kvadrat också är en rektangel men inte varje rektangel är en kvadrat.",
+          "answer": {
+            "kind": "open",
+            "rubric": [
+              "Kvadraten har fyra räta vinklar, som rektangeln kräver.",
+              "En rektangel behöver inte ha lika långa sidor, vilket kvadraten kräver."
+            ]
+          },
+          "criteria": [
+            "k2"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "items": [
+        {
+          "kind": "key_point",
+          "body": "Trianglar och fyrhörningar namnges efter sidor och vinklar."
+        },
+        {
+          "kind": "key_point",
+          "body": "Figurer kan tillhöra flera grupper: en kvadrat är både rektangel och romb."
+        }
+      ]
+    }
+  ]
+}

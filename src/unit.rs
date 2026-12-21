@@ -120,6 +120,13 @@ pub enum Item {
     Question(Question),
     /// One sentence worth remembering.
     KeyPoint { body: String },
+    /// A picture: always a description in words, and, if Yaroo can draw it,
+    /// a drawing (see [`crate::figure`]).
+    Figure {
+        description: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        drawing: Option<crate::figure::Drawing>,
+    },
 }
 
 /// Something the learner answers. In a `practice` stage it is for learning;
@@ -453,6 +460,29 @@ fn validate_unit(unit: &Unit, library: &Library, report: &mut impl FnMut(Level, 
             Error,
             "an `assessment` stage with at least one question is required".to_owned(),
         );
+    }
+
+    // Figures.
+    for stage in &unit.stages {
+        for (index, item) in stage.items.iter().enumerate() {
+            let Item::Figure {
+                description,
+                drawing,
+            } = item
+            else {
+                continue;
+            };
+            let at = format!("{:?} item {}", stage.kind, index + 1).to_lowercase();
+            if description.trim().is_empty() {
+                report(
+                    Error,
+                    format!("{at}: a figure needs a description in words"),
+                );
+            }
+            if let Some(problem) = drawing.as_ref().and_then(|d| d.problem()) {
+                report(Error, format!("{at}: {problem}"));
+            }
+        }
     }
 
     // Questions.

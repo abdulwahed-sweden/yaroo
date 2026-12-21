@@ -36,3 +36,20 @@ nav a:hover,.list a:hover{text-decoration:underline}
 button.speak{background:transparent;color:var(--accent);padding:.2rem .7rem;font-size:.9rem;flex:none}
 button.speak[aria-pressed=true]{background:var(--accent);color:var(--card)}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.figure{margin:.8rem 0;text-align:center}
+.figure figcaption{color:var(--muted);font-size:.92rem;margin-top:.3rem;text-align:start}
+svg.drawing{width:100%;height:auto;max-width:34rem;font:15px system-ui,sans-serif;fill:var(--fg)}
+svg.drawing.small{max-width:12rem}
+svg .ink,svg .wire{stroke:var(--fg);stroke-width:2;fill:none}
+svg .thick{stroke-width:4}
+svg .accent{fill:var(--accent)}
+svg .accent-text{fill:var(--accent);font-weight:700}
+svg .part{fill:var(--card);stroke:var(--fg);stroke-width:2}
+svg .part.filled{fill:var(--accent)}
+svg .lamp{fill:var(--card);stroke:var(--fg);stroke-width:2}
+svg .gap{fill:var(--card);stroke:none}
+.steps{list-style:none;padding:0;margin:.4rem 0;display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center;counter-reset:step}
+.steps li{counter-increment:step;border:1px solid var(--line);border-radius:8px;padding:.4rem .7rem;background:var(--bg)}
+.steps li::before{content:counter(step) ". ";color:var(--accent);font-weight:700}
+.steps li.again::before{content:""}
+.steps li.again{color:var(--muted)}

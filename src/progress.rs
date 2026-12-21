@@ -23,6 +23,31 @@ pub struct Learner {
     /// come only from lessons in this language. `None`: any language.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub language: Option<String>,
+    /// The grade span this learner learns at, such as `4-6`. Suggestions
+    /// then come only from lessons at this level (or with no level).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub level: Option<String>,
+}
+
+impl Learner {
+    /// The units this learner should be offered: in the learner's language
+    /// and at the learner's level, when these are set.
+    pub fn suitable<'a>(&self, library: &'a Library) -> Vec<&'a Unit> {
+        library
+            .units
+            .iter()
+            .filter(|u| {
+                self.language
+                    .as_deref()
+                    .is_none_or(|l| crate::unit::same_language(&u.language, l))
+            })
+            .filter(|u| {
+                self.level
+                    .as_deref()
+                    .is_none_or(|l| u.level.as_deref().is_none_or(|ul| ul == l))
+            })
+            .collect()
+    }
 }
 
 /// A named list of learners, for example a class. A learner can be in

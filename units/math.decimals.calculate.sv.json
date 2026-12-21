@@ -1,0 +1,371 @@
+{
+  "id": "math.decimals.calculate.sv",
+  "version": "1.0",
+  "title": "Räkna med decimaltal",
+  "subject": "math",
+  "language": "sv",
+  "level": "7-9",
+  "estimated_minutes": 50,
+  "objective": "Beräkna med tal i decimalform, även multiplikation och division med decimaltal.",
+  "success_criteria": [
+    {
+      "id": "k1",
+      "statement": "Adderar och subtraherar decimaltal med olika antal decimaler."
+    },
+    {
+      "id": "k2",
+      "statement": "Multiplicerar två decimaltal och placerar decimaltecknet rätt."
+    },
+    {
+      "id": "k3",
+      "statement": "Dividerar med ett decimaltal."
+    }
+  ],
+  "curriculum_refs": [
+    {
+      "source": "skolverket",
+      "code": "GRGRMAT01/7-9/taluppfattning-och-tals-anvandning/4",
+      "text": "Matematiska lagar och regler samt deras användning vid beräkningar med tal i bråk-, decimal- och potensform."
+    },
+    {
+      "source": "skolverket",
+      "code": "GRGRMAT01/7-9/taluppfattning-och-tals-anvandning/5",
+      "text": "Metoder för beräkningar med tal i bråk- och decimalform vid överslagsräkning, huvudräkning och skriftlig beräkning. Användning av digitala verktyg vid beräkningar."
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "m1",
+      "belief": "Multiplikation gör alltid ett tal större.",
+      "correction": "Multiplikation med ett tal mellan 0 och 1 ger en produkt närmare noll; för positiva tal blir den mindre, till exempel 8 · 0,5 = 4."
+    },
+    {
+      "id": "m2",
+      "belief": "0,4 · 0,3 = 1,2.",
+      "correction": "Produkten får lika många decimaler som faktorerna har tillsammans: 4 · 3 = 12 och två decimaler ger 0,12."
+    },
+    {
+      "id": "m3",
+      "belief": "Division gör alltid ett tal mindre.",
+      "correction": "Division med ett tal mellan 0 och 1 ger en större kvot: 2,5 / 0,5 = 5, eftersom 0,5 ryms fem gånger i 2,5."
+    },
+    {
+      "id": "m4",
+      "belief": "0,5 + 0,25 = 0,30, eftersom 5 + 25 = 30.",
+      "correction": "Siffror med samma värde ska läggas ihop: decimaltecknen står under varandra. 0,50 + 0,25 = 0,75."
+    }
+  ],
+  "stages": [
+    {
+      "kind": "intro",
+      "items": [
+        {
+          "kind": "text",
+          "body": "Priser, längder, vikter och temperaturer skrivs ofta som **decimaltal**. Här räknar du med decimaltal i alla fyra räknesätten och lär dig att kontrollera att svaret är rimligt."
+        }
+      ]
+    },
+    {
+      "kind": "explanation",
+      "items": [
+        {
+          "kind": "text",
+          "body": "**Addition och subtraktion.** Skriv talen så att decimaltecknen står under varandra. Fyll ut med nollor så att talen har lika många decimaler: 3,7 − 1,25 blir 3,70 − 1,25 = 2,45.\n\n**Multiplikation.** Räkna först som om talen vore heltal. Svaret får lika många decimaler som faktorerna har tillsammans. 0,4 · 0,3: 4 · 3 = 12, och två decimaler ger 0,12.\n\n**Division med ett decimaltal.** Multiplicera både täljaren och nämnaren med 10, 100 eller 1 000 tills nämnaren är ett heltal. Kvoten ändras inte. 4,8 / 0,06 = 480 / 6 = 80.\n\n**Kontroll.** Jämför svaret med ett enkelt överslag. För positiva tal gäller: multiplikation med ett tal mellan 0 och 1 ger en mindre produkt, och division med ett tal mellan 0 och 1 ger en större kvot."
+        },
+        {
+          "kind": "figure",
+          "description": "Fyra rutor i följd visar division med ett decimaltal: 4,8 / 0,06, sedan att båda talen multipliceras med 100, sedan heltalsdivisionen 480 / 6 och till sist svaret 80.",
+          "drawing": {
+            "kind": "steps",
+            "steps": [
+              "4,8 / 0,06",
+              "Multiplicera båda talen med 100",
+              "480 / 6",
+              "Svar: 80"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "kind": "example",
+      "items": [
+        {
+          "kind": "example",
+          "problem": "Beräkna 3,7 − 1,25.",
+          "steps": [
+            "Skriv 3,7 som 3,70 så att båda talen har två decimaler.",
+            "Ställ upp med decimaltecknen under varandra: 3,70 − 1,25.",
+            "3,70 − 1,25 = 2,45.",
+            "Kontroll: 2,45 + 1,25 = 3,70."
+          ],
+          "answer": "2,45"
+        },
+        {
+          "kind": "example",
+          "problem": "Beräkna 2,3 · 0,15.",
+          "steps": [
+            "Överslag: 2 · 0,15 = 0,3, så svaret bör vara lite större än 0,3.",
+            "Räkna som heltal: 23 · 15 = 345.",
+            "Faktorerna har 1 + 2 = 3 decimaler, så svaret är 0,345.",
+            "0,345 stämmer med överslaget."
+          ],
+          "answer": "0,345"
+        },
+        {
+          "kind": "example",
+          "problem": "Beräkna 4,8 / 0,06.",
+          "steps": [
+            "Nämnaren 0,06 blir ett heltal om den multipliceras med 100.",
+            "Multiplicera båda talen med 100: 480 / 6.",
+            "480 / 6 = 80.",
+            "Kontroll: 0,06 · 80 = 4,8."
+          ],
+          "answer": "80"
+        }
+      ]
+    },
+    {
+      "kind": "practice",
+      "items": [
+        {
+          "kind": "question",
+          "prompt": "Beräkna 12,5 + 0,75.",
+          "answer": {
+            "kind": "number",
+            "value": 13.25
+          },
+          "hints": [
+            "Skriv 12,5 som 12,50."
+          ],
+          "feedback": {
+            "correct": "12,50 + 0,75 = 13,25.",
+            "incorrect": "Ställ upp så att decimaltecknen står under varandra."
+          },
+          "misconceptions": [
+            "m4"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Beräkna 6 − 2,35.",
+          "answer": {
+            "kind": "number",
+            "value": 3.65
+          },
+          "hints": [
+            "Skriv 6 som 6,00."
+          ],
+          "feedback": {
+            "correct": "6,00 − 2,35 = 3,65.",
+            "incorrect": "Skriv 6 som 6,00 och subtrahera med decimaltecknen under varandra."
+          },
+          "misconceptions": [
+            "m4"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Beräkna 1,2 · 0,05.",
+          "answer": {
+            "kind": "number",
+            "value": 0.06
+          },
+          "hints": [
+            "Räkna 12 · 5 och räkna sedan decimalerna i faktorerna."
+          ],
+          "feedback": {
+            "correct": "12 · 5 = 60 och tre decimaler ger 0,060 = 0,06.",
+            "incorrect": "Faktorerna har tre decimaler tillsammans."
+          },
+          "misconceptions": [
+            "m2"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Vilket svar är rimligt för 8 · 0,5?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              "40",
+              "4",
+              "0,4",
+              "16"
+            ],
+            "correct": [
+              2
+            ]
+          },
+          "hints": [
+            "0,5 är en halv. Vad är hälften av 8?"
+          ],
+          "feedback": {
+            "correct": "8 · 0,5 = 4: att multiplicera med 0,5 är att ta hälften.",
+            "incorrect": "Multiplikation med ett tal mellan 0 och 1 ger en produkt närmare noll."
+          },
+          "misconceptions": [
+            "m1"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Beräkna 7,2 / 0,9.",
+          "answer": {
+            "kind": "number",
+            "value": 8
+          },
+          "hints": [
+            "Multiplicera båda talen med 10."
+          ],
+          "feedback": {
+            "correct": "7,2 / 0,9 = 72 / 9 = 8.",
+            "incorrect": "Gör nämnaren till ett heltal först: 72 / 9."
+          },
+          "misconceptions": [
+            "m3"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Beräkna 0,36 / 0,04.",
+          "answer": {
+            "kind": "number",
+            "value": 9
+          },
+          "hints": [
+            "Multiplicera båda talen med 100."
+          ],
+          "feedback": {
+            "correct": "0,36 / 0,04 = 36 / 4 = 9.",
+            "incorrect": "Multiplicera täljare och nämnare med 100: 36 / 4."
+          },
+          "misconceptions": [
+            "m3"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Ett kilo ost kostar 89,90 kr. Ungefär vad kostar 0,4 kg?",
+          "answer": {
+            "kind": "choice",
+            "options": [
+              "Ungefär 36 kr",
+              "Ungefär 360 kr",
+              "Ungefär 3,60 kr"
+            ],
+            "correct": [
+              1
+            ]
+          },
+          "hints": [
+            "Överslag: 90 · 0,4."
+          ],
+          "feedback": {
+            "correct": "90 · 0,4 = 36, så ungefär 36 kr (exakt 35,96 kr).",
+            "incorrect": "0,4 kg är mindre än ett kilo, så priset blir mindre än 89,90 kr."
+          },
+          "misconceptions": [
+            "m1"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "assessment",
+      "items": [
+        {
+          "kind": "question",
+          "prompt": "Beräkna 5,3 − 2,48.",
+          "answer": {
+            "kind": "number",
+            "value": 2.82
+          },
+          "criteria": [
+            "k1"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Termometern visade 12,6 grader på morgonen. På eftermiddagen var det 4,75 grader varmare. Hur varmt var det på eftermiddagen?",
+          "answer": {
+            "kind": "number",
+            "value": 17.35
+          },
+          "criteria": [
+            "k1"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Beräkna 0,6 · 0,07.",
+          "answer": {
+            "kind": "number",
+            "value": 0.042
+          },
+          "criteria": [
+            "k2"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Äpplen kostar 18,40 kr per kilo. Vad kostar 2,5 kg?",
+          "answer": {
+            "kind": "text",
+            "accepted": [
+              "46 kr",
+              "46",
+              "46,00 kr"
+            ]
+          },
+          "criteria": [
+            "k2"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Beräkna 3,6 / 0,12.",
+          "answer": {
+            "kind": "number",
+            "value": 30
+          },
+          "criteria": [
+            "k3"
+          ]
+        },
+        {
+          "kind": "question",
+          "prompt": "Ett band är 2,4 m långt. Hur många bitar som är 0,3 m långa kan man klippa?",
+          "answer": {
+            "kind": "number",
+            "value": 8
+          },
+          "criteria": [
+            "k3"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "items": [
+        {
+          "kind": "key_point",
+          "body": "Vid addition och subtraktion står decimaltecknen under varandra."
+        },
+        {
+          "kind": "key_point",
+          "body": "Vid multiplikation får svaret lika många decimaler som faktorerna har tillsammans."
+        },
+        {
+          "kind": "key_point",
+          "body": "Vid division med ett decimaltal multipliceras båda talen med 10, 100 eller 1 000 tills nämnaren är ett heltal."
+        },
+        {
+          "kind": "key_point",
+          "body": "Kontrollera svaret med ett enkelt överslag."
+        }
+      ]
+    }
+  ]
+}
