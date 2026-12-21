@@ -33,6 +33,12 @@ Learn with AI on every page, Swedish lessons for grades 4–6 and 7–9, figures
   book's own content. Drafts and protected books say so on the cover.
   Rebuilt textbooks live in `textbooks/`, outside Git. The format is in
   `docs/TEXTBOOK_FORMAT.md`, with an open example in `examples/textbooks/`.
+- Textbooks can show maths (fractions, powers, roots, degrees, a true minus
+  sign) with a small notation between `$` signs, and **bold** words.
+  Exercises can have sub-tasks `a)`, `b)`, … and a box of choices, and
+  figures can carry an image cut from the page. A page can carry its
+  original photo and a list of places still to check against it; a book can
+  be rebuilt from photos of its pages (`"kind": "photos"`).
 - **Learn with AI** on every lesson page (an early test of handing a unit to
   an AI assistant, not a finished stage): one button copies the lesson pack,
   ready to paste into any AI chat. The pack now keeps the AI inside the

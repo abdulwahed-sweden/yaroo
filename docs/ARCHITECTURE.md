@@ -56,9 +56,10 @@ runs the same `suggest_next` rules over a book's units.
 | `pack` | Lesson pack (Markdown prompt) | `unit` |
 | `export` | Offline HTML page (style and script embedded) | `unit`, `answer`, `phrases` |
 | `site` | Offline website: index, book pages, unit pages | `export`, `book`, `phrases`, `unit` |
-| `textbook` | `Textbook` (rebuilt from its source, page by page), blocks, additions, checks | `unit` |
+| `textbook` | `Textbook` (rebuilt from its source, page by page), blocks, additions, checks | `unit`, `notation` |
 | `reconstruct` | A draft textbook from a PDF, through Poppler's `pdftotext` (and `pdfinfo` for the title, if there) | `textbook` |
-| `aibook` | The AI Book: offline reader (HTML + `aibook/reader.css`, `reader.js`), Markdown | `textbook`, `export`, `phrases`, `unit` |
+| `aibook` | The AI Book: offline reader (HTML + `aibook/reader.css`, `reader.js`; pictures embedded), Markdown | `textbook`, `notation`, `export`, `phrases`, `unit` |
+| `notation` | Maths (`$\frac{a}{b}$`, powers, roots, degrees) and bold in textbook text: checks, HTML, plain text | `export` |
 | `tutor` | AI tutor conversation, `Endpoint` (OpenAI-compatible client), `TutorNote` | `pack`, `phrases`, `progress`, `unit`, `voice` |
 | `voice` | `Speaker`, `Listener`, `Narrator`, spoken-answer confirmation | `phrases` |
 | `curriculum` | Official curricula: model, Skolverket import, reference checks, coverage | `unit` |

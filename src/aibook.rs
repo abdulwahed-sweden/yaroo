@@ -16,8 +16,9 @@ use std::path::Path;
 use anyhow::{Context, Result};
 
 use crate::export::{attr, text};
+use crate::notation;
 use crate::phrases::{Phrases, fill};
-use crate::textbook::{Block, Rights, Status, Textbook};
+use crate::textbook::{Block, Picture, Rights, SourceKind, Status, Textbook};
 use crate::unit::Library;
 
 const STYLE: &str = include_str!("aibook/reader.css");
@@ -25,8 +26,22 @@ const SCRIPT: &str = include_str!("aibook/reader.js");
 
 /// Writes the AI Book into a folder: `index.html` (the reader), `book.md`,
 /// `book.json`, and an offline page for every added unit in `units/`.
+/// Pictures are read from the book's own folder and put inside the reader.
 /// Returns the number of files written.
-pub fn write(book: &Textbook, library: &Library, folder: &Path) -> Result<usize> {
+pub fn write(
+    book: &Textbook,
+    library: &Library,
+    book_folder: &Path,
+    folder: &Path,
+) -> Result<usize> {
+    let missing = book.missing_images(book_folder);
+    if !missing.is_empty() {
+        anyhow::bail!(
+            "picture file(s) missing in {}: {}",
+            book_folder.display(),
+            missing.join(", ")
+        );
+    }
     fs::create_dir_all(folder).with_context(|| format!("cannot create {}", folder.display()))?;
     let mut written = 0;
     let mut put = |name: &str, content: String| -> Result<()> {
@@ -38,7 +53,7 @@ pub fn write(book: &Textbook, library: &Library, folder: &Path) -> Result<usize>
         written += 1;
         Ok(())
     };
-    put("index.html", reader(book, library))?;
+    put("index.html", reader(book, library, Some(book_folder)))?;
     put("book.md", markdown(book, library))?;
     let mut json = serde_json::to_string_pretty(book)?;
     json.push('\n');
@@ -59,15 +74,64 @@ pub fn write(book: &Textbook, library: &Library, folder: &Path) -> Result<usize>
     Ok(written)
 }
 
-/// The reader: one offline HTML page with the whole book.
-pub fn reader(book: &Textbook, library: &Library) -> String {
+/// The reader: one offline HTML page with the whole book. Pictures are read
+/// from `folder` (the book's folder) and put inside the page; without a
+/// folder, only their descriptions are shown.
+pub fn reader(book: &Textbook, library: &Library, folder: Option<&Path>) -> String {
     let mut html = String::new();
     // Writing to a String cannot fail.
-    let _ = write_reader(book, library, &mut html);
+    let _ = write_reader(book, library, Images { folder }, &mut html);
     html
 }
 
-fn write_reader(book: &Textbook, library: &Library, html: &mut String) -> std::fmt::Result {
+/// Reads picture files and turns them into `data:` addresses.
+#[derive(Clone, Copy)]
+struct Images<'a> {
+    folder: Option<&'a Path>,
+}
+
+impl Images<'_> {
+    fn data(&self, path: &str) -> Option<String> {
+        let bytes = fs::read(self.folder?.join(path)).ok()?;
+        let lower = path.to_ascii_lowercase();
+        let mime = if lower.ends_with(".png") {
+            "image/png"
+        } else if lower.ends_with(".webp") {
+            "image/webp"
+        } else {
+            "image/jpeg"
+        };
+        Some(format!("data:{mime};base64,{}", base64(&bytes)))
+    }
+}
+
+fn base64(bytes: &[u8]) -> String {
+    const ABC: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
+    for chunk in bytes.chunks(3) {
+        let b = [
+            chunk[0],
+            *chunk.get(1).unwrap_or(&0),
+            *chunk.get(2).unwrap_or(&0),
+        ];
+        let n = (u32::from(b[0]) << 16) | (u32::from(b[1]) << 8) | u32::from(b[2]);
+        for i in 0..4 {
+            if i <= chunk.len() {
+                out.push(ABC[(n >> (18 - 6 * i) & 63) as usize] as char);
+            } else {
+                out.push('=');
+            }
+        }
+    }
+    out
+}
+
+fn write_reader(
+    book: &Textbook,
+    library: &Library,
+    images: Images,
+    html: &mut String,
+) -> std::fmt::Result {
     let say = Phrases::for_language(&book.language);
     let dir = if book.is_right_to_left() {
         "rtl"
@@ -140,11 +204,22 @@ fn write_reader(book: &Textbook, library: &Library, html: &mut String) -> std::f
             folio.push_str(&fill(say.printed_page, &[printed]));
         }
         writeln!(html, "<p class=\"folio\">{}</p>", text(&folio))?;
+        if !page.to_check.is_empty() {
+            writeln!(
+                html,
+                "<aside class=\"to-check\"><strong>{}</strong><ul>",
+                text(say.to_check)
+            )?;
+            for note in &page.to_check {
+                writeln!(html, "<li>{}</li>", notation::html(note))?;
+            }
+            writeln!(html, "</ul></aside>")?;
+        }
         if page.blocks.is_empty() {
             writeln!(html, "<p class=\"missing\">{}</p>", text(say.not_rebuilt))?;
         }
         for block in &page.blocks {
-            write_block(block, say, html)?;
+            write_block(block, say, images, html)?;
         }
         for addition in book.additions_at(page.number) {
             let title = library
@@ -157,6 +232,14 @@ fn write_reader(book: &Textbook, library: &Library, html: &mut String) -> std::f
                 text(say.practise_with),
                 attr(&addition.unit),
                 text(title)
+            )?;
+        }
+        if let Some(src) = page.image.as_deref().and_then(|p| images.data(p)) {
+            writeln!(
+                html,
+                "<details class=\"original\"><summary>{}</summary><img src=\"{src}\" alt=\"{}\" loading=\"lazy\"></details>",
+                text(say.original_page),
+                attr(&fill(say.page, &[&page.number]))
             )?;
         }
         writeln!(html, "</section>")?;
@@ -193,6 +276,14 @@ fn write_reader(book: &Textbook, library: &Library, html: &mut String) -> std::f
     writeln!(html, "<script>{SCRIPT}</script>\n</body>\n</html>")
 }
 
+/// "Rebuilt from book.pdf (120 pages)." or "… from photos …".
+fn source_line(book: &Textbook, say: &Phrases) -> String {
+    match book.source.kind {
+        SourceKind::Pdf => fill(say.from_source, &[&book.source.file, &book.source.pages]),
+        SourceKind::Photos => fill(say.from_photos, &[&book.source.pages]),
+    }
+}
+
 fn write_cover(book: &Textbook, say: &Phrases, html: &mut String) -> std::fmt::Result {
     writeln!(html, "<header class=\"cover\">")?;
     writeln!(
@@ -214,10 +305,7 @@ fn write_cover(book: &Textbook, say: &Phrases, html: &mut String) -> std::fmt::R
     writeln!(
         html,
         "<p class=\"source\">{}</p>",
-        text(&fill(
-            say.from_source,
-            &[&book.source.file, &book.source.pages]
-        ))
+        text(&source_line(book, say))
     )?;
     if book.status == Status::Draft {
         writeln!(html, "<p class=\"notice\">{}</p>", text(say.draft_notice))?;
@@ -266,46 +354,106 @@ fn write_contents(book: &Textbook, say: &Phrases, html: &mut String) -> std::fmt
     writeln!(html, "</ol></nav>")
 }
 
-fn write_block(block: &Block, say: &Phrases, html: &mut String) -> std::fmt::Result {
+fn write_picture(
+    picture: &Picture,
+    say: &Phrases,
+    images: Images,
+    html: &mut String,
+) -> std::fmt::Result {
+    match picture.image.as_deref().and_then(|p| images.data(p)) {
+        Some(src) => writeln!(
+            html,
+            "<figure class=\"figure\"><img src=\"{src}\" alt=\"{}\"><figcaption>{}</figcaption></figure>",
+            attr(&notation::plain(&picture.description)),
+            notation::html(&picture.description)
+        ),
+        None => writeln!(
+            html,
+            "<figure class=\"figure\"><figcaption><strong>{}:</strong> {}</figcaption></figure>",
+            text(say.figure),
+            notation::html(&picture.description)
+        ),
+    }
+}
+
+fn write_block(
+    block: &Block,
+    say: &Phrases,
+    images: Images,
+    html: &mut String,
+) -> std::fmt::Result {
+    let t = notation::html;
     match block {
-        Block::Heading { level, text: t } => {
+        Block::Heading { level, text: x } => {
             let h = (*level).clamp(1, 3) + 1;
-            writeln!(html, "<h{h}>{}</h{h}>", text(t))
+            writeln!(html, "<h{h}>{}</h{h}>", t(x))
         }
-        Block::Paragraph { text: t } => writeln!(html, "<p>{}</p>", text(t)),
+        Block::Paragraph { text: x } => writeln!(html, "<p>{}</p>", t(x)),
         Block::List { items, ordered } => {
             let tag = if *ordered { "ol" } else { "ul" };
             writeln!(html, "<{tag}>")?;
             for item in items {
-                writeln!(html, "<li>{}</li>", text(item))?;
+                writeln!(html, "<li>{}</li>", t(item))?;
             }
             writeln!(html, "</{tag}>")
         }
-        Block::Exercise { label, text: t } => writeln!(
-            html,
-            "<div class=\"exercise\"><span class=\"label\">{}</span><p>{}</p></div>",
-            label.as_deref().map(text).unwrap_or_default(),
-            text(t)
-        ),
-        Block::Figure { description } => writeln!(
-            html,
-            "<figure class=\"figure\"><figcaption><strong>{}:</strong> {}</figcaption></figure>",
-            text(say.figure),
-            text(description)
-        ),
+        Block::Exercise {
+            label,
+            text: x,
+            figure,
+            choices,
+            parts,
+        } => {
+            writeln!(
+                html,
+                "<div class=\"exercise\"><span class=\"label\">{}</span><div class=\"task\">",
+                label.as_deref().map(text).unwrap_or_default()
+            )?;
+            if !x.is_empty() {
+                writeln!(html, "<p>{}</p>", t(x))?;
+            }
+            if let Some(picture) = figure {
+                write_picture(picture, say, images, html)?;
+            }
+            if !choices.is_empty() {
+                writeln!(html, "<div class=\"choices\">")?;
+                for choice in choices {
+                    writeln!(html, "<span>{}</span>", t(choice))?;
+                }
+                writeln!(html, "</div>")?;
+            }
+            if !parts.is_empty() {
+                writeln!(html, "<ol class=\"parts\">")?;
+                for part in parts {
+                    write!(
+                        html,
+                        "<li><span class=\"part-label\">{})</span> {}",
+                        text(&part.label),
+                        t(&part.text)
+                    )?;
+                    if let Some(picture) = &part.figure {
+                        write_picture(picture, say, images, html)?;
+                    }
+                    writeln!(html, "</li>")?;
+                }
+                writeln!(html, "</ol>")?;
+            }
+            writeln!(html, "</div></div>")
+        }
+        Block::Figure(picture) => write_picture(picture, say, images, html),
         Block::Table { rows } => {
             writeln!(html, "<div class=\"table\"><table>")?;
             for row in rows {
                 write!(html, "<tr>")?;
                 for cell in row {
-                    write!(html, "<td>{}</td>", text(cell))?;
+                    write!(html, "<td>{}</td>", t(cell))?;
                 }
                 writeln!(html, "</tr>")?;
             }
             writeln!(html, "</table></div>")
         }
-        Block::Note { text: t } => writeln!(html, "<aside class=\"note\">{}</aside>", text(t)),
-        Block::Footnote { text: t } => writeln!(html, "<p class=\"footnote\">{}</p>", text(t)),
+        Block::Note { text: x } => writeln!(html, "<aside class=\"note\">{}</aside>", t(x)),
+        Block::Footnote { text: x } => writeln!(html, "<p class=\"footnote\">{}</p>", t(x)),
         Block::Blank => writeln!(html, "<p class=\"missing\">{}</p>", text(say.blank_page)),
     }
 }
@@ -326,11 +474,7 @@ fn write_markdown(book: &Textbook, library: &Library, md: &mut String) -> std::f
     for line in &book.source.credit {
         writeln!(md, "{line}  ")?;
     }
-    writeln!(
-        md,
-        "{}\n",
-        fill(say.from_source, &[&book.source.file, &book.source.pages])
-    )?;
+    writeln!(md, "{}\n", source_line(book, say))?;
     if book.status == Status::Draft {
         writeln!(md, "*{}*\n", say.draft_notice)?;
     }
@@ -362,11 +506,36 @@ fn write_markdown(book: &Textbook, library: &Library, md: &mut String) -> std::f
                     }
                     writeln!(md)?;
                 }
-                Block::Exercise { label, text } => match label {
-                    Some(label) => writeln!(md, "**{label}** {text}\n")?,
-                    None => writeln!(md, "{text}\n")?,
-                },
-                Block::Figure { description } => writeln!(md, "*{}:* {description}\n", say.figure)?,
+                Block::Exercise {
+                    label,
+                    text,
+                    figure,
+                    choices,
+                    parts,
+                } => {
+                    match label {
+                        Some(label) => writeln!(md, "**{label}** {text}\n")?,
+                        None => writeln!(md, "{text}\n")?,
+                    }
+                    if let Some(picture) = figure {
+                        writeln!(md, "*{}:* {}\n", say.figure, picture.description)?;
+                    }
+                    if !choices.is_empty() {
+                        writeln!(md, "[ {} ]\n", choices.join(" | "))?;
+                    }
+                    for part in parts {
+                        writeln!(md, "- {}) {}", part.label, part.text)?;
+                        if let Some(picture) = &part.figure {
+                            writeln!(md, "  *{}:* {}", say.figure, picture.description)?;
+                        }
+                    }
+                    if !parts.is_empty() {
+                        writeln!(md)?;
+                    }
+                }
+                Block::Figure(picture) => {
+                    writeln!(md, "*{}:* {}\n", say.figure, picture.description)?
+                }
                 Block::Table { rows } => {
                     for (n, row) in rows.iter().enumerate() {
                         writeln!(md, "| {} |", row.join(" | "))?;

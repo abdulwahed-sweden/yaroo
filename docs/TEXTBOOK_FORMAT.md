@@ -16,6 +16,11 @@ come from Zadi, an earlier project that rebuilt university books:
   source.
 - **Additions are apart.** What Yaroo adds (learning units) lives in
   `additions`, never inside the pages, and is shown as "Added by Yaroo".
+- **The page image is the reference.** Machine text (`pdftotext`, OCR) only
+  helps. A person reads every page against the page itself, above all maths,
+  fractions, symbols, drawings, tables and exercise and page numbers.
+- **Nothing unreadable is filled in.** What a person cannot read with
+  certainty goes in the page's `to_check` list, not into the text.
 - **Protected content stays private.** Rebuilt school textbooks go in the
   `textbooks/` folder, which Git ignores. Only books with `"rights": "open"`
   may be shared.
@@ -60,9 +65,9 @@ is in `examples/textbooks/exempelbok/`.
 | `subject`, `language`, `level` | As in units (`math`, `sv`, `4-6`). |
 | `status` | `draft` or `reviewed`. `reviewed` needs every page `checked`. |
 | `rights` | `private` (protected: never published) or `open` (may be shared). |
-| `source` | The source's file name (no folder), number of pages, SHA-256, and `credit`: author, publisher, edition and year exactly as printed. Never guess them. |
+| `source` | `kind`: `pdf` (the default) or `photos` (photos of the printed pages, in a folder named by `file`). The source's file name (no folder), number of pages, SHA-256, and `credit`: author, publisher, edition and year exactly as printed. Never guess them. |
 | `outline` | The book's own table of contents: `title`, `page` (source page), `level` 1–3. Optional. |
-| `pages` | Every source page in order: `number`, optional `printed` (the number printed on the page), `checked` (a person compared it with the source), `blocks`. |
+| `pages` | Every source page in order: `number`, optional `printed` (the number printed on the page), `checked` (a person compared it with the source), `image` (a photo or picture of the page, relative to the book's folder, shown as "Original page"), `to_check` (places a person must still compare with the original, shown in the reader), `blocks`. |
 | `additions` | Learning units placed next to a page: `page`, `unit`. The unit must exist and be in the book's language. |
 
 ## Blocks
@@ -72,22 +77,41 @@ is in `examples/textbooks/exempelbok/`.
 | `heading` | `level` (1–3), `text` | Chapter, section and sub-section titles |
 | `paragraph` | `text` | Running text |
 | `list` | `items`, `ordered` | Bullet or numbered lists |
-| `exercise` | `label`, `text` | A task from the book, with its own number ("3", "4b") |
-| `figure` | `description` | A picture, described in words |
+| `exercise` | `label`, `text`, `figure`, `box`, `parts` | A task from the book, with its own number ("3"). `box` is the row of choices printed in a box; `parts` are the sub-tasks `a`, `b`, … each with `label`, `text` and an optional `figure` |
+| `figure` | `description`, `image` | A picture: always described in words, and optionally its image cut from the page |
 | `table` | `rows` | A table; the first row is the header |
 | `note` | `text` | A box, fact or tip printed in the book |
 | `footnote` | `text` | A footnote |
 | `blank` | — | A page that is empty in the source (alone on its page) |
 
-Text is plain text: no HTML, no Markdown. The reader escapes it.
+Text is plain text: no HTML. The reader escapes it. Two marks are allowed:
+
+- `**words**` for words printed in **bold**.
+- Maths between `$` signs, in a small fixed notation:
+
+| Write | Shows |
+| :-- | :-- |
+| `$\frac{19,2}{8}$` | a fraction, 19,2 over 8 |
+| `$3^2$`, `$10^{6}$` | powers |
+| `$\sqrt{81}$` | a square root |
+| `$2,5 \cdot 8$`, `$3 \times 4$` | multiplication |
+| `$65^\circ$` | degrees |
+| `$\pi$`, `$\approx$` | π, ≈ |
+| `$-8$` | a true minus sign (−) |
+
+`\$` writes a dollar sign. `yaroo textbook check` reports any other command
+and any `$` or `**` that is never closed. Pictures (`image`) are paths inside
+the book's folder; the reader embeds them, so it still works offline.
 
 ## Work flow
 
-1. **Import** the PDF: `yaroo textbook import book.pdf --id … --subject …
+1. **Import** the PDF, or for a book you only have on paper, photograph the
+   pages, put the photos in the book's folder and write `book.json` by hand
+   with `"source": {"kind": "photos", …}`. To import a PDF: `yaroo textbook import book.pdf --id … --subject …
    --language …`. Yaroo writes a draft and never overwrites one that exists.
 2. **Review** page by page against the PDF: fix the text, mark headings,
    exercises, notes, tables and figures, set `printed`, add the `outline`
    and `credit`, mark empty pages `blank`, and set `"checked": true`.
 3. **Check**: `yaroo textbook check <id> --source book.pdf`.
 4. When every page is checked, set `"status": "reviewed"`.
-5. **Build** the AI Book: `yaroo textbook build <id>`.
+5. **Build** the AI Book (pictures that are missing stop the build): `yaroo textbook build <id>`.

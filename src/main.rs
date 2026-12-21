@@ -1422,9 +1422,24 @@ fn textbook_command(cli: &Cli, command: TextbookCommand) -> Result<ExitCode> {
             );
         }
         TextbookCommand::Check { id, source } => {
-            let (_, book) = textbook::find(&cli.textbooks, &id)?;
+            let (path, book) = textbook::find(&cli.textbooks, &id)?;
             let library = Library::load(&cli.units)?;
             let mut problems = book.check(Some(&library));
+            for image in book.missing_images(path.parent().unwrap_or(Path::new("."))) {
+                problems.push(textbook::Problem {
+                    error: true,
+                    message: format!("picture `{image}` is not in the book's folder"),
+                });
+            }
+            let to_check: usize = book.pages.iter().map(|p| p.to_check.len()).sum();
+            if to_check > 0 {
+                problems.push(textbook::Problem {
+                    error: false,
+                    message: format!(
+                        "{to_check} place(s) still marked to check against the original"
+                    ),
+                });
+            }
             if let Some(source) = source {
                 let sha = reconstruct::file_sha256(&source)?;
                 match &book.source.sha256 {
@@ -1479,7 +1494,8 @@ fn textbook_command(cli: &Cli, command: TextbookCommand) -> Result<ExitCode> {
                 path.parent()
                     .map_or_else(|| PathBuf::from("aibook"), |p| p.join("aibook"))
             });
-            let written = aibook::write(&book, &library, &folder)?;
+            let book_folder = path.parent().unwrap_or(Path::new("."));
+            let written = aibook::write(&book, &library, book_folder, &folder)?;
             println!(
                 "Wrote {written} file(s) to {}. Open {} in any browser; it works offline. \
                  Print it, or choose \"Save as PDF\", for a new PDF.",

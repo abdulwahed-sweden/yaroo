@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use yaroo::aibook;
-use yaroo::textbook::{Block, Rights, Status, Textbook};
+use yaroo::textbook::{Block, Part, Picture, Rights, Status, Textbook};
 use yaroo::unit::Library;
 
 fn root() -> &'static Path {
@@ -107,25 +107,14 @@ fn the_reviewed_example_is_complete_and_checked() {
 fn the_reader_keeps_every_word_of_the_book_and_marks_additions() {
     let book = example();
     let library = library();
-    let html = aibook::reader(&book, &library);
+    let html = aibook::reader(&book, &library, None);
     let md = aibook::markdown(&book, &library);
     for page in &book.pages {
         assert!(html.contains(&format!("id=\"p-{}\"", page.number)));
         for block in &page.blocks {
-            let words: Vec<String> = match block {
-                Block::Heading { text, .. }
-                | Block::Paragraph { text }
-                | Block::Note { text }
-                | Block::Footnote { text }
-                | Block::Exercise { text, .. } => vec![text.clone()],
-                Block::Figure { description } => vec![description.clone()],
-                Block::List { items, .. } => items.clone(),
-                Block::Table { rows } => rows.concat(),
-                Block::Blank => vec![],
-            };
-            for w in words {
-                assert!(html.contains(&w), "the reader lost: {w}");
-                assert!(md.contains(&w), "the Markdown lost: {w}");
+            for w in yaroo::textbook::block_texts(block) {
+                assert!(html.contains(w), "the reader lost: {w}");
+                assert!(md.contains(w), "the Markdown lost: {w}");
             }
         }
     }
@@ -183,11 +172,68 @@ fn drafts_private_books_and_right_to_left_say_so() {
     book.pages[3].blocks.push(Block::Paragraph {
         text: "<script>alert(1)</script>".into(),
     });
-    let html = aibook::reader(&book, &library());
+    let html = aibook::reader(&book, &library(), None);
     assert!(html.contains("dir=\"rtl\""));
     assert!(html.contains("مسودة"));
     assert!(html.contains("محتوى محمي"));
     assert!(html.contains("noindex"));
     assert!(html.contains("لم يُعَد بناء هذه الصفحة بعد"));
     assert!(html.contains("&lt;script&gt;alert(1)&lt;/script&gt;"));
+}
+
+#[test]
+fn math_parts_boxes_and_pictures_are_drawn_like_the_page() {
+    let folder = tempfile::tempdir().unwrap();
+    std::fs::create_dir_all(folder.path().join("figures")).unwrap();
+    // A tiny PNG is enough: the reader only has to carry it.
+    std::fs::write(folder.path().join("figures/f.png"), [137, 80, 78, 71]).unwrap();
+    let mut book = example();
+    book.pages[3].to_check = vec!["Siffran i $\\frac{1}{2}$".into()];
+    book.pages[3].blocks.push(Block::Exercise {
+        label: Some("4".into()),
+        text: "Beräkna".into(),
+        figure: Some(Picture {
+            description: "En tallinje med pilarna A, B och C".into(),
+            image: Some("figures/f.png".into()),
+        }),
+        choices: vec!["$0,94 \\cdot 200$".into(), "$-8$".into()],
+        parts: vec![
+            Part {
+                label: "d".into(),
+                text: "$\\frac{19,2}{8}$".into(),
+                figure: None,
+            },
+            Part {
+                label: "e".into(),
+                text: "$\\sqrt{81}$ och $10^6$".into(),
+                figure: None,
+            },
+        ],
+    });
+    assert!(
+        book.check(None).iter().all(|p| !p.error),
+        "{:?}",
+        book.check(None)
+    );
+    let html = aibook::reader(&book, &library(), Some(folder.path()));
+    assert!(html.contains("<span class=\"top\">19,2</span><span class=\"bottom\">8</span>"));
+    assert!(html.contains("<sup>6</sup>"));
+    assert!(html.contains("<span class=\"radicand\">81</span>"));
+    assert!(html.contains("<div class=\"choices\">"));
+    assert!(html.contains("0,94 · 200"));
+    assert!(html.contains("−8"), "a real minus sign");
+    assert!(html.contains("<span class=\"part-label\">d)</span>"));
+    assert!(html.contains("src=\"data:image/png;base64,iVBORw==\""));
+    assert!(html.contains("Att kontrollera mot originalet"));
+    let md = aibook::markdown(&book, &library());
+    assert!(
+        md.contains("- d) $\\frac{19,2}{8}$"),
+        "Markdown keeps the math notation"
+    );
+    assert!(md.contains("[ $0,94 \\cdot 200$ | $-8$ ]"));
+    // A missing picture stops the build.
+    let out = folder.path().join("out");
+    book.pages[3].image = Some("photos/saknas.jpg".into());
+    let err = aibook::write(&book, &library(), folder.path(), &out).unwrap_err();
+    assert!(err.to_string().contains("photos/saknas.jpg"), "{err}");
 }

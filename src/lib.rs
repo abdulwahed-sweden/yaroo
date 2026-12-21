@@ -19,6 +19,7 @@
 //! | [`figure`] | Figures in lessons: number lines, fraction bars, steps, circuits |
 //! | [`export`] | Offline single-file HTML pages |
 //! | [`site`] | The whole library as an offline HTML site |
+//! | [`notation`] | Math in a textbook's text: fractions, powers, roots |
 //! | [`textbook`] | Textbooks rebuilt from their source, page by page, and their checks |
 //! | [`reconstruct`] | A first draft of a textbook from its PDF |
 //! | [`aibook`] | The AI Book: the reader, Markdown and JSON of a rebuilt textbook |
@@ -38,6 +39,7 @@ pub mod edition;
 pub mod export;
 pub mod figure;
 pub mod lesson;
+pub mod notation;
 pub mod pack;
 pub mod phrases;
 pub mod progress;

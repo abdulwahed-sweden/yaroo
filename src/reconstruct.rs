@@ -20,7 +20,7 @@ use std::process::Command;
 use anyhow::{Context, Result, bail};
 use sha2::{Digest, Sha256};
 
-use crate::textbook::{Block, Page, Rights, Source, Status, Textbook};
+use crate::textbook::{Block, Page, Rights, Source, SourceKind, Status, Textbook};
 
 /// What the person importing tells Yaroo about the book.
 #[derive(Debug, Clone)]
@@ -92,6 +92,7 @@ pub fn draft(
         status: Status::Draft,
         rights: Rights::Private,
         source: Source {
+            kind: SourceKind::Pdf,
             file,
             pages,
             sha256: Some(sha256),
@@ -105,6 +106,8 @@ pub fn draft(
                 number: n as u32 + 1,
                 printed: None,
                 checked: false,
+                image: None,
+                to_check: vec![],
                 blocks: blocks(t),
             })
             .collect(),

@@ -73,10 +73,23 @@ pub enum Rights {
     Open,
 }
 
+/// What the source is.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SourceKind {
+    /// A PDF file: page numbers are the PDF's pages.
+    #[default]
+    Pdf,
+    /// Photos of the printed book: page numbers are the photos, in book order.
+    Photos,
+}
+
 /// Where the book comes from.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Source {
-    /// The source's file name, without its folder.
+    #[serde(default, skip_serializing_if = "is_pdf")]
+    pub kind: SourceKind,
+    /// The source's file or folder name, without the folders above it.
     pub file: String,
     /// The number of pages in the source.
     pub pages: u32,
@@ -103,6 +116,10 @@ fn one() -> u8 {
     1
 }
 
+fn is_pdf(kind: &SourceKind) -> bool {
+    *kind == SourceKind::Pdf
+}
+
 /// One page of the source.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Page {
@@ -114,7 +131,34 @@ pub struct Page {
     /// True once a person has compared this page with the source.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub checked: bool,
+    /// A picture of the original page (a file in the book's folder), shown
+    /// next to the rebuilt page so anyone can compare them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub image: Option<String>,
+    /// Places the reviewer must still compare with the original. Not part of
+    /// the book: shown apart, and removed once settled.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub to_check: Vec<String>,
     pub blocks: Vec<Block>,
+}
+
+/// A picture from the book: always described in words, and optionally cut
+/// out of the original page (a file in the book's folder).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Picture {
+    pub description: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub image: Option<String>,
+}
+
+/// One part of an exercise: "a) 15,3 + 4,25".
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Part {
+    pub label: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub text: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub figure: Option<Picture>,
 }
 
 /// A piece of a page's content.
@@ -134,16 +178,22 @@ pub enum Block {
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         ordered: bool,
     },
-    /// A task from the book, with its own label ("3", "4b").
+    /// A task from the book, with its own number ("3"): its text, a picture,
+    /// a framed box of numbers or answers to use, and its parts a), b), ….
     Exercise {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         label: Option<String>,
+        #[serde(default, skip_serializing_if = "String::is_empty")]
         text: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        figure: Option<Picture>,
+        #[serde(rename = "box", default, skip_serializing_if = "Vec::is_empty")]
+        choices: Vec<String>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        parts: Vec<Part>,
     },
-    /// A picture in the book, described in words.
-    Figure {
-        description: String,
-    },
+    /// A picture in the book.
+    Figure(Picture),
     Table {
         rows: Vec<Vec<String>>,
     },
@@ -209,6 +259,29 @@ impl Textbook {
         self.additions.iter().filter(move |a| a.page == page)
     }
 
+    /// The picture files a page uses: its own photo and its figures.
+    pub fn images_of<'a>(&'a self, page: &'a Page) -> Vec<&'a str> {
+        let mut out: Vec<&str> = page.image.iter().map(String::as_str).collect();
+        for block in &page.blocks {
+            out.extend(
+                block_pictures(block)
+                    .iter()
+                    .filter_map(|p| p.image.as_deref()),
+            );
+        }
+        out
+    }
+
+    /// Picture files that are missing from the book's folder.
+    pub fn missing_images(&self, folder: &Path) -> Vec<String> {
+        self.pages
+            .iter()
+            .flat_map(|page| self.images_of(page))
+            .filter(|image| safe_path(image) && !folder.join(image).is_file())
+            .map(str::to_owned)
+            .collect()
+    }
+
     pub fn is_right_to_left(&self) -> bool {
         crate::unit::is_right_to_left_language(&self.language)
     }
@@ -261,6 +334,29 @@ impl Textbook {
         for page in &self.pages {
             for problem in block_problems(&page.blocks) {
                 error(format!("page {}: {problem}", page.number));
+            }
+            for block in &page.blocks {
+                for text in block_texts(block) {
+                    if let Some(problem) = crate::notation::problem(text) {
+                        error(format!("page {}: {problem}", page.number));
+                    }
+                }
+                for picture in block_pictures(block) {
+                    if picture.description.trim().is_empty() {
+                        error(format!(
+                            "page {}: a picture needs a description in words",
+                            page.number
+                        ));
+                    }
+                }
+            }
+            for image in self.images_of(page) {
+                if !safe_path(image) {
+                    error(format!(
+                        "page {}: picture `{image}` must be a file inside the book's folder",
+                        page.number
+                    ));
+                }
             }
         }
         let numbers: HashSet<u32> = self.pages.iter().map(|p| p.number).collect();
@@ -334,19 +430,35 @@ fn block_problems(blocks: &[Block]) -> Vec<String> {
                     out.push("a heading is empty".into());
                 }
             }
-            Block::Paragraph { text }
-            | Block::Note { text }
-            | Block::Footnote { text }
-            | Block::Exercise { text, .. } => {
+            Block::Paragraph { text } | Block::Note { text } | Block::Footnote { text } => {
                 if text.trim().is_empty() {
                     out.push("a text block is empty".into());
                 }
             }
-            Block::Figure { description } => {
-                if description.trim().is_empty() {
-                    out.push("a figure needs a description in words".into());
+            Block::Exercise {
+                label,
+                text,
+                figure,
+                parts,
+                ..
+            } => {
+                let name = label.as_deref().unwrap_or("without a number");
+                if text.trim().is_empty() && parts.is_empty() && figure.is_none() {
+                    out.push(format!("exercise {name} is empty"));
+                }
+                for part in parts {
+                    if part.label.trim().is_empty() {
+                        out.push(format!("exercise {name}: a part has no label"));
+                    }
+                    if part.text.trim().is_empty() && part.figure.is_none() {
+                        out.push(format!(
+                            "exercise {name}, part {}: needs a text or a figure",
+                            part.label
+                        ));
+                    }
                 }
             }
+            Block::Figure(_) => {}
             Block::List { items, .. } => {
                 if items.is_empty() || items.iter().any(|i| i.trim().is_empty()) {
                     out.push("a list is empty or has an empty item".into());
@@ -365,6 +477,57 @@ fn block_problems(blocks: &[Block]) -> Vec<String> {
         }
     }
     out
+}
+
+/// Every text of a block, for checks, search and tests.
+pub fn block_texts(block: &Block) -> Vec<&str> {
+    match block {
+        Block::Heading { text, .. }
+        | Block::Paragraph { text }
+        | Block::Note { text }
+        | Block::Footnote { text } => vec![text],
+        Block::List { items, .. } => items.iter().map(String::as_str).collect(),
+        Block::Table { rows } => rows.iter().flatten().map(String::as_str).collect(),
+        Block::Figure(picture) => vec![&picture.description],
+        Block::Exercise {
+            text,
+            figure,
+            choices,
+            parts,
+            ..
+        } => {
+            let mut out = vec![text.as_str()];
+            out.extend(figure.iter().map(|f| f.description.as_str()));
+            out.extend(choices.iter().map(String::as_str));
+            for part in parts {
+                out.push(&part.text);
+                out.extend(part.figure.iter().map(|f| f.description.as_str()));
+            }
+            out
+        }
+        Block::Blank => vec![],
+    }
+}
+
+/// Every picture of a block.
+pub fn block_pictures(block: &Block) -> Vec<&Picture> {
+    match block {
+        Block::Figure(picture) => vec![picture],
+        Block::Exercise { figure, parts, .. } => figure
+            .iter()
+            .chain(parts.iter().filter_map(|p| p.figure.as_ref()))
+            .collect(),
+        _ => vec![],
+    }
+}
+
+/// True for a picture path inside the book's folder: relative, with no `..`.
+fn safe_path(path: &str) -> bool {
+    let p = Path::new(path);
+    !path.is_empty()
+        && p.is_relative()
+        && p.components()
+            .all(|c| matches!(c, std::path::Component::Normal(_)))
 }
 
 fn valid_id(id: &str) -> bool {
@@ -427,6 +590,7 @@ mod tests {
             status: Status::Draft,
             rights: Rights::Private,
             source: Source {
+                kind: SourceKind::Pdf,
                 file: "math-5.pdf".into(),
                 pages: 2,
                 sha256: None,
@@ -442,12 +606,16 @@ mod tests {
                     number: 1,
                     printed: None,
                     checked: false,
+                    image: None,
+                    to_check: vec![],
                     blocks: vec![Block::Blank],
                 },
                 Page {
                     number: 2,
                     printed: Some("1".into()),
                     checked: false,
+                    image: None,
+                    to_check: vec![],
                     blocks: vec![
                         Block::Heading {
                             level: 1,
@@ -513,6 +681,47 @@ mod tests {
         let problems = book.check(None);
         assert!(problems.iter().any(|p| p.message.contains("page 9")));
         assert!(problems.iter().any(|p| p.message.contains("page 7")));
+    }
+
+    #[test]
+    fn math_exercises_and_pictures_are_checked() {
+        let mut book = sample();
+        book.pages[1].blocks.push(Block::Exercise {
+            label: Some("4".into()),
+            text: "Beräkna".into(),
+            figure: None,
+            choices: vec![],
+            parts: vec![
+                Part {
+                    label: "a".into(),
+                    text: "$\\frac{19,2}{8$".into(),
+                    figure: None,
+                },
+                Part {
+                    label: "b".into(),
+                    text: String::new(),
+                    figure: Some(Picture {
+                        description: "En rektangel".into(),
+                        image: Some("../hemlig.jpg".into()),
+                    }),
+                },
+            ],
+        });
+        let problems = book.check(None);
+        assert!(
+            problems.iter().any(|p| p.message.contains("without its")),
+            "{problems:?}"
+        );
+        assert!(
+            problems
+                .iter()
+                .any(|p| p.message.contains("inside the book's folder"))
+        );
+        assert_eq!(
+            book.missing_images(Path::new("/nowhere")),
+            Vec::<String>::new(),
+            "unsafe paths are never looked up"
+        );
     }
 
     #[test]
