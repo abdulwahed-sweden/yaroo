@@ -46,7 +46,8 @@ Learn with AI on every page, Swedish lessons for grades 4–6 and 7–9, figures
   (`index.html`, no page photos) and a review reader (`review.html`, with
   every original page photo and the cut-out under each redrawn picture);
   `--pdf` also makes `book.pdf` from the light reader with a Chrome,
-  Chromium or Edge browser, one sheet per book page, text kept as text.
+  Chromium or Edge browser, one sheet per book page after a cover, text kept as text
+  (the reader's own navigation contents is not printed).
 - Pictures can be redrawn as SVG (`image`) with the cut-out kept as
   `original`; tables can have no header row (`"header": false`); a page can
   be printed in 2 or 3 `columns`; long lists of short words go in columns.
