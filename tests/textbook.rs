@@ -366,7 +366,7 @@ fn a_contents_table_has_no_header_row_and_a_page_can_have_columns() {
         .collect();
     assert!(errors.is_empty(), "{errors:?}");
     let html = aibook::reader(&book, &library(), None, Reader::Light { review: false });
-    assert!(html.contains("class=\"page columns-2\""));
+    assert!(html.contains("class=\"page columns-2 ch-1\""), "{html}");
     assert!(
         html.contains("<table>\n<tr><td><strong>1 Tal</strong></td>"),
         "{html}"
@@ -415,4 +415,24 @@ fn the_pdf_is_made_from_the_light_reader() {
     assert!(pdf.starts_with(b"%PDF"));
     // An open book with no photos has no review reader.
     assert!(!out.join("review.html").exists());
+}
+
+#[test]
+fn the_light_reader_looks_like_the_book_and_review_tools_stay_in_review() {
+    let mut book = example();
+    book.pages[3].to_check = vec!["Siffran i uppgift 2".into()];
+    let light = aibook::reader(&book, &library(), None, Reader::Light { review: true });
+    let review = aibook::reader(&book, &library(), None, Reader::Review);
+    // The book's own page number at the foot, in the chapter's colour.
+    let printed = book.pages[3].printed.clone().unwrap();
+    assert!(light.contains(&format!("<p class=\"foot\"><span>{printed}</span></p>")));
+    assert!(light.contains("class=\"page ch-1\""));
+    // The embedded typeface.
+    assert!(light.contains("font-family:\"Lexend\""));
+    assert!(light.contains("data:font/woff2;base64,"));
+    // Checking is for the review reader.
+    assert!(!light.contains("Siffran i uppgift 2"));
+    assert!(!light.contains("class=\"folio\""));
+    assert!(review.contains("Siffran i uppgift 2"));
+    assert!(review.contains("class=\"folio\""));
 }

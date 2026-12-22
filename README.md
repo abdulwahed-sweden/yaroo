@@ -131,7 +131,7 @@ Rebuild a textbook from its PDF, page by page, and read it as an **AI Book**:
 a light offline reader with contents, search, text size and Previous / Next,
 plus Markdown, JSON and a new PDF. The book's own content is never changed;
 added lessons are marked. Rebuilt books stay in `textbooks/`, outside Git.
-See [Textbook format](docs/TEXTBOOK_FORMAT.md).
+See [Textbook format](docs/TEXTBOOK_FORMAT.md) and [Book design](docs/BOOK_DESIGN.md).
 
 ```bash
 yaroo textbook import matte5.pdf --id matte-5 --subject math --language sv
@@ -201,6 +201,7 @@ yaroo coverage --subject GRGRMAT01 --span 4-6
 | [User guide](docs/USER_GUIDE.md) | Learners, teachers and parents |
 | [Unit format](docs/UNIT_FORMAT.md) | Lesson authors |
 | [Textbook format](docs/TEXTBOOK_FORMAT.md) | People who rebuild a textbook |
+| [Book design](docs/BOOK_DESIGN.md) | How every rebuilt book looks |
 | [Plan and roadmap](docs/PLAN.md) | Everyone who wants to know where Yaroo is going |
 | [Architecture](docs/ARCHITECTURE.md) | Developers |
 | [Glossary](docs/GLOSSARY.md) | Everyone: the words Yaroo uses |

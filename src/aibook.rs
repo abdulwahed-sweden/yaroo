@@ -185,6 +185,51 @@ fn find_browser() -> Option<std::path::PathBuf> {
     places.into_iter().find(|p| p.is_file())
 }
 
+/// The book's typeface, Lexend (SIL Open Font License, see
+/// `aibook/fonts/OFL.txt`), made for easy reading, with plain digits. It is
+/// put inside the page so every computer and the PDF show the same clear,
+/// dark letters: weight 500 for text, 700 for bold. Latin letters only;
+/// other scripts use the computer's fonts.
+fn fonts() -> String {
+    const FACES: [(&[u8], &str); 2] = [
+        (include_bytes!("aibook/fonts/lexend-500.woff2"), "400 500"),
+        (include_bytes!("aibook/fonts/lexend-700.woff2"), "600 700"),
+    ];
+    FACES
+        .iter()
+        .map(|(bytes, weight)| {
+            format!(
+                "@font-face{{font-family:\"Lexend\";font-weight:{weight};font-style:normal;font-display:swap;\
+                 src:url(data:font/woff2;base64,{}) format(\"woff2\")}}\n",
+                base64(bytes)
+            )
+        })
+        .collect()
+}
+
+/// The colour class of a page's chapter: `ch-1` for the first numbered
+/// chapter in the book's outline ("1 Tal"), and so on, repeating after six.
+/// Pages before the first chapter, and outline parts without a number
+/// ("Till läsaren"), have none.
+fn chapter_class(book: &Textbook, page: u32) -> String {
+    let mut chapter = 0;
+    let mut current = 0;
+    for entry in book.outline.iter().filter(|e| e.level == 1) {
+        let numbered = entry.title.starts_with(|c: char| c.is_ascii_digit());
+        if numbered {
+            chapter += 1;
+        }
+        if entry.page <= page {
+            current = if numbered { chapter } else { 0 };
+        }
+    }
+    if current == 0 {
+        String::new()
+    } else {
+        format!(" ch-{}", (current - 1) % 6 + 1)
+    }
+}
+
 /// Which reader to make from the one textbook.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Reader {
@@ -299,7 +344,7 @@ fn write_reader(
         writeln!(html, "<meta name=\"robots\" content=\"noindex, nofollow\">")?;
     }
     writeln!(html, "<title>{}</title>", text(&book.title))?;
-    writeln!(html, "<style>{STYLE}</style>\n</head>\n<body>")?;
+    writeln!(html, "<style>{}{STYLE}</style>\n</head>\n<body>", fonts())?;
 
     // Tools: shown by the script; without it the book is still complete.
     writeln!(html, "<div class=\"bar top\" hidden>")?;
@@ -342,16 +387,21 @@ fn write_reader(
         };
         writeln!(
             html,
-            "<section class=\"page{columns}\" id=\"p-{0}\" data-page=\"{0}\">",
+            "<section class=\"page{columns}{}\" id=\"p-{1}\" data-page=\"{1}\">",
+            chapter_class(book, page.number),
             page.number
         )?;
-        let mut folio = fill(say.page, &[&page.number]);
-        if let Some(printed) = &page.printed {
-            folio.push_str(" · ");
-            folio.push_str(&fill(say.printed_page, &[printed]));
+        // The source page number and the places still to check are for
+        // reviewing; a reader sees the book's own page.
+        if images.review() {
+            let mut folio = fill(say.page, &[&page.number]);
+            if let Some(printed) = &page.printed {
+                folio.push_str(" · ");
+                folio.push_str(&fill(say.printed_page, &[printed]));
+            }
+            writeln!(html, "<p class=\"folio\">{}</p>", text(&folio))?;
         }
-        writeln!(html, "<p class=\"folio\">{}</p>", text(&folio))?;
-        if !page.to_check.is_empty() {
+        if images.review() && !page.to_check.is_empty() {
             writeln!(
                 html,
                 "<aside class=\"to-check\"><strong>{}</strong><ul>",
@@ -362,12 +412,14 @@ fn write_reader(
             }
             writeln!(html, "</ul></aside>")?;
         }
+        writeln!(html, "<div class=\"body\">")?;
         if page.blocks.is_empty() {
             writeln!(html, "<p class=\"missing\">{}</p>", text(say.not_rebuilt))?;
         }
         for block in &page.blocks {
             write_block(block, say, images, html)?;
         }
+        writeln!(html, "</div>")?;
         for addition in book.additions_at(page.number) {
             let title = library
                 .get(&addition.unit)
@@ -380,6 +432,10 @@ fn write_reader(
                 attr(&addition.unit),
                 text(title)
             )?;
+        }
+        // The book's own page number, at the foot as in print.
+        if let Some(printed) = &page.printed {
+            writeln!(html, "<p class=\"foot\"><span>{}</span></p>", text(printed))?;
         }
         if let Some(src) = page
             .image
@@ -538,16 +594,36 @@ fn write_picture(
                     )
                 })
                 .unwrap_or_default();
+            // A redrawn drawing is small and sharp: in an exercise it sits
+            // beside the task's words, as printed books place it.
+            let drawing = if picture
+                .image
+                .as_deref()
+                .is_some_and(|i| i.to_ascii_lowercase().ends_with(".svg"))
+            {
+                " drawing"
+            } else {
+                ""
+            };
+            // The description is the picture's words for screen readers;
+            // the review reader also shows it, to check it.
+            let caption = if images.review() {
+                format!(
+                    "<figcaption class=\"describe\">{}</figcaption>",
+                    notation::html(&picture.description)
+                )
+            } else {
+                String::new()
+            };
             writeln!(
                 html,
-                "<figure class=\"figure\"><img src=\"{src}\" alt=\"{}\"><figcaption class=\"describe\">{}</figcaption>{original}</figure>",
-                attr(&notation::plain(&picture.description)),
-                notation::html(&picture.description)
+                "<figure class=\"figure{drawing}\"><img src=\"{src}\" alt=\"{}\">{caption}{original}</figure>",
+                attr(&notation::plain(&picture.description))
             )
         }
         None => writeln!(
             html,
-            "<figure class=\"figure\"><figcaption><strong>{}:</strong> {}</figcaption></figure>",
+            "<figure class=\"figure text-only\"><figcaption><strong>{}:</strong> {}</figcaption></figure>",
             text(say.figure),
             notation::html(&picture.description)
         ),
@@ -610,8 +686,11 @@ fn write_block(
                 writeln!(html, "<ol class=\"parts\">")?;
                 for part in parts {
                     // A part with its own words and picture takes the whole row.
+                    // A long part takes two cells, so it stays on one line.
                     let wide = if part.figure.is_some() && !part.text.is_empty() {
                         " class=\"wide\""
+                    } else if notation::plain(&part.text).chars().count() > 16 {
+                        " class=\"long\""
                     } else {
                         ""
                     };

@@ -57,3 +57,9 @@ They are drafts as well, and their book says so.
 
 Reviewed and excluded because they are not about education: **lursystem**
 (whistleblower case handling).
+
+## Third-party files
+
+| File | What it is | Licence |
+| :-- | :-- | :-- |
+| `src/aibook/fonts/lexend-500.woff2`, `lexend-700.woff2` | The Lexend typeface (Latin), from the Fontsource package `@fontsource/lexend` 5.3.1; embedded in every AI Book reader and PDF (see `BOOK_DESIGN.md`) | SIL Open Font License 1.1, copied in `src/aibook/fonts/OFL.txt` |

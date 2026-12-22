@@ -6,8 +6,8 @@
   var pages = [].slice.call(document.querySelectorAll("section.page"));
   if (!pages.length) return;
 
-  // Print: shrink a page that is taller than one A4 sheet (297 mm less
-  // 2 x 15 mm margins), so each source page prints on exactly one sheet.
+  // Print: shrink a page that is a little taller than one A4 sheet (297 mm
+  // less 2 x 15 mm margins), so each source page prints on one sheet.
   function fit() {
     var mm = 96 / 25.4, sheet = 267 * mm * 0.98;
     document.body.classList.add("measure");
@@ -23,6 +23,9 @@
         z = Math.floor(z * sheet / h * 1000) / 1000;
       }
       p.style.removeProperty("width");
+      // Never shrink the text by more than 15%: a page that still does not
+      // fit goes on to a second sheet rather than becoming hard to read.
+      z = Math.max(z, 0.85);
       if (z < 1) p.style.setProperty("--fit", z.toString());
     });
     document.body.classList.remove("measure");

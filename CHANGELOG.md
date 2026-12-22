@@ -48,6 +48,13 @@ Learn with AI on every page, Swedish lessons for grades 4–6 and 7–9, figures
   `--pdf` also makes `book.pdf` from the light reader with a Chrome,
   Chromium or Edge browser, one sheet per book page after a cover, text kept as text
   (the reader's own navigation contents is not printed).
+- A book design for every rebuilt book (`docs/BOOK_DESIGN.md`): it looks
+  like a printed school book, only easier to read: white pages, Lexend
+  (embedded, OFL) in dark, clear weights, chapter colours, bold exercise
+  numbers, the book's page number at the foot, contents with dotted
+  leaders, drawings beside their task. A printed page shrinks by 15% at
+  most and otherwise goes on to a second sheet. Places to check, picture
+  descriptions and source page numbers are shown only in the review reader.
 - Pictures can be redrawn as SVG (`image`) with the cut-out kept as
   `original`; tables can have no header row (`"header": false`); a page can
   be printed in 2 or 3 `columns`; long lists of short words go in columns.

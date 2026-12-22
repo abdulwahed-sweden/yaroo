@@ -26,6 +26,9 @@ come from Zadi, an earlier project that rebuilt university books:
   size or position is the task (arrows on a number line, angles to measure,
   a length to measure) stays the cut-out. The cut-out of a redrawn picture
   is kept as `original` for review.
+- **The look is fixed for every book.** How the readers and the PDF look
+  is set once, in `BOOK_DESIGN.md`; a book's file says what the book says,
+  never how it looks.
 - **One source, every format.** The light reader, the review reader (with
   the original photos), the PDF, Markdown and JSON are all made from the
   same `book.json`; nobody edits one of them by hand.
