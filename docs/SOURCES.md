@@ -63,3 +63,4 @@ Reviewed and excluded because they are not about education: **lursystem**
 | File | What it is | Licence |
 | :-- | :-- | :-- |
 | `src/aibook/fonts/lexend-500.woff2`, `lexend-700.woff2` | The Lexend typeface (Latin), from the Fontsource package `@fontsource/lexend` 5.3.1; embedded in every AI Book reader and PDF (see `BOOK_DESIGN.md`) | SIL Open Font License 1.1, copied in `src/aibook/fonts/OFL.txt` |
+| `src/aibook/fonts/naskh-500.woff2`, `naskh-700.woff2` | Noto Naskh Arabic (Arabic script), from `@fontsource/noto-naskh-arabic` 5.3.1; embedded only in books in Arabic script | SIL Open Font License 1.1, copied in `src/aibook/fonts/OFL-naskh.txt` |

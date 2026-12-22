@@ -19,6 +19,10 @@ come from Zadi, an earlier project that rebuilt university books:
 - **The page image is the reference.** Machine text (`pdftotext`, OCR) only
   helps. A person reads every page against the page itself, above all maths,
   fractions, symbols, drawings, tables and exercise and page numbers.
+  In Arabic books machine text is often in the wrong word order and has
+  its vowel marks out of place, even after the importer has repaired its
+  letters; there it helps only to check spelling, and the text is read from
+  the page.
 - **Nothing unreadable is filled in.** What a person cannot read with
   certainty goes in the page's `to_check` list, not into the text.
 - **Redraw only what is certain.** A picture whose measures are all printed

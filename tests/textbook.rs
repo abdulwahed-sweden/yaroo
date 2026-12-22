@@ -430,6 +430,13 @@ fn the_light_reader_looks_like_the_book_and_review_tools_stay_in_review() {
     // The embedded typeface.
     assert!(light.contains("font-family:\"Lexend\""));
     assert!(light.contains("data:font/woff2;base64,"));
+    // The Arabic face goes only into books in Arabic script.
+    assert!(!light.contains("Yaroo Naskh\";font-weight"));
+    let mut arabic = example();
+    arabic.language = "ar".into();
+    let rtl = aibook::reader(&arabic, &library(), None, Reader::Light { review: false });
+    assert!(rtl.contains("dir=\"rtl\""));
+    assert!(rtl.contains("font-family:\"Yaroo Naskh\""));
     // Checking is for the review reader.
     assert!(!light.contains("Siffran i uppgift 2"));
     assert!(!light.contains("class=\"folio\""));

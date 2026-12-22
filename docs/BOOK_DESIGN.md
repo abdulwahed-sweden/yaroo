@@ -16,13 +16,16 @@ light reader, the review reader and the PDF all follow them.
    License, in `src/aibook/fonts/`), made for reading fluency, with plain
    digits (no slashed zero) and a capital I that cannot be read as l. Text
    is set at weight 500 in near-black (#111), bold at 700. It is embedded in
-   the reader, so every computer and the PDF show the same letters.
+   the reader, so every computer and the PDF show the same letters. Books in
+   Arabic script also embed Noto Naskh Arabic (OFL) at the same weights, set
+   8% larger with more room between lines (12.5 pt in print), as Naskh needs.
 3. **Comfortable size.** Screen text 19 px (18 px on phones), line height
    1.6; printed text 11 pt. A printed page may shrink by at most 15% to stay
    on one sheet; a page that is still too long goes on to a second sheet
    rather than becoming small.
-4. **Chapter colours, as printed books have them.** Each numbered chapter in
-   the book's outline gets a colour (amber, orange, purple, blue, green,
+4. **Chapter colours, as printed books have them.** Each chapter in the
+   book's outline (a title that starts with its number, or with the word for
+   chapter, such as "الفصل") gets a colour (amber, orange, purple, blue, green,
    rose, then again). The colour marks the chapter title line, the exercise
    numbers, the sub-headings, the list markers, the box of choices and the
    page number. All colours are dark enough to read on white.

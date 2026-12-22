@@ -190,32 +190,45 @@ fn find_browser() -> Option<std::path::PathBuf> {
 /// put inside the page so every computer and the PDF show the same clear,
 /// dark letters: weight 500 for text, 700 for bold. Latin letters only;
 /// other scripts use the computer's fonts.
-fn fonts() -> String {
-    const FACES: [(&[u8], &str); 2] = [
+fn fonts(right_to_left: bool) -> String {
+    const LATIN: [(&[u8], &str); 2] = [
         (include_bytes!("aibook/fonts/lexend-500.woff2"), "400 500"),
         (include_bytes!("aibook/fonts/lexend-700.woff2"), "600 700"),
     ];
-    FACES
-        .iter()
-        .map(|(bytes, weight)| {
-            format!(
-                "@font-face{{font-family:\"Lexend\";font-weight:{weight};font-style:normal;font-display:swap;\
-                 src:url(data:font/woff2;base64,{}) format(\"woff2\")}}\n",
-                base64(bytes)
-            )
-        })
-        .collect()
+    // Arabic script, embedded only in books that need it: Lexend has no
+    // Arabic letters, so the browser takes them from this face.
+    const ARABIC: [(&[u8], &str); 2] = [
+        (include_bytes!("aibook/fonts/naskh-500.woff2"), "400 500"),
+        (include_bytes!("aibook/fonts/naskh-700.woff2"), "600 700"),
+    ];
+    let face = |family: &str, (bytes, weight): &(&[u8], &str)| {
+        format!(
+            "@font-face{{font-family:\"{family}\";font-weight:{weight};font-style:normal;font-display:swap;\
+             src:url(data:font/woff2;base64,{}) format(\"woff2\")}}\n",
+            base64(bytes)
+        )
+    };
+    let mut css: String = LATIN.iter().map(|f| face("Lexend", f)).collect();
+    if right_to_left {
+        css.extend(ARABIC.iter().map(|f| face("Yaroo Naskh", f)));
+    }
+    css
 }
 
 /// The colour class of a page's chapter: `ch-1` for the first numbered
-/// chapter in the book's outline ("1 Tal"), and so on, repeating after six.
+/// chapter in the book's outline ("1 Tal", "الفصل الأول"), and so on,
+/// repeating after six.
 /// Pages before the first chapter, and outline parts without a number
 /// ("Till läsaren"), have none.
 fn chapter_class(book: &Textbook, page: u32) -> String {
     let mut chapter = 0;
     let mut current = 0;
     for entry in book.outline.iter().filter(|e| e.level == 1) {
-        let numbered = entry.title.starts_with(|c: char| c.is_ascii_digit());
+        // A chapter: its title starts with its number, in any script
+        // ("1 Tal", "٢ ..."), or with the word for chapter or part.
+        const WORDS: [&str; 6] = ["الفصل", "الباب", "Kapitel", "Chapter", "chapter", "kapitel"];
+        let numbered = entry.title.starts_with(char::is_numeric)
+            || WORDS.iter().any(|w| entry.title.starts_with(w));
         if numbered {
             chapter += 1;
         }
@@ -344,7 +357,11 @@ fn write_reader(
         writeln!(html, "<meta name=\"robots\" content=\"noindex, nofollow\">")?;
     }
     writeln!(html, "<title>{}</title>", text(&book.title))?;
-    writeln!(html, "<style>{}{STYLE}</style>\n</head>\n<body>", fonts())?;
+    writeln!(
+        html,
+        "<style>{}{STYLE}</style>\n</head>\n<body>",
+        fonts(book.is_right_to_left())
+    )?;
 
     // Tools: shown by the script; without it the book is still complete.
     writeln!(html, "<div class=\"bar top\" hidden>")?;
@@ -505,7 +522,7 @@ fn write_cover(
         text(&say.subject(&book.subject)),
         book.level
             .as_deref()
-            .map(|l| format!(" · {}", text(l)))
+            .map(|l| format!(" · {}", text(&say.level(l))))
             .unwrap_or_default()
     )?;
     writeln!(html, "<h1>{}</h1>", text(&book.title))?;

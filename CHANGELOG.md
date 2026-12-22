@@ -48,6 +48,12 @@ Learn with AI on every page, Swedish lessons for grades 4–6 and 7–9, figures
   `--pdf` also makes `book.pdf` from the light reader with a Chrome,
   Chromium or Edge browser, one sheet per book page after a cover, text kept as text
   (the reader's own navigation contents is not printed).
+- Arabic books: the importer repairs Arabic text from PDFs (letters stored
+  as presentation forms become ordinary letters; hidden direction marks are
+  removed), and readers of Arabic-script books embed Noto Naskh Arabic
+  (OFL) with more room between lines. Chapters named "الفصل …" get chapter
+  colours. New subject `law` and level `university`, named in every
+  interface language.
 - A book design for every rebuilt book (`docs/BOOK_DESIGN.md`): it looks
   like a printed school book, only easier to read: white pages, Lexend
   (embedded, OFL) in dark, clear weights, chapter colours, bold exercise

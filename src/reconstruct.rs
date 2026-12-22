@@ -218,11 +218,32 @@ pub fn draft(
                 image: None,
                 to_check: vec![],
                 columns: 1,
-                blocks: blocks(t),
+                blocks: blocks(&clean(t)),
             })
             .collect(),
         additions: vec![],
     }
+}
+
+/// Repairs what PDF text often does to Arabic: letters stored in their
+/// "presentation forms" (one code for each shape, and single codes for
+/// pairs such as لم or شر) become ordinary letters, and invisible
+/// direction marks are taken out. Nothing else is changed: other text,
+/// superscripts and fractions included, stays as it is.
+pub fn clean(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for c in text.chars() {
+        match c {
+            // Direction marks and embeddings (LRM, RLM, LRE … PDF, LRI … PDI).
+            '\u{200e}' | '\u{200f}' | '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}' => {}
+            // Arabic presentation forms A and B.
+            '\u{fb50}'..='\u{fdff}' | '\u{fe70}'..='\u{feff}' => {
+                unicode_normalization::char::decompose_compatible(c, |d| out.push(d));
+            }
+            _ => out.push(c),
+        }
+    }
+    out
 }
 
 /// Splits a page's text into paragraphs and bullet lists. A paragraph ends
@@ -384,6 +405,15 @@ mod tests {
         assert!(book.missing_images(&book_folder).is_empty());
         // Never overwrites a photo that is already there.
         assert!(from_photos(&photos, &about(), &book_folder).is_err());
+    }
+
+    #[test]
+    fn arabic_presentation_forms_become_letters() {
+        // As pdftotext gives them: "المبحث الثاني: التشريع على" in shapes.
+        let raw = "\u{202b}اﳌﺒﺤﺚ اﻟﺜﺎﲏ\u{202a}: اﻟﺘﴩﻳﻊ ﻋﲆ\u{202c}";
+        assert_eq!(clean(raw), "المبحث الثاني: التشريع على");
+        // Everything else stays: superscripts, fractions, Swedish.
+        assert_eq!(clean("3² och ½ – å"), "3² och ½ – å");
     }
 
     #[test]

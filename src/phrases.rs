@@ -184,6 +184,8 @@ pub struct Phrases {
     pub physics: &'static str,
     pub chemistry: &'static str,
     pub biology: &'static str,
+    pub law: &'static str,
+    pub university: &'static str,
 }
 
 /// English, also used for any language without its own table.
@@ -329,6 +331,8 @@ pub const EN: Phrases = Phrases {
     physics: "Physics",
     chemistry: "Chemistry",
     biology: "Biology",
+    law: "Law",
+    university: "University",
 };
 
 /// Swedish.
@@ -474,6 +478,8 @@ pub const SV: Phrases = Phrases {
     physics: "Fysik",
     chemistry: "Kemi",
     biology: "Biologi",
+    law: "Juridik",
+    university: "Universitet",
 };
 
 /// Arabic (Modern Standard Arabic).
@@ -619,6 +625,8 @@ pub const AR: Phrases = Phrases {
     physics: "الفيزياء",
     chemistry: "الكيمياء",
     biology: "الأحياء",
+    law: "القانون",
+    university: "جامعي",
 };
 
 /// Every table, English first.
@@ -673,6 +681,7 @@ impl Phrases {
             "physics" => self.physics.to_owned(),
             "chemistry" => self.chemistry.to_owned(),
             "biology" => self.biology.to_owned(),
+            "law" => self.law.to_owned(),
             _ => {
                 let mut chars = subject.chars();
                 match chars.next() {
@@ -680,6 +689,15 @@ impl Phrases {
                     None => String::new(),
                 }
             }
+        }
+    }
+
+    /// The name of a level: `university`, or a grade span such as `4-6`,
+    /// shown as written.
+    pub fn level(&self, level: &str) -> String {
+        match level.to_lowercase().as_str() {
+            "university" => self.university.to_owned(),
+            _ => level.to_owned(),
         }
     }
 
